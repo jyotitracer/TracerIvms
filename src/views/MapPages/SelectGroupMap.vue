@@ -18,22 +18,32 @@
 
 <ion-content fullscreen class="safe-bottom">
       <div class="search-toggle-container">
-        <ion-searchbar v-model="searchQuery" placeholder="Search Group"></ion-searchbar>
-        <ion-toggle  
-          class="big-toggle" mode="md"
-          @ionChange="toggleAllItems"
-          :checked="allToggled"
-        ></ion-toggle>
+        <ion-searchbar v-model="searchQuery" class="group-search" placeholder="Search groups"></ion-searchbar>
+        <div class="select-all-card">
+          <div>
+            <strong>Select all groups</strong>
+            <span>Show or hide all groups on the map</span>
+          </div>
+          <ion-toggle
+            class="big-toggle"
+            mode="md"
+            aria-label="Select all groups"
+            @ionChange="toggleAllItems"
+            :checked="allToggled"
+          ></ion-toggle>
+        </div>
       </div>
-      <ion-list>
-        <ion-item v-for="(page, index) in filteredItems" :key="index">
-          <ion-toggle  
-          class="big-toggle" mode="md"
+      <ion-list v-if="filteredItems.length" class="group-list">
+        <ion-item v-for="(page, index) in filteredItems" :key="index" class="group-item">
+          <ion-toggle
+            class="big-toggle"
+            mode="md"
             v-model="page.checked"
             @ionChange="(event) => updateGroupStatus(page, event)"
           >{{ page.group }}</ion-toggle>
         </ion-item>
       </ion-list>
+      <div v-else class="empty-state">No groups match your search.</div>
     </ion-content>
   </ion-page>
 </template>
@@ -216,20 +226,86 @@ export default defineComponent({
 
 <style scoped>
 .search-toggle-container {
+  padding: 14px 14px 4px;
+}
+
+.group-search {
+  padding: 0;
+  --background: var(--app-surface, #ffffff);
+  --border-radius: 13px;
+  --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.06);
+  --color: var(--ion-text-color);
+  --icon-color: var(--ion-color-primary);
+  --placeholder-color: var(--app-text-muted, #66736b);
+  --placeholder-opacity: 1;
+}
+
+.select-all-card {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin: 12px 0 8px;
+  padding: 13px 14px;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.14));
+  border-radius: 15px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.05);
 }
 
-ion-searchbar {
-  flex: 1;
+.select-all-card strong,
+.select-all-card span {
+  display: block;
 }
 
-ion-item {
-  margin-left: 6px;
+.select-all-card strong {
+  color: var(--ion-text-color);
+  font-size: 0.86rem;
+}
+
+.select-all-card span {
+  margin-top: 3px;
+  color: var(--app-text-muted, #66736b);
+  font-size: 0.72rem;
+}
+
+.group-list {
+  padding: 0 14px 14px;
+  background: transparent;
+}
+
+.group-item {
+  --background: var(--app-surface, #ffffff);
+  --border-radius: 13px;
+  --inner-padding-end: 12px;
+  --padding-start: 14px;
+  margin: 7px 0;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
+  border-radius: 13px;
+  box-shadow: 0 3px 11px rgba(20, 54, 38, 0.045);
+  color: var(--ion-text-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.group-item .big-toggle,
+.select-all-card .big-toggle {
+  --track-background: rgba(var(--ion-color-primary-rgb), 0.18);
+  --track-background-checked: var(--ion-color-primary);
+  --handle-background-checked: #ffffff;
+}
+
+.empty-state {
+  margin: 14px;
+  padding: 22px 14px;
+  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
+  border-radius: 14px;
+  color: var(--app-text-muted, #66736b);
+  text-align: center;
 }
 
 .network-status-bar {
-  background-color:#00875A;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -238,7 +314,7 @@ ion-item {
 
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 
 

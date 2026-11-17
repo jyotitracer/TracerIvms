@@ -187,22 +187,35 @@ export default defineComponent({
   display: flex;
   flex-direction: column;
   height: 100%;
+  min-height: 0;
+  background: var(--app-surface-muted, #f3f6f4);
 }
 
 /* Map takes all remaining space */
 .map-container {
   flex: 1;
   width: 100%;
+  min-height: 0;
 }
 
-/* Save button spacing */
 .save-button {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --background-hover: var(--ion-color-primary-shade);
+  --border-radius: 13px;
+  --box-shadow: 0 5px 14px rgba(var(--ion-color-primary-rgb), 0.24);
+  --color: #ffffff;
+  min-height: 48px;
+  margin: 10px 14px calc(10px + env(safe-area-inset-bottom));
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-transform: none;
 }
 
 
 
 .network-status-bar {
-  background-color:#00875A;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -211,7 +224,7 @@ export default defineComponent({
 
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 
 

@@ -45,7 +45,7 @@
     </ion-content>
 
     <ion-footer class="ion-no-border">
-      <ion-toolbar style="--background: white;">
+      <ion-toolbar class="done-toolbar" style="--background: white;">
         <ion-button expand="full" class="custom-button" @click="confirmSelection">
           Done
         </ion-button>
@@ -347,12 +347,24 @@ initNetworkListener();
   pointer-events: none;
 }
 .custom-button {
-  --background: #00875A;;
-  --border-radius: 0;
-  --border-color: black;
-  --border-width: 1px;
-  --color: white;
+  --background: var(--ion-color-primary);
+  --border-radius: 12px;
+  --border-color: transparent;
+  --border-width: 0;
+  --color: var(--ion-color-primary-contrast);
 }
+
+.done-toolbar {
+  --min-height: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+}
+
+.done-toolbar ion-button {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
 .network-status-bar {
   background-color: #00875A;;
   color: white;

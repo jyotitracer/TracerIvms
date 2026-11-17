@@ -1,5 +1,5 @@
 <template>
-  <ion-item class="vehicle-item" :style="{ backgroundColor: vehicle.vehColor }">
+  <ion-item class="vehicle-item" :style="{ '--vehicle-status-color': vehicle.vehColor }">
     <ion-grid class="custom-grid">
       
       <!-- First Row: Header with Vehicle Info -->
@@ -8,9 +8,12 @@
           <div class="vehicle-id">
            
            <div class="vehicle-details">
-              <div class="vehicle-number">{{ vehicle.vehname }}</div>
-              <div class="label" :style="{ color: vehicle.vehColor }">
-                <span>{{ vehicle.vehstatus }}</span>
+              <div class="vehicle-heading">
+                <div class="vehicle-number">{{ vehicle.vehname }}</div>
+                <div class="vehicle-status" :style="{ color: vehicle.vehColor, borderColor: vehicle.vehColor }">
+                  <ion-icon :icon="statusIcon" aria-hidden="true" />
+                  <span>{{ vehicle.vehstatus }}</span>
+                </div>
               </div>
             </div>
           </div>
@@ -36,11 +39,12 @@
 
 <script>
 import { defineComponent } from 'vue';
-import { IonItem, IonGrid, IonRow, IonCol } from '@ionic/vue';
+import { IonItem, IonGrid, IonRow, IonCol, IonIcon } from '@ionic/vue';
+import { navigateOutline, pauseCircleOutline, stopCircleOutline, ellipseOutline } from 'ionicons/icons';
 
 export default defineComponent({
   name: 'VehicleItem',
-  components: { IonItem, IonGrid, IonRow, IonCol },
+  components: { IonItem, IonGrid, IonRow, IonCol, IonIcon },
   props: {
     vehicle: {
       type: Object,
@@ -50,6 +54,18 @@ export default defineComponent({
   },
  
   computed: {
+    statusIcon() {
+      switch (String(this.vehicle.status)) {
+        case '1':
+          return navigateOutline;
+        case '2':
+          return pauseCircleOutline;
+        case '3':
+          return stopCircleOutline;
+        default:
+          return ellipseOutline;
+      }
+    },
     // driverIconSrc() {
     //   return this.vehicle.gpssts === 0 ? '/ic_driver_disabled.png' : (this.vehicle.drv_name ? '/ic_driver.png' : '/ic_driver_disabled.png');
     // },
@@ -67,7 +83,16 @@ export default defineComponent({
 <style scoped>
 .vehicle-item {
   position: relative;
-  padding-left: 3px;
+  --background: var(--app-surface);
+  --border-color: transparent;
+  --inner-border-width: 0;
+  --padding-start: 0;
+  --inner-padding-end: 0;
+  margin: 8px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: 16px;
+  box-shadow: 0 4px 14px rgba(19, 53, 36, 0.06);
+  overflow: hidden;
 }
 
 .vehicle-item::before {
@@ -76,17 +101,25 @@ export default defineComponent({
   left: 0;
   top: 0;
   bottom: 0;
-  width: 3px;
+  width: 4px;
+  background: var(--vehicle-status-color, var(--ion-color-primary));
+  z-index: 1;
+}
+
+.vehicle-item::part(native) {
+  border: 0;
+  background: var(--app-surface);
 }
 
 .header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
 }
 
 .vehicle-id {
   display: flex;
   align-items: center;
+  width: 100%;
   font-size: 16px;
   color: gray;
 }
@@ -99,13 +132,39 @@ export default defineComponent({
 .vehicle-details {
   display: flex;
   flex-direction: column;
+  width: 100%;
 }
 
 .vehicle-number {
   font-weight: bold;
-  color: black;
-  font-size: 14px;
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 1rem;
+  line-height: 1.2;
+}
 
+.vehicle-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.vehicle-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border: 1px solid;
+  border-radius: 999px;
+  background: var(--app-surface);
+  font-size: 0.7rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.vehicle-status ion-icon {
+  font-size: 14px;
 }
 
 .driver-status {
@@ -128,14 +187,18 @@ export default defineComponent({
 
 .location {
   display: flex;
-  align-items: center;
-  color: black;
-  font-size: 13px;
+  align-items: flex-start;
+  gap: 8px;
+  color: var(--app-text-muted);
+  font-size: 0.8rem;
+  line-height: 1.4;
 }
 
 .location .icon-img {
-  margin-right: 10px;
-  height: 30px;
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+  margin: 1px 0 0;
 }
 
 .fuel {
@@ -173,8 +236,8 @@ export default defineComponent({
 }
 
 .custom-grid {
-  padding-left: 0;
-  padding-right: 0;
+  width: 100%;
+  padding: 10px 12px 10px 18px;
   margin: 0;
 }
 </style>

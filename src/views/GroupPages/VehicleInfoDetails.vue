@@ -231,10 +231,11 @@
   </ion-page>
 </template>
 
-<style>
+<style scoped>
 .dashboard-content {
-  --background: #f8fafc;
-  padding: 8px;
+  --background: var(--ion-background-color);
+  --padding-top: 16px;
+  --padding-bottom: 24px;
   font-family: 'Inter', sans-serif;
 }
 
@@ -242,74 +243,84 @@
 .vehicle-header {
   display: flex;
   justify-content: space-between;
-  align-items: flex-end;
-  margin-left: 10px;
-  margin-right: 10px;
+  align-items: center;
+  gap: 12px;
+  margin: 0 18px 18px;
 }
 
 .vehicle-header h1 {
-  font-size: 26px;
-  font-weight: 800;
+  color: var(--ion-text-color);
+  font-size: 1.4rem;
+  font-weight: 700;
   margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .vehicle-header p {
-  font-size: 14px;
-  color: #6e7a71;
+  margin: 5px 0 0;
+  font-size: 0.82rem;
+  color: var(--app-text-muted);
 }
 
 /* CHIP */
 .chip {
-  background: #f0fdf4; border: 1px solid rgba(0, 104, 55, 0.15); color: #006837;
+  background: rgba(var(--ion-color-primary-rgb), 0.09);
+  color: var(--ion-color-primary);
   padding: 8px 12px;
-  border-radius: 12px;
+  border-radius: 999px;
   display: flex;
   align-items: center;
   gap: 5px;
-  font-size: 13px;
+  font-size: 0.75rem;
   font-weight: 600;
+  white-space: nowrap;
 }
 
 /* 🔹 METRICS GRID */
 .metrics-grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
-  margin: 10px 20px 10px 20px;
+  margin: 0 18px 18px;
 }
 
 .metric-card {
-  background: #ffffff;
-  padding: 14px 16px;
-  border-radius: 16px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 4px 18px rgba(0, 30, 60, 0.04);
+  min-width: 0;
+  background: var(--app-surface);
+  padding: 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  box-shadow: var(--app-shadow);
 }
 
 .metric-header {
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-start;
   align-items: center;
-  font-size: 12px;
+  gap: 8px;
+  font-size: 0.72rem;
   font-weight: 600;
-  color: #3e4942;
-  text-transform: uppercase;
+  color: var(--app-text-muted);
 }
 
-ion-icon{
+.metric-header ion-icon {
   height: 24px;
   width: 24px;
-  color: #006837;
+  color: var(--ion-color-primary);
+  flex: 0 0 auto;
 }
 .metric-value {
-  font-size: 20px;
-  font-weight: 800;
-  margin-top: 8px;
+  margin-top: 10px;
+  color: var(--ion-text-color);
+  font-size: 1.12rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
 }
 
 .metric-value small {
-  font-size: 12px;
-  color: #3e4942;
+  font-size: 0.72rem;
+  color: var(--app-text-muted);
+  font-weight: 500;
 }
 
 .danger {
@@ -318,11 +329,12 @@ ion-icon{
 
 /* 🔹 CALENDAR */
 .calendar-card {
-  background: #f0fdf4; border: 1px solid rgba(0, 104, 55, 0.15); color: #006837;
-  padding: 10px;
-  border-radius: 16px;
-  margin: 10px;
-  box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
+  background: var(--app-surface);
+  padding: 16px 14px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  margin: 0 18px 18px;
+  box-shadow: var(--app-shadow);
 }
 
 /* TOP */
@@ -333,20 +345,21 @@ ion-icon{
 }
 
 .calendar-top h3 {
-  font-size: 16px;
+  color: var(--ion-text-color);
+  font-size: 1rem;
   font-weight: 700;
-  margin: 5px 0px 10px 0px;
+  margin: 0 0 10px;
 }
 
 /* LEGEND */
 .legend {
   display: flex;
-    justify-content: flex-end;   /* 🔥 push to right */
-
-  gap: 10px;
-  font-size: 11px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 6px 10px;
+  font-size: 0.68rem;
   font-weight: 600;
-  color: #6e7a71;
+  color: var(--app-text-muted);
 }
 
 .dot {
@@ -357,18 +370,18 @@ ion-icon{
   margin-right: 4px;
 }
 
-.low { background: #c3deec; }
-/* .mid { background: rgba(0, 135, 90, 0.3); } */
+.low { background: #edf4ef; }
+.mid { background: rgba(var(--ion-color-primary-rgb), 0.34); }
 .high { background: var(--ion-color-primary); }
 
 /* DAYS */
 .days {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  margin-top: 12px;
-  font-size: 11px;
+  margin-top: 16px;
+  font-size: 0.68rem;
   font-weight: 700;
-  color: #6e7a71;
+  color: var(--app-text-muted);
   text-align: center;
 }
 
@@ -376,14 +389,15 @@ ion-icon{
 .dates {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 4px;
+  gap: 5px;
   margin-top: 10px;
 }
 
 .date-box {
-  border-radius: 10px;
-  padding: 6px 2px;
+  border-radius: 9px;
+  padding: 7px 2px;
   min-width: 0;
+  min-height: 48px;
 
   display: flex;
   flex-direction: column;   /* 🔥 IMPORTANT */
@@ -394,14 +408,14 @@ ion-icon{
 
 /* 🔹 COLORS EXACT MATCH */
 .date-box.low {
-  background: #c3deec;   /* <20 */
-    color: #021f29;
+  background: #edf4ef;
+  color: var(--ion-text-color);
 
 }
 
 .date-box.mid {
-  background: rgba(0, 107, 71, 0.3);  /* 20–100 */
-    color: #021f29;
+  background: rgba(var(--ion-color-primary-rgb), 0.18);
+  color: var(--ion-text-color);
 
 }
 
@@ -416,14 +430,33 @@ h3{
 
 
 .date-number {
-  font-size: 11px;
+  font-size: 0.65rem;
   font-weight: 700;
   opacity: 0.8;
 }
 
 .date-value {
-  font-size: 12px;
+  font-size: 0.7rem;
   font-weight: 800;
+}
+
+@media (max-width: 360px) {
+  .metrics-grid,
+  .calendar-card {
+    margin-inline: 12px;
+  }
+
+  .metrics-grid {
+    gap: 8px;
+  }
+
+  .metric-card {
+    padding: 11px;
+  }
+
+  .dates {
+    gap: 3px;
+  }
 }
 </style>
 <!-- <style scoped>
@@ -798,4 +831,3 @@ loading.dismiss();    }
 
 });
 </script>
-

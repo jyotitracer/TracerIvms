@@ -20,6 +20,7 @@
 <ion-content fullscreen class="safe-bottom">
         <!-- Search Bar -->
         <ion-searchbar 
+          class="landmark-search"
           placeholder="Search for a landmark" 
           v-model="searchQuery" 
           @ionInput="onSearch"
@@ -27,10 +28,13 @@
         ></ion-searchbar>
   
         <!-- Autocomplete List -->
-        <ion-list v-if="searchResults.length > 0">
+        <ion-list v-if="searchResults.length > 0" class="landmark-results">
           <ion-item 
             v-for="landmark in searchResults" 
             :key="landmark.place_id"
+            button
+            detail="false"
+            class="landmark-result"
             @click="selectLandmark(landmark)"
           >
             <ion-label>
@@ -41,9 +45,10 @@
         </ion-list>
   
         <!-- No Results Found Message -->
-        <ion-item v-else-if="searchQuery.length > 2">
-          <ion-label>No results found</ion-label>
-        </ion-item>
+        <div v-else-if="searchQuery.length > 2" class="landmark-empty-state">
+          <strong>No landmarks found</strong>
+          <span>Try a different search.</span>
+        </div>
       </ion-content>
     </ion-page>
   </template>
@@ -172,15 +177,75 @@ import storage from '@/services/storagefile';
   </script>
   
   <style scoped>
+  .landmark-search {
+    padding: 12px 14px 8px;
+    --background: var(--app-surface, #ffffff);
+    --border-radius: 14px;
+    --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.07);
+    --color: var(--ion-text-color);
+    --icon-color: var(--ion-color-primary);
+    --placeholder-color: var(--app-text-muted, #66736b);
+    --placeholder-opacity: 1;
+  }
+
+  .landmark-results {
+    padding: 0 14px 16px;
+    background: transparent;
+  }
+
+  .landmark-result {
+    --background: var(--app-surface, #ffffff);
+    --border-radius: 14px;
+    --inner-padding-end: 14px;
+    --padding-start: 14px;
+    --min-height: 72px;
+    margin: 8px 0;
+    border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
+    border-radius: 14px;
+    box-shadow: 0 4px 13px rgba(20, 54, 38, 0.05);
+  }
+
+  .landmark-result h2 {
+    margin: 0;
+    color: var(--ion-text-color);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .landmark-result p {
+    margin: 5px 0 0;
+    color: var(--app-text-muted, #66736b);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+
+  .landmark-empty-state {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin: 12px 14px;
+    padding: 22px 14px;
+    border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
+    border-radius: 14px;
+    color: var(--app-text-muted, #66736b);
+    font-size: 0.8rem;
+    text-align: center;
+  }
+
+  .landmark-empty-state strong {
+    color: var(--ion-text-color);
+    font-size: 0.9rem;
+  }
+
   .network-status-bar {
-    background-color:#00875A;
+    background-color: var(--ion-color-primary);
     color: white;
     text-align: center;
     padding: 5px;
     font-size: 14px;
   }
   .network-status-bar.connected {
-    background-color: green;
+    background-color: var(--ion-color-success);
   }
   </style>
   

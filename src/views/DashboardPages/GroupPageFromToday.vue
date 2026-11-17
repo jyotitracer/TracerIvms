@@ -5,25 +5,19 @@
         <ion-buttons slot="start">
           <ion-back-button @click="goBack"></ion-back-button>
         </ion-buttons>
-        <ion-title>Group-Dashboard-Today
-
-          <div @click="toggleTooltip" class="subtitle">
-            Tap here for more info
-          </div>
-
-        </ion-title>
+        <ion-title>Group-Dashboard-Today</ion-title>
       </ion-toolbar>
        <!-- Tooltip -->
        <div v-if="showTooltip" class="tooltip">
         <div class="tooltip-section" @click="takeTour(pageId)">
           <!-- Icon from Code -->
-          <ion-icon :icon="trailSignOutline" style="font-size: 24px; color: #006837;" class="tooltip-icon"></ion-icon>
+          <ion-icon :icon="trailSignOutline" class="tooltip-icon"></ion-icon>
           <!-- Text -->
           <span class="tooltip-text">Take a Tour</span>
         </div>
         <div class="tooltip-section" @click="shareScreen">
           <!-- Icon from Code -->
-          <ion-icon :icon="shareSocialOutline" style="font-size: 24px; color: #006837;" class="tooltip-icon"></ion-icon>
+          <ion-icon :icon="shareSocialOutline" class="tooltip-icon"></ion-icon>
           <!-- Text -->
           <span class="tooltip-text">Share Screen</span>
         </div>
@@ -46,6 +40,25 @@
         ></ion-searchbar>
       </div>
 
+      <div class="custom-legend">
+        <div class="legend-item">
+          <span class="legend-box" :style="{ backgroundColor: moving_color }"></span> Active
+        </div>
+        <div class="legend-item">
+          <span class="legend-box" :style="{ backgroundColor: stopped_color }"></span> Stopped
+        </div>
+        <div class="legend-item">
+          <span class="legend-box" :style="{ backgroundColor: offline_color }"></span> Offline
+        </div>
+      </div>
+
+      <div class="metric-legend">
+        <span v-for="metric in metricLabels" :key="metric.label" class="metric-legend-item">
+          <ion-icon :icon="metric.icon" aria-hidden="true" />
+          {{ metric.label }}
+        </span>
+      </div>
+
       <ion-list>
         <custom-item
           v-for="item in filteredItems"
@@ -62,9 +75,10 @@ import {
   IonButtons, IonBackButton, IonContent, IonHeader, IonPage, 
   IonTitle, IonToolbar, IonList, IonSearchbar, loadingController, IonIcon 
 } from '@ionic/vue';
-import { trailSignOutline, shareSocialOutline } from 'ionicons/icons';
+import { trailSignOutline, shareSocialOutline, warningOutline, timeOutline, waterOutline } from 'ionicons/icons';
 import { defineComponent, ref, computed, onMounted } from 'vue';
 import CustomItem from '@/components/TodaysGroupCustomItem.vue';
+import { distanceRouteIcon } from '@/common/customIcons';
 import { useRoute } from 'vue-router';
 import { fetchData } from "@/services/ApiService";
 import Constants from "@/common/constants";
@@ -81,6 +95,22 @@ import { useIonRouter } from '@ionic/vue';
 
 export default defineComponent({
   name: 'Home',
+  data() {
+    return {
+      moving_color: Constants.Veh_color.Key_Active_Color,
+      stopped_color: Constants.Veh_color.key_Stopped_Color,
+      offline_color: Constants.Veh_color.Key_Offline_Color,
+    };
+  },
+  async created() {
+    const movingStoredColor = await storage.get('movingcolor');
+    const stoppedStoredColor = await storage.get('stoppedcolor');
+    const offlineStoredColor = await storage.get('offlinecolor');
+
+    this.moving_color = movingStoredColor || Constants.Veh_color.Key_Active_Color;
+    this.stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
+    this.offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
+  },
   
   setup() {
     let isFirstTimeDataCall = true;
@@ -95,6 +125,12 @@ export default defineComponent({
     // State variables
     const items = ref([]);
     const searchQuery = ref('');
+    const metricLabels = [
+      { label: 'Distance travelled', icon: distanceRouteIcon },
+      { label: 'Moving Duration', icon: timeOutline },
+      { label: 'Violation Count', icon: warningOutline },
+      { label: 'Fuel Consumed', icon: waterOutline },
+    ];
     const showTooltip = ref(false);
     const showHeader = ref(true);
     const pageId = ref('11');
@@ -293,6 +329,7 @@ loading.dismiss();    }
       formattedDate,
       items,
       searchQuery,
+      metricLabels,
       filteredItems,
       isConnected, showReconnectedMessage, initNetworkListener,
       toggleTooltip,
@@ -321,6 +358,48 @@ loading.dismiss();    }
 </script>
 
 <style scoped>
+.custom-legend {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 4px 18px 2px;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  color: var(--app-text-muted);
+  font-size: 0.72rem;
+}
+
+.legend-box {
+  width: 9px;
+  height: 9px;
+  margin-right: 5px;
+  border-radius: 50%;
+}
+
+.metric-legend {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 2px 18px 4px;
+  color: var(--app-text-muted);
+  font-size: 0.67rem;
+}
+
+.metric-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.metric-legend-item ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 13px;
+}
 
 .subtitle {
   cursor: pointer;
@@ -353,7 +432,7 @@ loading.dismiss();    }
   cursor: pointer;
   font-size: 14px;
   color:#00875A; /* Text color */
-  background-color: #f0fdf4; color: #006837; /* Background for the text */
+  background-color: #DFF4FF; /* Background for the text */
 }
 
 .tooltip-section:hover {
@@ -361,6 +440,7 @@ loading.dismiss();    }
 }
 
 .tooltip-icon {
+  color: var(--ion-color-primary);
   height: 20px; /* Adjust size as needed */
   width: 20px; /* Adjust size as needed */
   margin-bottom: 5px; /* Space between icon and text */
@@ -373,7 +453,7 @@ loading.dismiss();    }
 .month-below1 {
   align-items: center;
   position: relative;
-  background-color: #f8fafc; border-radius: 14px; padding: 6px 8px; margin: 8px 12px;
+  background-color: #f3faff;
   text-align: center;
   margin-top: 5px;
 }

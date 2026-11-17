@@ -19,6 +19,10 @@ export default {
   name: 'BarChartView',
   props: {
     data: Object, // Data passed to configure the chart
+    height: {
+      type: Number,
+      default: 150,
+    },
   },
    setup(props) {
 
@@ -63,9 +67,9 @@ export default {
     const BAR_WIDTH = 45;
     const canvasWidth = Math.max(labels.length * BAR_WIDTH, 300);
     barChart.value.width  = canvasWidth;
-    barChart.value.height = 150;
+    barChart.value.height = props.height;
     barChart.value.style.width  = canvasWidth + 'px';
-    barChart.value.style.height = '150px';
+    barChart.value.style.height = props.height + 'px';
 
     new Chart(barChart.value, {
       type: 'bar',

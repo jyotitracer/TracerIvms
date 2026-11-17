@@ -239,18 +239,59 @@ export default defineComponent({
 .search-toggle-container {
   display: flex;
   align-items: center;
+  gap: 8px;
+  padding: 12px 14px 6px;
 }
 
-ion-searchbar {
+.search-toggle-container ion-searchbar {
   flex: 1;
+  min-width: 0;
+  padding: 0;
+  --background: var(--app-surface, #ffffff);
+  --border-radius: 13px;
+  --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.06);
+  --color: var(--ion-text-color);
+  --icon-color: var(--ion-color-primary);
+  --placeholder-color: var(--app-text-muted, #66736b);
+  --placeholder-opacity: 1;
 }
 
-ion-item {
-  margin-left: 6px;
+.search-toggle-container .big-toggle {
+  padding: 0 8px;
+  --track-background: rgba(var(--ion-color-primary-rgb), 0.18);
+  --track-background-checked: var(--ion-color-primary);
+  --handle-background-checked: #ffffff;
+}
+
+ion-list {
+  padding: 4px 14px 16px;
+  background: transparent;
+}
+
+ion-list ion-item {
+  --background: var(--app-surface, #ffffff);
+  --border-radius: 13px;
+  --inner-padding-end: 12px;
+  --padding-start: 13px;
+  --min-height: 57px;
+  margin: 7px 0;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
+  border-radius: 13px;
+  box-shadow: 0 3px 11px rgba(20, 54, 38, 0.045);
+}
+
+ion-list .big-toggle {
+  width: 100%;
+  color: var(--ion-text-color);
+  font-size: 0.84rem;
+  font-weight: 600;
+  --track-background: rgba(var(--ion-color-primary-rgb), 0.18);
+  --track-background-checked: var(--ion-color-primary);
+  --handle-background-checked: #ffffff;
 }
 
 .network-status-bar {
-  background-color: #00875A;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -258,6 +299,6 @@ ion-item {
 }
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 </style>

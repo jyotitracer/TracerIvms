@@ -27,7 +27,7 @@
           :FromDate="FromDate"
         />
       </div>
-      <p v-else>Data not available</p>
+      <p v-else class="empty-chart">Data not available</p>
     </ion-content>
   </ion-page>
 </template>
@@ -182,7 +182,7 @@ loading.dismiss();
 <style scoped>
 
 .network-status-bar {
-  background-color:#00875A;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -191,10 +191,25 @@ loading.dismiss();
 
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 
 .chart-container {
-  padding: 20px;
+  margin: 14px;
+  padding: 14px;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
+  border-radius: 17px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 6px 20px rgba(20, 54, 38, 0.06);
+}
+
+.empty-chart {
+  margin: 20px 14px;
+  padding: 24px 16px;
+  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
+  border-radius: 15px;
+  background: var(--app-surface, #ffffff);
+  color: var(--app-text-muted, #66736b);
+  text-align: center;
 }
 </style>

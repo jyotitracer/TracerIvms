@@ -39,7 +39,7 @@
       <div v-if="selectedLabel === 'Both'">
         <p v-if="FillDropItem.length === 0" style="margin-left: 10px;">Data not available</p>
 
-        <li v-for="(detail, idx) in FillDropItem" :key="idx" @click="openSection">
+        <li v-for="(detail, idx) in FillDropItem" :key="idx" class="detail-row" @click="openSection">
         <ion-row class="row-with-icon" style="padding: 0px;">
           <ion-col size="12" class="location">
             <img :src="getFuelIcon(detail.event_type)" alt="location icon" class="icon-img" />
@@ -357,147 +357,110 @@ loading.dismiss();    }
 
 <style scoped>
 .custom-divider {
-  margin: 0; /* Remove margin */
-  padding: 0; /* Remove padding */
-  height: 0px; /* Control the height of the divider */
-  min-height: 5px;
+  display: none;
 }
 
 .button-group {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  margin: 10px;
-  text-transform: none;
-
+  gap: 5px;
+  margin: 10px 14px 14px;
+  padding: 4px;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.14));
+  border-radius: 14px;
+  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
 }
 
-ion-button {
-  --border-color:#00875A;
-  --border-width: 1px;
-  --border-style: solid;
-  --color:#00875A;
+.button-group ion-button {
   --background: transparent;
-  --border-radius: 0;
-  margin-right: -2px;
-  font-size: 12px;
+  --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
+  --border-radius: 10px;
+  --box-shadow: none;
+  --color: var(--app-text-muted, var(--ion-color-primary));
+  min-height: 40px;
+  margin: 0;
   flex: 1;
-  box-sizing: border-box;
-  text-transform: none;
-
-  
-}
-
-ion-button.selected {
-   --background:#00875A;
-
-  --color: white;
-  font-size: 12px;
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0;
   text-transform: none;
 }
 
-.item {
-  margin-bottom: 10px;
-}
-
-.item-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: var(--ion-background-color);
-  padding: 5px 10px;
-  border: 1px solid #ccc;
-}
-
-.item-details {
-  padding: 5px 10px;
-  border: 1px solid #ccc;
-  background-color: #ffffff;
-  align-items: center;
-}
-
-.item-details ul {
-  list-style-type: none;
-  padding: 0;
+.button-group ion-button.selected {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --color: #ffffff;
+  --box-shadow: 0 3px 8px rgba(var(--ion-color-primary-rgb), 0.22);
 }
 
 .detail-row {
-  justify-content: space-between;
-  align-items: center;
-  align-content: center;
+  display: block;
+  margin: 9px 14px;
+  padding: 11px 12px 8px;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.11));
+  border-radius: 15px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.05);
+  list-style: none;
 }
+
+li {
+  list-style: none;
+}
+
+.row-with-icon {
+  align-items: center;
+  padding: 0;
+}
+
+.location {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 8px;
+  color: var(--ion-text-color);
+  font-size: 0.8rem;
+}
+
+.location > span {
+  min-width: 0;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.location ion-icon {
+  flex: 0 0 20px;
+  color: var(--ion-color-primary) !important;
+  font-size: 20px !important;
+}
+
 .detail-right {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-
+  align-items: flex-end;
+  text-align: right;
 }
 
 .detail-container {
   display: flex;
   width: 100%;
   align-items: center;
-  
 }
 
-.Total-Lable{
-  font-size: 13px;
-  font-weight: bold;
-  
-
+.span_grid {
+  color: var(--app-text-muted, #66736b);
+  font-size: 0.72rem;
+  line-height: 1.35;
 }
-.Total_Values{ 
-  font-size: 12px;
-  margin-top: 5px;
 
+.span_grid1 {
+  color: var(--ion-color-primary);
+  font-size: 0.82rem;
+  font-weight: 700;
+  line-height: 1.3;
 }
+
 .grid-container {
-  padding: 10px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr); /* Divide into 3 equal columns */
-  gap: 10px; /* Optional: Add gap between columns */
-  align-items: center; /* Center items vertically */
-  justify-items: center; /* Center items horizontally */
-  background-color: var(--ion-background-color); /* Optional: Background color for grid items */
-  border: 1px solid #4a4a4a; /* Optional: Border for grid items */
-}
-
-
-
-.detail-time {
-  width: 40px;
-  text-align: left;
-  margin-right: 10px;
-  font-size: 13px;
-}
-
-.detail-location {
-  flex-grow: 1;
-  text-align: left;
-  font-size: 13px;
-
-}
-
-.detail-distance,
-.detail-duration {
-  width: 100px;
-  text-align: left;
-  font-size: 13px;
-
-  margin-left: 10px;
-}
-.span_grid{
-  font-size: 12px;
-  text-align: left;
-  text-transform: none;
-
-}
-.span_grid1{
-  font-size: 14px;
-  text-align: left;
-  text-transform: none;
-  font-weight: bold;
+  padding: 0;
 }
 
 .new-section {
@@ -518,23 +481,18 @@ ion-button.selected {
   cursor: pointer;
 }
 
-.icon-img{
-  height: 30px;
+.icon-img {
   width: 30px;
-  margin-right: 5px;
-}
-.chart_img{
   height: 30px;
-  width: 30px;
-  align-items: center;
-  margin: 5px;
+  flex: 0 0 30px;
+  object-fit: contain;
 }
 
-.location {
-  display: flex;
-  align-items: center;
-  font-size: 14px;
-  
+.chart_img {
+  width: 28px;
+  height: 28px;
+  margin: 4px;
+  object-fit: contain;
 }
 
 .total_ltrs{
@@ -542,42 +500,29 @@ ion-button.selected {
   justify-items: end;
 }
 
-.row-with-icon {
-  position: relative;
-  
-}
-
 .icon-container {
-  position: absolute;
-  top: 0;
-  right: 0;
-  padding: 5px;
   display: flex;
   align-items: center;
-
-
+  gap: 4px;
+  margin-left: auto;
+  padding: 4px 7px;
+  border-radius: 10px;
+  background: rgba(var(--ion-color-primary-rgb), 0.07);
 }
 
 .star-icon {
-  width: 30px; /* Adjust the size as needed */
-  height: 30px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
 }
-.network-status-bar {
-  background-color:#00875A;
-  color: white;
+
+ion-content p {
+  margin: 20px 14px;
+  padding: 20px;
+  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
+  border-radius: 14px;
+  color: var(--app-text-muted, #66736b);
   text-align: center;
-  padding: 5px;
-  font-size: 14px;
 }
 
-
-.network-status-bar.connected {
-  background-color: green;
-}
-
-li {
-  list-style: none; /* Remove the default bullet */
-  margin: 0;        /* Optional: Adjust margins */
-  padding: 0;       /* Optional: Adjust padding */
-}
 </style>

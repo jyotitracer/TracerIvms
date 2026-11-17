@@ -1,5 +1,5 @@
 <template>
-  <div id="chart-container">
+  <div class="chart-container">
     <canvas ref="pieChartRef"></canvas>
   </div>
 </template>
@@ -157,10 +157,8 @@ const idleStoredColor = await storage.get('idlecolor');
 </script>
 
 <style scoped>
-#chart-container {
-  width: 100px;
-  height: 100px;
-  margin-bottom: 20px;
-  margin-right: 20px;
+.chart-container {
+  width: 82px;
+  height: 82px;
 }
 </style>

@@ -19,7 +19,7 @@
 
 <ion-content fullscreen class="safe-bottom">
   
-      <ion-list>
+      <ion-list class="home-list">
 
           <ion-card 
         v-for="(page, index) in selectedItems" 
@@ -225,7 +225,28 @@ export default defineComponent({
 <style scoped>
 
 .home-card {
-    background-color:white;
+  margin: 8px 14px;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
+  border-radius: 15px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.05);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.home-list {
+  padding: 8px 0 16px;
+  background: transparent;
+}
+
+.home-card.active {
+  border-color: rgba(var(--ion-color-primary-rgb), 0.5);
+  background: rgba(var(--ion-color-primary-rgb), 0.055);
+  box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
+ion-list {
+  padding: 8px 0;
+  background: transparent;
 }
 ion-icon {
   font-size: 24px;
@@ -251,17 +272,24 @@ ion-icon {
   align-items: center;
   justify-content: space-between; /* 🔥 pushes check icon to right */
   width: 100%;
+  min-height: 48px;
+  padding: 5px 8px;
 }
 
 /* Title */
 .card-row span {
-  font-size: 16px;
-  font-weight: 500;
+  color: var(--ion-text-color);
+  font-size: 0.9rem;
+  font-weight: 650;
 }
 
 /* Check icon */
 .check-icon {
   font-size: 22px;
+  color: var(--ion-color-primary);
+}
+
+.home-card.active .card-row span {
   color: var(--ion-color-primary);
 }
 

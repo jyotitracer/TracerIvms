@@ -16,12 +16,12 @@
     </div>   
 
 <ion-content fullscreen class="safe-bottom">
-      <ion-list>
+      <ion-list class="status-list">
         
           <ion-card 
         v-for="(statuscolor, index) in statusList" 
         :key="index"
-        class="home-card"
+        class="status-card"
        
       >
         <ion-card-content class="card-row">
@@ -114,7 +114,7 @@ export default defineComponent({
 
 <style scoped>
 .network-status-bar {
-  background-color:#00875A;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -123,15 +123,29 @@ export default defineComponent({
 
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 
 ion-icon {
   font-size: 24px;
 }
 
-.home-card {
-    background-color:white;
+.status-card {
+  margin: 8px 14px;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
+  border-radius: 15px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.05);
+}
+
+.status-list {
+  padding: 8px 0 16px;
+  background: transparent;
+}
+
+.status-card ion-card-content {
+  min-height: 60px;
+  padding: 10px 14px;
 }
 
 .card-row {
@@ -143,7 +157,8 @@ ion-icon {
 
 /* Title */
 .card-row span {
-  font-size: 16px;
+  color: var(--ion-text-color);
+  font-size: 0.9rem;
   font-weight: 700;
 }
 

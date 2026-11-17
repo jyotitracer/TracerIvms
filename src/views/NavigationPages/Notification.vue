@@ -2,14 +2,16 @@
 <template>
 <ion-content fullscreen class="safe-bottom">
     <ion-list v-if="selectedItems.length > 0" style="margin-bottom: 40px;">
-      <ion-card v-for="(page, index) in selectedItems" :key="index" class="notification-card">
-        <ion-card-content style="padding: 5px 5px 2px 5px;">
+      <ion-card v-for="(page, index) in selectedItems" :key="index" class="notification-card" :class="{ selected: page.selected }">
+        <ion-card-content>
           <div class="item-content">
             <div class="text">{{ page.msg }}</div>
             <div class="separator"></div>
             <div class="action-buttons">
-                <ion-icon style="height: 30px; width: 30px; color:#00875A;" name="share-outline" @click="shareItem(page.msg)"></ion-icon>
-                <ion-checkbox v-model="page.selected" class="large-checkbox"></ion-checkbox>
+                <ion-button fill="clear" class="share-button" aria-label="Share notification" @click="shareItem(page.msg)">
+                  <ion-icon name="share-outline" aria-hidden="true"></ion-icon>
+                </ion-button>
+                <ion-checkbox v-model="page.selected" class="large-checkbox" aria-label="Select notification"></ion-checkbox>
               </div>
           </div>
         </ion-card-content>
@@ -254,13 +256,16 @@ export default defineComponent({
   position: fixed;
   left: 0;
   right: 0;
-  bottom: env(safe-area-inset-bottom);
+  bottom: 0;
   display: flex;
   flex-direction: row;        /* ✅ SINGLE LINE */
   justify-content: center;    /* ✅ CENTER BOTH BUTTONS */
   align-items: center;
-  gap: 12px;
-  background: #006837; box-shadow: 0 -4px 18px rgba(0, 30, 60, 0.08); padding: 8px 12px;
+  gap: 8px;
+  padding: 9px 12px calc(9px + env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+  background: #173c2c;
+  box-shadow: 0 -7px 20px rgba(13, 39, 27, 0.15);
   z-index: 100;
 }
 
@@ -268,14 +273,24 @@ export default defineComponent({
 .footer-button {
   flex: 1;                    /* ✅ equal width */
   max-width: 220px;           /* keeps them centered */
-  --background: transparent;
-  --color: white;
-  --ripple-color: white;
+  --background: rgba(255, 255, 255, 0.1);
+  --background-hover: rgba(255, 255, 255, 0.18);
+  --border-radius: 11px;
+  --color: #ffffff;
+  --ripple-color: rgba(255, 255, 255, 0.5);
+  --box-shadow: none;
+  min-height: 42px;
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 650;
   text-transform: none;
-    justify-content: center;    /* ✅ CENTER BOTH BUTTONS */
+  justify-content: center;
   align-items: center;
-  align-text:center;
+}
 
+.footer-button:last-child {
+  --background: var(--ion-color-primary);
+  --box-shadow: 0 3px 10px rgba(var(--ion-color-primary-rgb), 0.26);
 }
 
 
@@ -289,54 +304,100 @@ export default defineComponent({
 
 .empty-notification {
   display: flex;
+  flex-direction: column;
   justify-content: center;
   align-items: center;
-  height: 100%; /* Adjust as needed */
-  font-size: 18px; /* Adjust font size as needed */
-  color: #000; /* Customize color */
+  min-height: 55vh;
+  margin: 16px;
+  padding: 24px;
+  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
+  border-radius: 18px;
+  background: var(--app-surface, #ffffff);
+  font-size: 0.92rem;
+  color: var(--app-text-muted, #66736b);
 }
 
 .notification-card {
   margin: 10px 14px;
-  box-shadow: 0 4px 18px rgba(0, 30, 60, 0.04);
-  border-radius: 16px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  background: #ffffff;
-  padding: 4px;
-  overflow: hidden;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
+  border-radius: 15px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 5px 16px rgba(20, 54, 38, 0.055);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.notification-card.selected {
+  border-color: rgba(var(--ion-color-primary-rgb), 0.5);
+  box-shadow: 0 0 0 2px rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
+.notification-card ion-card-content {
+  padding: 0;
 }
 
 .item-content {
   display: flex;
-  flex-direction: column; /* Stack elements vertically */
+  flex-direction: column;
   width: 100%;
   position: relative;
 }
 
 .text {
   flex: 1;
-  padding: 0 5px 5px;
+  padding: 14px 14px 12px;
   word-wrap: break-word;
   white-space: normal;
-font-size: 16px;
-color: black;
-
+  color: var(--ion-text-color);
+  font-size: 0.88rem;
+  line-height: 1.45;
 }
 
 .separator {
   width: 100%;
   height: 1px;
-  background-color: rgba(226, 232, 240, 0.85); /* Line color */
+  background-color: var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
 }
 
 .action-buttons {
   display: flex;
-  justify-content: flex-end; /* Align share and checkbox to the end */
+  justify-content: flex-end;
   align-items: center;
-  gap: 5px; /* Space between share button and checkbox */
-  padding: 0 0 0 0;
+  gap: 8px;
+  min-height: 44px;
+  padding: 2px 10px;
+}
+
+.share-button {
+  --color: var(--ion-color-primary);
+  --border-radius: 12px;
+  --padding-start: 0;
+  --padding-end: 0;
+  width: 46px;
+  height: 46px;
+  margin: 0;
+}
+
+.share-button ion-icon {
+  font-size: 25px;
+}
+
+.large-checkbox {
+  --size: 18px;
+  --checkbox-background-checked: var(--ion-color-primary);
+  --border-color-checked: var(--ion-color-primary);
+}
+
+ion-list {
+  padding: 2px 0 100px;
+  margin-bottom: 0 !important;
+  background: transparent;
+}
+
+@media (max-width: 360px) {
+  .footer-button {
+    font-size: 0.74rem;
+  }
 }
 
 
 </style>
-

@@ -2,23 +2,29 @@
 
 <template>
 <ion-content fullscreen class="safe-bottom">
+    <div class="page-heading">
+      <h1>Favorite vehicles</h1>
+      <p>Your fleet shortcuts <span v-if="vehicles.length">· {{ vehicles.length }}</span></p>
+    </div>
     <ion-list v-if="vehicles.length > 0">
       <template v-for="(vehicle, index) in vehicles" :key="vehicle.id">
-        <VehicleItem 
-          :vehicle="vehicle" 
-          :isFavorite="isFavorite(vehicle)" 
-          @click="navigateToPage(vehicle.veh_id, vehicle.veh_no,vehicle)"
-          v-long-press="() => openActionSheet(vehicle, index)"
-        />
-        <ion-item-divider v-if="index < vehicles.length - 1" class="custom-divider"></ion-item-divider>
+        <div class="favorite-card">
+          <VehicleItem
+            :vehicle="vehicle"
+            :isFavorite="isFavorite(vehicle)"
+            @click="navigateToPage(vehicle.veh_id, vehicle.veh_no,vehicle)"
+            v-long-press="() => openActionSheet(vehicle, index)"
+          />
+        </div>
       </template>
     </ion-list>
     
     <!-- Display message when the list is empty -->
     <div v-else class="empty-message">
-      Currently no vehicles are added to favourite vehicle list. To add vehicles to favourite
-      list open Group Menu > tap the group name to open vehicle list. Long press on desired vehicle .
-      </div>
+      <div class="empty-icon">☆</div>
+      <h2>No favorites yet</h2>
+      <p>Open a group, then long-press a vehicle to add it to your favorite list.</p>
+    </div>
 
     <ion-action-sheet
       v-if="showActionSheet"
@@ -43,7 +49,6 @@ import {
   IonList,
   IonBackButton,
   IonButtons,
-  IonItemDivider,
   IonActionSheet,
   alertController,
   useBackButton,
@@ -71,7 +76,6 @@ export default defineComponent({
     VehicleItem,
     IonBackButton,
     IonButtons,
-    IonItemDivider,
     IonActionSheet,
     alertController
   },
@@ -219,31 +223,85 @@ export default defineComponent({
 
 <style scoped>
 
-.custom-divider {
-  margin: 0;
-  padding: 0;
-  height: 0px;
-  min-height: auto;
+.page-heading {
+  padding: 18px 20px 10px;
 }
 
-.empty-message {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  height: 100%;
-  font-size: 18px;
-  color: #000;
-  margin: 10px;
+.page-heading h1 {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.page-heading p {
+  margin: 5px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+}
+
+ion-list {
+  padding: 0 0 12px;
+  background: transparent;
+}
+
+.favorite-card {
+  margin: 8px 16px 12px;
+  padding: 6px 8px;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
 }
 
 ion-item {
   --inner-padding-top: 0;
   --inner-padding-bottom: 0;
+  --background: transparent;
+  --border-color: transparent;
 }
 
-ion-list {
-  padding: 0;
+.empty-message {
+  display: flex;
+  min-height: 48vh;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  margin: 18px 20px;
+  padding: 28px 24px;
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius-card);
+  background: var(--app-surface);
+  color: var(--app-text-muted);
+  text-align: center;
 }
 
+.empty-icon {
+  display: grid;
+  width: 58px;
+  height: 58px;
+  place-items: center;
+  border-radius: 20px;
+  background: rgba(var(--ion-color-primary-rgb), 0.09);
+  color: var(--ion-color-primary);
+  font-size: 2rem;
+}
+
+.empty-message h2 {
+  margin: 16px 0 6px;
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+}
+
+.empty-message p {
+  max-width: 280px;
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.5;
+}
 
 </style>

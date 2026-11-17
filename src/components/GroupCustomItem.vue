@@ -4,38 +4,32 @@
   <!-- 📊 Status Row -->
   <div class="custom-card-wrapper" @click="handleClick">
 
-  <!-- 🔵 Pie Chart (CENTER) -->
-  <div class="chart-section">
-    <pie-chart :data="item.sts_arr" />
+  <div class="group-card-header">
+    <div class="group-name">{{ item.group }}</div>
+    <div class="group-total">
+      <span>{{ item.total_count }}</span>
+      <small>vehicles</small>
+    </div>
   </div>
 
-  <!-- 🏷️ Group Name (LEFT) -->
-  <div class="group-name">
-    {{ item.group }}
-  </div>
+  <div class="group-summary">
+    <div class="chart-section">
+      <pie-chart :data="item.sts_arr" />
+    </div>
 
-  <!-- 📊 Status List -->
-  <div class="status-row">
-    <div
-      v-for="status in statusMap"
-      :key="status.sts_lbl"
-      class="status-item"
-    >
-      <!-- 🔴 Color Dot -->
-      <span 
-        class="status-dot"
-        :style="{ backgroundColor: getStatusColor(status.sts_lbl) }"
-      ></span>
-
-      <!-- Label -->
-      <span class="status-label">
-        {{ status.sts_lbl }}
-      </span>
-
-      <!-- Value -->
-      <span class="status-value">
-        {{ status.sts_cnt }}
-      </span>
+    <div class="status-row">
+      <div
+        v-for="status in statusMap"
+        :key="status.sts_lbl"
+        class="status-item"
+      >
+        <span
+          class="status-dot"
+          :style="{ backgroundColor: getStatusColor(status.sts_lbl) }"
+        ></span>
+        <span class="status-label">{{ status.sts_lbl }}</span>
+        <span class="status-value">{{ status.sts_cnt }}</span>
+      </div>
     </div>
   </div>
 
@@ -46,12 +40,12 @@
 
 <style scoped>
 .custom-card-wrapper {
-  background: #ffffff;
-  border-radius: 20px;
-  margin: 14px 16px;
-  padding: 16px;
-  box-shadow: 0px 4px 20px rgba(0, 30, 60, 0.04);
-  border: 1px solid rgba(226, 232, 240, 0.6);
+  background: var(--app-surface);
+  border-radius: var(--app-radius-card);
+  margin: 8px 12px;
+  padding: 14px;
+  box-shadow: var(--app-shadow);
+  border: 1px solid var(--app-border);
   cursor: pointer;
   transition: transform 0.15s ease;
 }
@@ -63,49 +57,96 @@
 .chart-section {
   display: flex;
   justify-content: center;
-  margin-bottom: 8px;
-  margin-top: 4px;
+  align-items: center;
+}
+
+.group-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 12px;
 }
 
 .group-name {
   font-family: 'Manrope', sans-serif;
-  font-size: 1.125rem;
+  font-size: 1rem;
   font-weight: 700;
-  color: #021f29;
-  margin-bottom: 12px;
+  color: var(--ion-text-color);
+  margin: 0;
   text-align: left;
+  overflow-wrap: anywhere;
+}
+
+.group-total {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  color: var(--ion-color-primary);
+}
+
+.group-total span {
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.1rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.group-total small {
+  color: var(--app-text-muted);
+  font-size: 0.68rem;
+}
+
+.group-summary {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
 }
 
 .status-row {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  margin-bottom: 6px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
 }
 
 .status-item {
-  display: flex;
+  display: grid;
+  grid-template-columns: 8px minmax(0, 1fr) auto;
   align-items: center;
-  font-size: 14px;
-  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+  min-height: 32px;
+  padding: 5px 7px;
+  border: 1px solid var(--app-border);
+  border-radius: 9px;
+  background: var(--ion-background-color);
 }
 
 .status-label {
-  flex: 1;
-  margin-left: 8px;
-  color: #535f66;
+  min-width: 0;
+  color: var(--app-text-muted);
   font-family: 'Inter', sans-serif;
+  font-size: 0.7rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .status-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
 }
 
 .status-value {
+  font-size: 0.75rem;
   font-weight: 600;
-  color: #0f2438;
+  color: var(--ion-text-color);
 }
 </style>
 

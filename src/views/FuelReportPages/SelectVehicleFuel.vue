@@ -141,30 +141,50 @@ const selectVehicle = (vehicle) => {
 
 <style scoped>
 .search-toggle-container {
-  display: flex;
-  align-items: center;
+  padding: 12px 14px 6px;
 }
 
-ion-searchbar {
-  flex: 1;
+.search-toggle-container ion-searchbar {
+  padding: 0;
+  --background: var(--app-surface, #ffffff);
+  --border-radius: 13px;
+  --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.06);
+  --color: var(--ion-text-color);
+  --icon-color: var(--ion-color-primary);
+  --placeholder-color: var(--app-text-muted, #66736b);
+  --placeholder-opacity: 1;
 }
 
-ion-item {
-  display: flex;
-  align-items: center;
-  padding-left: 0; /* Remove left padding */
-  margin-left: 0; /* Remove left margin */
+ion-list {
+  padding: 2px 14px 16px;
+  background: transparent;
+}
+
+ion-list ion-item {
+  --background: var(--app-surface, #ffffff);
+  --border-radius: 13px;
+  --padding-start: 0;
+  --inner-padding-end: 14px;
+  --min-height: 58px;
+  margin: 7px 0;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
+  border-radius: 13px;
+  box-shadow: 0 3px 11px rgba(20, 54, 38, 0.045);
+  color: var(--ion-text-color);
+  font-size: 0.86rem;
+  font-weight: 650;
 }
 
 .status-bar {
+  align-self: stretch;
   width: 4px;
-  height: 100%;
-  margin-right: 10px;
-  border-radius: 2px;
+  flex: 0 0 4px;
+  margin-right: 12px;
+  border-radius: 3px 0 0 3px;
 }
 
 .network-status-bar {
-  background-color:#00875A;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -173,6 +193,6 @@ ion-item {
 
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 </style>

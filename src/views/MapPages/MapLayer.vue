@@ -96,34 +96,41 @@
 .radio-group {
   display: flex;
   flex-direction: column;
-  margin: 20px 0;
-}
-
-/* Label styling */
-label {
-  margin-bottom: 10px;
-  font-size: 18px;
-}
-
-/* Optional: Customize radio button appearance */
-input[type="radio"] {
-  margin-right: 10px;
-}
-
-.selected-type {
-  margin-top: 20px;
-  font-weight: bold;
-  font-size: 18px;
+  gap: 9px;
+  margin: 8px 0;
 }
 
 .radio-label {
   display: flex;
   align-items: center;
-  gap: 8px;
+  min-height: 58px;
+  gap: 12px;
+  margin: 0;
+  padding: 0 15px;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
+  border-radius: 14px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 4px 13px rgba(20, 54, 38, 0.045);
+  color: var(--ion-text-color);
+  font-size: 0.86rem;
+  font-weight: 650;
+  letter-spacing: 0.015em;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.radio-label:has(input:checked) {
+  border-color: rgba(var(--ion-color-primary-rgb), 0.45);
+  background: rgba(var(--ion-color-primary-rgb), 0.07);
+  color: var(--ion-color-primary);
 }
 
 .radio-label input[type="radio"] {
-  transform: scale(1.6);
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  margin: 0;
+  accent-color: var(--ion-color-primary);
   cursor: pointer;
 }
 

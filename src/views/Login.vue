@@ -11,7 +11,7 @@
         </div>
           <div class="login-wrapper">
 
-      <form @submit.prevent="login" text-align="center" id="container">
+      <form @submit.prevent="login" text-align="center" id="container" class="login-card">
       
         <!-- Logo -->
         <div class="img-container">
@@ -345,13 +345,24 @@ export default {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100%;
+  min-height: 100%;
+  padding: 24px 16px;
+  background:
+    radial-gradient(ellipse at top, rgba(var(--ion-color-primary-rgb), 0.11), transparent 58%),
+    var(--ion-background-color);
 }
 
 #container {
   width: 100%;
-  max-width: 360px;
-  padding: 0 16px;
+  max-width: 400px;
+  padding: 30px 24px;
+}
+
+.login-card {
+  border: 1px solid var(--app-border);
+  border-radius: 24px;
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
 }
 
   ion-button {
@@ -364,7 +375,8 @@ export default {
     --border-color:  var(--ion-color-primary);
     --border-style: solid;
     --border-width: 1px;
-      width: 120px;
+      width: 100%;
+      height: 48px;
       font-size: 16px;
     --box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.25);
   }
@@ -378,6 +390,19 @@ export default {
   .img-container {
     display: flex;
     justify-content: center;
+  }
+
+  ion-input {
+    --background: var(--app-surface-muted);
+    --color: var(--ion-text-color);
+    --placeholder-color: #536159;
+    --placeholder-opacity: 1;
+    --highlight-color-focused: var(--ion-color-primary);
+    --border-radius: 12px;
+    --padding-start: 14px;
+    margin-top: 18px;
+    border: 1px solid var(--app-border);
+    border-radius: 12px;
   }
 
   #container strong {

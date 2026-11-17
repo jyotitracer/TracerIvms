@@ -35,14 +35,15 @@ public class MainActivity extends BridgeActivity {
                 findViewById(android.R.id.content), // Root view of the activity
                 (v, windowInsets) -> {
                     Insets gestureInsets = windowInsets.getInsets(WindowInsetsCompat.Type.systemGestures());
-                    Insets systemInsets = windowInsets.getInsets(WindowInsetsCompat.Type.systemBars());
+                    Insets safeInsets = windowInsets.getInsets(
+                            WindowInsetsCompat.Type.systemBars() | WindowInsetsCompat.Type.displayCutout()
+                    );
 
-                    // Apply padding dynamically
                     v.setPadding(
-                            0,
-                            systemInsets.top,
-                            0,
-                            gestureInsets.bottom
+                            safeInsets.left,
+                            safeInsets.top,
+                            safeInsets.right,
+                            Math.max(safeInsets.bottom, gestureInsets.bottom)
                     );
 
                     return WindowInsetsCompat.CONSUMED;

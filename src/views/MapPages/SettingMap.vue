@@ -18,11 +18,31 @@
 
 
 <ion-content fullscreen class="safe-bottom">
-          <ion-list>
-            <ion-item @click="navigateToPage('maplayer')">Select Map Layer</ion-item>
-            <ion-item @click="navigateToPage('vehistatus')">Configure Clustering for vehicle status</ion-item>
-            <ion-item @click="navigateToPage('zoomlevel')">Configure Clustering Zoom Level</ion-item>
-            <ion-item @click="navigateToPage('sethomeloc')">Configure Home Location</ion-item>
+          <ion-list class="settings-list">
+            <ion-item button detail="true" class="settings-item" @click="navigateToPage('maplayer')">
+              <ion-label>
+                <h2>Select Map Layer</h2>
+                <p>Choose the map style displayed on the map.</p>
+              </ion-label>
+            </ion-item>
+            <ion-item button detail="true" class="settings-item" @click="navigateToPage('vehistatus')">
+              <ion-label>
+                <h2>Vehicle Status Clustering</h2>
+                <p>Choose which vehicle statuses appear on the map.</p>
+              </ion-label>
+            </ion-item>
+            <ion-item button detail="true" class="settings-item" @click="navigateToPage('zoomlevel')">
+              <ion-label>
+                <h2>Clustering Zoom Level</h2>
+                <p>Set the zoom level used for vehicle clustering.</p>
+              </ion-label>
+            </ion-item>
+            <ion-item button detail="true" class="settings-item" @click="navigateToPage('sethomeloc')">
+              <ion-label>
+                <h2>Home Location</h2>
+                <p>Set the default map location and zoom.</p>
+              </ion-label>
+            </ion-item>
            
           </ion-list>
     
@@ -34,7 +54,7 @@
   import useNetwork from '@/services/networkService'; // Import the network service
 
   import { onMounted, ref } from 'vue';
-  import { IonItem, IonList, IonPage, IonToolbar, IonHeader, IonTitle, IonContent,IonBackButton ,IonButton,IonButtons} from '@ionic/vue';
+  import { IonItem, IonList, IonPage, IonToolbar, IonHeader, IonTitle, IonContent, IonBackButton, IonButton, IonButtons, IonLabel } from '@ionic/vue';
   import router from '@/router/index'; // Assuming your router file is named router.js
   
   export default {
@@ -47,7 +67,8 @@
     IonHeader,
     IonTitle,
     IonContent,
-    IonBackButton
+    IonBackButton,
+    IonLabel
   },
   setup() {
     let isFirstTimeDataCall = true;   
@@ -96,8 +117,39 @@
   </script>
 
   <style scoped>
-.network-status-bar {
-  background-color:#00875A;
+  .settings-list {
+    padding: 8px 14px 16px;
+    background: transparent;
+  }
+
+  .settings-item {
+    --background: var(--app-surface, #ffffff);
+    --border-radius: 14px;
+    --inner-padding-end: 14px;
+    --padding-start: 14px;
+    --min-height: 72px;
+    margin: 8px 0;
+    border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
+    border-radius: 14px;
+    box-shadow: 0 4px 13px rgba(20, 54, 38, 0.05);
+  }
+
+  .settings-item h2 {
+    margin: 0;
+    color: var(--ion-text-color);
+    font-size: 0.88rem;
+    font-weight: 700;
+  }
+
+  .settings-item p {
+    margin: 5px 0 0;
+    color: var(--app-text-muted, #66736b);
+    font-size: 0.74rem;
+    line-height: 1.35;
+  }
+
+  .network-status-bar {
+    background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -106,7 +158,7 @@
 
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 
 

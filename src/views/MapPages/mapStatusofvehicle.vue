@@ -15,15 +15,16 @@
       Connected to Network
     </div>   
 <ion-content fullscreen class="safe-bottom">
-      <ion-list>
-        <ion-item v-for="(statuscolor, index) in statusList" :key="index">
+      <ion-list class="status-list">
+        <ion-item v-for="(statuscolor, index) in statusList" :key="index" class="status-item">
+          <span class="status-swatch" :style="{ backgroundColor: statuscolor.color }" aria-hidden="true"></span>
           <ion-label>{{ statuscolor.status }}</ion-label>
           <!-- Toggle button for each status -->
           <ion-toggle  
           class="big-toggle" mode="md" slot="end"
                       :checked="statuscolor.isEnabled"
                       @ionChange="toggleStatus(index, $event)"
-                      color="danger">
+                      color="primary">
           </ion-toggle>
         </ion-item>
       </ion-list>
@@ -121,12 +122,46 @@ export default defineComponent({
 
 
 <style scoped>
-ion-icon {
-  font-size: 24px;
+.status-list {
+  padding: 8px 14px 16px;
+  background: transparent;
+}
+
+.status-item {
+  --background: var(--app-surface, #ffffff);
+  --border-radius: 14px;
+  --inner-padding-end: 14px;
+  --padding-start: 14px;
+  --min-height: 60px;
+  margin: 8px 0;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
+  border-radius: 14px;
+  box-shadow: 0 4px 13px rgba(20, 54, 38, 0.05);
+}
+
+.status-item ion-label {
+  color: var(--ion-text-color);
+  font-size: 0.87rem;
+  font-weight: 650;
+}
+
+.status-swatch {
+  width: 11px;
+  height: 11px;
+  flex: 0 0 11px;
+  margin-right: 12px;
+  border: 2px solid rgba(0, 0, 0, 0.08);
+  border-radius: 50%;
+}
+
+.status-item ion-toggle {
+  --track-background: rgba(var(--ion-color-primary-rgb), 0.18);
+  --track-background-checked: var(--ion-color-primary);
+  --handle-background-checked: #ffffff;
 }
 
 .network-status-bar {
-  background-color:#00875A;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -135,6 +170,6 @@ ion-icon {
 
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 </style>

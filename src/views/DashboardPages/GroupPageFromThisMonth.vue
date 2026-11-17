@@ -5,25 +5,19 @@
         <ion-buttons slot="start">
           <ion-back-button @click="goBack"></ion-back-button>
         </ion-buttons>
-        <ion-title>Group-Dashboard-Month
-
-          <div @click="toggleTooltip" class="subtitle">
-            Tap here for more info
-          </div>
-
-        </ion-title>
+        <ion-title>Group-Dashboard-Month</ion-title>
       </ion-toolbar>
        <!-- Tooltip -->
        <div v-if="showTooltip" class="tooltip">
         <div class="tooltip-section" @click="takeTour(pageId)">
           <!-- Icon from Code -->
-          <ion-icon :icon="trailSignOutline" style="font-size: 24px; color: #006837;" class="tooltip-icon"></ion-icon>
+          <ion-icon :icon="trailSignOutline" class="tooltip-icon"></ion-icon>
           <!-- Text -->
           <span class="tooltip-text">Take a Tour</span>
         </div>
         <div class="tooltip-section" @click="shareScreen">
           <!-- Icon from Code -->
-          <ion-icon :icon="shareSocialOutline" style="font-size: 24px; color: #006837;" class="tooltip-icon"></ion-icon>
+          <ion-icon :icon="shareSocialOutline" class="tooltip-icon"></ion-icon>
           <!-- Text -->
           <span class="tooltip-text">Share Screen</span>
         </div>
@@ -52,14 +46,21 @@
       <div class="custom-legend">
           
         <div class="legend-item">
-          <span class="legend-box" :style="{ backgroundColor: moving_color ,border:moving_color}"></span> Active
+          <span class="legend-box" :style="{ backgroundColor: moving_color, borderColor: moving_color }"></span> Active
         </div>
         <div class="legend-item">
-          <span class="legend-box" :style="{ backgroundColor: stopped_color ,border: stopped_color }"></span> Stopped
+          <span class="legend-box" :style="{ backgroundColor: stopped_color, borderColor: stopped_color }"></span> Stopped
         </div>
         <div class="legend-item">
-          <span class="legend-box" :style="{ backgroundColor: offline_color , border: stopped_color }"></span> Offline
+          <span class="legend-box" :style="{ backgroundColor: offline_color, borderColor: offline_color }"></span> Offline
         </div>
+      </div>
+
+      <div class="metric-legend">
+        <span v-for="metric in metricLegend" :key="metric.label" class="metric-legend-item">
+          <ion-icon :icon="metric.icon" aria-hidden="true" />
+          {{ metric.label }}
+        </span>
       </div>
 
       <ion-list>
@@ -107,7 +108,7 @@
   cursor: pointer;
   font-size: 14px;
   color:#00875A; /* Text color */
-  background-color: #f0fdf4; color: #006837; /* Background for the text */
+  background-color: #DFF4FF; /* Background for the text */
 }
 
 .tooltip-section:hover {
@@ -115,6 +116,7 @@
 }
 
 .tooltip-icon {
+  color: var(--ion-color-primary);
   height: 20px; /* Adjust size as needed */
   width: 20px; /* Adjust size as needed */
   margin-bottom: 5px; /* Space between icon and text */
@@ -126,22 +128,45 @@
 
 .custom-legend {
   display: flex;
-  justify-content: right;
-  margin-top: 20px;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin: 4px 18px 2px;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  margin-right: 5px;
-  font-size: 12px;
+  color: var(--app-text-muted);
+  font-size: 0.72rem;
 }
 
 .legend-box {
-   width: 10px;              /* smaller = premium look */
+  width: 9px;
   height: 10px;
-  margin-right: 6px;
-  border-radius: 50%;      /* 🔥 makes it circle */
+  margin-right: 5px;
+  border-radius: 50%;
+}
+
+.metric-legend {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  margin: 2px 18px 4px;
+  color: var(--app-text-muted);
+  font-size: 0.67rem;
+}
+
+.metric-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.metric-legend-item ion-icon {
+  color: var(--ion-color-primary);
+  font-size: 13px;
 }
 
 
@@ -183,7 +208,8 @@ import {
   loadingController,
   IonIcon
 } from '@ionic/vue';
-import { trailSignOutline, shareSocialOutline } from 'ionicons/icons';
+import { trailSignOutline, shareSocialOutline, warningOutline, timeOutline, waterOutline } from 'ionicons/icons';
+import { distanceRouteIcon } from '@/common/customIcons';
 import useNetwork from '@/services/networkService'; // Import the network service
 
 import { defineComponent, computed, ref, onMounted, watch } from 'vue';
@@ -211,6 +237,12 @@ export default defineComponent({
       stopped_color: '',
       offline_color: '',
       idle_color:'',
+      metricLegend: [
+        { label: 'Distance travelled', icon: distanceRouteIcon },
+        { label: 'Moving Duration', icon: timeOutline },
+        { label: 'Violation Count', icon: warningOutline },
+        { label: 'Fuel Consumed', icon: waterOutline },
+      ],
     };
   },
   async created() {
@@ -502,4 +534,3 @@ watch(searchQuery, () => {
   }
 });
 </script>
-

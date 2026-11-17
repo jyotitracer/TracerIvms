@@ -33,14 +33,14 @@
     </div>   
 <ion-content fullscreen class="safe-bottom">
       <!-- Button Group to filter vehicle status -->
-      <div class="button-group">
+      <div class="button-group" role="group" aria-label="Filter nearby vehicles by status">
         <ion-button
           v-for="(label, index) in labels"
           :key="index"
-          :class="{'selected': selectedLabel === label}"
+          class="status-filter"
+          :class="{ selected: selectedLabel === label }"
+          :aria-pressed="selectedLabel === label"
           @click="selectButton(label)"
-          style="text-transform: none;"
-          fill="clear"
         >
           {{ label }}
         </ion-button>
@@ -48,7 +48,7 @@
 
       <!-- Display for the selected section (Moving, Stopped, Idle, All) -->
       <div v-if="selectedLabel === 'Moving'">
-        <p v-if="movingItems.length === 0">Data not available</p>
+        <p v-if="movingItems.length === 0" class="empty-state">No moving vehicles found nearby.</p>
         <ion-list v-else>
           <template v-for="(vehicle, index) in movingItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -64,7 +64,7 @@
       </div>
 
       <div v-else-if="selectedLabel === 'Stopped'">
-        <p v-if="stoppedItems.length === 0">Data not available</p>
+        <p v-if="stoppedItems.length === 0" class="empty-state">No stopped vehicles found nearby.</p>
         <ion-list v-else>
           <template v-for="(vehicle, index) in stoppedItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -80,7 +80,7 @@
       </div>
 
       <div v-else-if="selectedLabel === 'Idle'">
-        <p v-if="idleItems.length === 0">Data not available</p>
+        <p v-if="idleItems.length === 0" class="empty-state">No idle vehicles found nearby.</p>
         <ion-list v-else>
           <template v-for="(vehicle, index) in idleItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -96,7 +96,7 @@
       </div>
 
       <div v-else-if="selectedLabel === 'All'">
-        <p v-if="allItems.length === 0">Data not available</p>
+        <p v-if="allItems.length === 0" class="empty-state">No vehicles found nearby.</p>
         <ion-list v-else>
           <template v-for="(vehicle, index) in allItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -381,53 +381,62 @@ ion-list {
 
 .button-group {
   display: flex;
-  justify-content: space-around;
-  margin: 10px 0 ;
-  padding: 0 10px 0 10px;
+  gap: 6px;
+  margin: 10px 14px 14px;
+  padding: 4px;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.14));
+  border-radius: 14px;
+  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
 }
-ion-button {
-  --border-color:#00875A;
-  --border-width: 1px;
-  --border-style: solid;
-  --color:#00875A;
+
+.button-group .status-filter {
   --background: transparent;
-  --border-radius: 0;
-  margin-right: -2px;
-  font-size: 11px;
+  --background-activated: rgba(var(--ion-color-primary-rgb), 0.12);
+  --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
+  --border-radius: 10px;
+  --box-shadow: none;
+  --color: var(--app-text-muted, var(--ion-color-primary));
+  min-height: 39px;
+  margin: 0;
   flex: 1;
-  box-sizing: border-box;
-  
+  font-size: 0.72rem;
+  font-weight: 650;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-ion-button.selected {
-   --background:#00875A;
-
-  --color: white;
-  font-size: 10px;
+.button-group .status-filter.selected {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --color: #ffffff;
+  --box-shadow: 0 3px 8px rgba(var(--ion-color-primary-rgb), 0.22);
 }
 
-.item {
-  margin-bottom: 10px;
+.empty-state {
+  margin: 14px;
+  padding: 22px 14px;
+  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
+  border-radius: 14px;
+  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.04));
+  color: var(--app-text-muted, #66736b);
+  font-size: 0.84rem;
+  text-align: center;
 }
 
-.item-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  background-color: var(--ion-background-color);
-  padding: 5px 10px;
-  border: 1px solid #ccc;
-}
-
-.item-details {
-  padding: 5px 10px;
-  border: 1px solid #ccc;
-  background-color: #ffffff;
-  align-items: center;
+.vehicle-searchbar {
+  min-width: 0;
+  padding: 0 4px;
+  --background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
+  --border-radius: 12px;
+  --box-shadow: none;
+  --color: var(--ion-text-color);
+  --icon-color: var(--ion-color-primary);
+  --placeholder-color: var(--app-text-muted, #536159);
+  --placeholder-opacity: 1;
 }
 
 .network-status-bar {
-  background-color:#00875A;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -436,7 +445,7 @@ ion-button.selected {
 
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 
 </style>

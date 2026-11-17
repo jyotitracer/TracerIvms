@@ -10,6 +10,7 @@
         <ion-title v-if="!isSearching">Search Vehicle</ion-title>
         <ion-searchbar 
           v-if="isSearching" 
+          class="vehicle-searchbar"
           placeholder="Search Vehicle" 
           v-model="searchQuery" 
           debounce="500" 
@@ -18,8 +19,8 @@
 
         <ion-buttons slot="end">
           <!-- Search icon to toggle search mode -->
-          <ion-button @click="toggleSearch">
-            <ion-icon :icon="isSearching ? 'close-outline' : 'search-outline'" color="light"></ion-icon>
+          <ion-button class="search-toggle-button" @click="toggleSearch">
+            <ion-icon :icon="isSearching ? closeOutline : searchOutline" class="search-toggle-icon" aria-hidden="true"></ion-icon>
           </ion-button>
         </ion-buttons>
       </ion-toolbar>
@@ -37,12 +38,15 @@
         <ion-button
           v-for="(label, index) in labels"
           :key="index"
+          class="status-filter"
           :class="{'selected': selectedLabel === label}"
           @click="selectButton(label)"
-          style="text-transform: none;"
           fill="clear"
         >
-          {{ label }}
+          <span class="filter-content">
+            <span>{{ label }}</span>
+            <span class="filter-count">{{ getStatusCount(label) }}</span>
+          </span>
         </ion-button>
       </div>
 
@@ -137,6 +141,7 @@ import VehicleItem from '@/components/VehicleItem.vue';
 import router from '@/router/index';
 import storage from '@/services/storagefile';
 import Constants from '@/common/constants';
+import { closeOutline, searchOutline } from 'ionicons/icons';
 
 export default defineComponent({
   name: 'SearchVeh',
@@ -165,6 +170,11 @@ IonItemDivider,IonList,
     const selectedLabel = ref('Moving'); // Track selected filter
 
     const labels = ['Moving', 'Stopped', 'Idle','All']; // Filter labels
+    const getStatusCount = (label) => {
+      if (label === 'All') return items.value.length;
+      const statusByLabel = { Moving: '1', Idle: '2', Stopped: '3' };
+      return items.value.filter(item => item.status === statusByLabel[label]).length;
+    };
 
     // Load vehicle details from Key_GroupAPI
     const loadVehicleDetails = async () => {
@@ -266,6 +276,9 @@ IonItemDivider,IonList,
       toggleSearch,
       clearSearch,
       labels,
+      getStatusCount,
+      closeOutline,
+      searchOutline,
       selectedLabel,
       selectButton,
       movingItems,
@@ -299,29 +312,84 @@ ion-list {
 
 .button-group {
   display: flex;
-  justify-content: space-around;
-  margin: 10px 0 ;
-  padding: 0 10px 0 10px;
+  gap: 6px;
+  margin: 10px 14px 12px;
+  padding: 0;
 }
-ion-button {
-  --border-color:#00875A;
+.button-group .status-filter {
+  --border-radius: 13px;
   --border-width: 1px;
   --border-style: solid;
-  --color:#00875A;
-  --background: transparent;
-  --border-radius: 0;
-  margin-right: -2px;
-  font-size: 11px;
+  --border-color: var(--app-border);
+  --color: var(--app-text-muted);
+  --background: var(--app-surface);
+  --padding-start: 8px;
+  --padding-end: 8px;
+  min-height: 42px;
   flex: 1;
-  box-sizing: border-box;
-  
+  margin: 0;
+  font-size: 0.68rem;
+  font-weight: 600;
+  letter-spacing: 0;
 }
 
-ion-button.selected {
-   --background:#00875A;
+.button-group .status-filter.selected {
+  --background: var(--ion-color-primary);
+  --border-color: var(--ion-color-primary);
+  --color: #fff;
+  box-shadow: 0 4px 10px rgba(var(--ion-color-primary-rgb), 0.2);
+}
 
-  --color: white;
-  font-size: 10px;
+.filter-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.filter-count {
+  min-width: 17px;
+  padding: 3px 4px;
+  border-radius: 999px;
+  background: rgba(100, 115, 106, 0.12);
+  color: inherit;
+  font-size: 0.6rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+}
+
+.status-filter.selected .filter-count {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.vehicle-searchbar {
+  min-width: 0;
+  padding: 0 4px;
+  --background: var(--app-surface-muted);
+  --border-radius: 12px;
+  --box-shadow: none;
+  --color: var(--ion-text-color);
+  --icon-color: var(--ion-color-primary);
+  --clear-button-color: var(--ion-color-primary);
+  --placeholder-color: #536159;
+  --placeholder-opacity: 1;
+}
+
+.search-toggle-button {
+  --background: transparent;
+  --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
+  --border-radius: 12px;
+  --box-shadow: none;
+  --color: var(--ion-color-primary);
+}
+
+.search-toggle-icon {
+  width: 21px;
+  height: 21px;
+  color: var(--ion-color-primary);
 }
 
 .item {

@@ -3,13 +3,14 @@
   
 <ion-content fullscreen class="no-safe-bottom">
       <!-- Button group for filter -->
-      <div class="button-group">
+      <div class="button-group" role="group" aria-label="Trip date range">
         <ion-button
           v-for="(label, index) in labels"
           :key="index"
-          :class="{'selected': selectedLabel === label}"
+          class="trip-period-button"
+          :class="{ selected: selectedLabel === label }"
+          :aria-pressed="selectedLabel === label"
           @click="selectButton(label)"
-          fill="clear"
         >
           {{ label }}
         </ion-button>
@@ -57,10 +58,37 @@
         </div>
       </div>
 
+      <section
+        v-if="selectedItems.length > 0 && hasDataForSelectedLabel"
+        class="summary-section"
+        aria-label="Trip overview"
+      >
+        <div class="summary-heading">
+          <h2>Trip overview</h2>
+          <span>{{ selectedLabel }}</span>
+        </div>
+        <div class="grid-container">
+          <div class="detail-right">
+            <span class="Total-Lable">Total trips</span>
+            <span class="Total_Values">{{ TotalCount }}</span>
+          </div>
+
+          <div class="detail-right">
+            <span class="Total-Lable">Distance</span>
+            <span class="Total_Values">{{ TotalDist }}</span>
+          </div>
+
+          <div class="detail-right">
+            <span class="Total-Lable">Duration</span>
+            <span class="Total_Values">{{ TotalDur }}</span>
+          </div>
+        </div>
+      </section>
+
       <!-- Display for Today -->
       <div v-if="selectedLabel === 'Today'">
         <!-- Check if todayItems is empty -->
-        <p v-if="todayItems.length === 0">Data not available</p>
+        <p v-if="todayItems.length === 0" class="empty-state">Data not available</p>
         <div v-for="(item, index) in todayItems" :key="index" class="item" >
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -86,7 +114,7 @@
       <!-- Display for Yesterday -->
       <div v-else-if="selectedLabel === 'Yesterday'">
         <!-- Check if yesterdayItems is empty -->
-        <p v-if="yesterdayItems.length === 0">Data not available</p>
+        <p v-if="yesterdayItems.length === 0" class="empty-state">Data not available</p>
         <div v-for="(item, index) in yesterdayItems" :key="index" class="item" >
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -112,7 +140,7 @@
       <!-- Display for Week -->
       <div v-else-if="selectedLabel === 'Week'">
         <!-- Check if weekItems is empty -->
-        <p v-if="weekItems.length === 0">Data not available</p>
+        <p v-if="weekItems.length === 0" class="empty-state">Data not available</p>
         <div v-for="(item, index) in weekItems" :key="index" class="item" >
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -138,7 +166,7 @@
       <!-- Display for Month -->
       <div v-else-if="selectedLabel === 'Month'">
         <!-- Check if monthItems is empty -->
-        <p v-if="monthItems.length === 0">Data not available</p>
+        <p v-if="monthItems.length === 0" class="empty-state">Data not available</p>
         <div v-for="(item, index) in monthItems" :key="index" class="item">
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -160,24 +188,6 @@
           </div>
         </div>
       </div>
-
-     <!-- Summary grid display -->
-        <div v-if="selectedItems.length > 0 && hasDataForSelectedLabel" class="grid-container">
-          <div class="detail-right">
-            <span class="Total-Lable">Total Trip Count</span>
-            <span class="Total_Values">{{ TotalCount }}</span>
-          </div>
-
-          <div class="detail-right">
-            <span class="Total-Lable">Total Distance</span>
-            <span class="Total_Values">{{ TotalDist }}</span>
-          </div>
-
-          <div class="detail-right">
-            <span class="Total-Lable">Total Duration</span>
-            <span class="Total_Values">{{ TotalDur }}</span>
-          </div>
-        </div>
 
     </ion-content>
   </ion-page>
@@ -650,53 +660,126 @@ export default defineComponent({
 .custom-divider {
   display: block;
   height: 1px;
-  background-color: #e2e8f0; /* Very soft subtle divider */
+  background-color: var(--app-border, #e2e8f0);
   margin: 8px 0;
   min-height: 1px;
 }
 
 .button-group {
   display: flex;
-  justify-content: center;
-  align-items: center;
-  margin-top: 10px;
-  overflow-x: auto;
-  margin-bottom: 10px;
+  gap: 4px;
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  margin: 0 0 10px;
+  padding: 4px;
+  padding-top: max(8px, env(safe-area-inset-top));
+  border: 0;
+  border-bottom: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
+  border-radius: 0 0 16px 16px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 5px 16px rgba(20, 54, 38, 0.06);
 }
 
+.button-group::before,
+.button-group::after {
+  content: "";
+  flex: 1;
+  max-width: 10px;
+}
 
-
-/* 🔹 Default (Deselected) */
-.button-group ion-button {
-  --background: #f1f5f9;
-  --color: #475569;
-  --border-radius: 20px;
+.trip-period-button {
+  --background: transparent;
+  --background-activated: rgba(var(--ion-color-primary-rgb), 0.12);
+  --background-focused: rgba(var(--ion-color-primary-rgb), 0.08);
+  --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
+  --border-radius: 11px;
   --box-shadow: none;
-  font-size: 12px;
+  --color: var(--app-text-muted, var(--ion-color-primary));
+  --padding-bottom: 0;
+  --padding-top: 0;
+  min-height: 42px;
+  margin: 0;
+  flex: 1;
+  font-size: 0.82rem;
   font-weight: 600;
-  margin: 0 4px;
+  letter-spacing: 0;
+  text-transform: none;
 }
 
-.button-group ion-button:hover {
-  --background: #e2e8f0;
-}
-
-.button-group ion-button.selected {
-  --background: #006837;
+.trip-period-button.selected {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --background-focused: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-shade);
+  --box-shadow: 0 3px 8px rgba(var(--ion-color-primary-rgb), 0.24);
   --color: #ffffff;
-  box-shadow: 0 2px 8px rgba(0, 104, 55, 0.25);
 }
 
+.summary-section {
+  margin: 14px 14px 18px;
+}
 
+.summary-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 2px 9px;
+}
 
+.summary-heading h2 {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.summary-heading > span {
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(var(--ion-color-primary-rgb), 0.09);
+  color: var(--ion-color-primary);
+  font-size: 0.7rem;
+  font-weight: 700;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.14));
+  border-radius: 15px;
+  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
+}
+
+.trip-period-button {
+  --background: transparent;
+  --background-activated: rgba(var(--ion-color-primary-rgb), 0.12);
+  --background-focused: rgba(var(--ion-color-primary-rgb), 0.08);
+  --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
+  --border-radius: 11px;
+  --box-shadow: none;
+  --color: var(--app-text-muted, var(--ion-color-primary));
+  --padding-bottom: 0;
+  --padding-top: 0;
+  min-height: 42px;
+  margin: 0;
+  flex: 1;
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.trip-period-button.selected {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --background-focused: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-shade);
+  --box-shadow: 0 3px 8px rgba(var(--ion-color-primary-rgb), 0.24);
+  --color: #ffffff;
+}
 
 .item {
-  margin-bottom: 10px;
-  border-radius: 18px;
-  background: #ffffff;
-  margin: 10px 14px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 4px 18px rgba(0, 30, 60, 0.04);
+  margin: 12px 14px;
+  border: 1px solid var(--app-border, rgba(22, 75, 50, 0.09));
+  border-radius: 16px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 5px 18px rgba(20, 54, 38, 0.06);
   overflow: hidden;
 }
 
@@ -704,156 +787,174 @@ export default defineComponent({
   display: flex;
   justify-content: space-between;
   align-items: center;
-  background-color: #f8fafc;
-  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
-  padding: 10px 14px;
+  min-height: 40px;
+  padding: 9px 13px;
+  border-bottom: 1px solid var(--app-border, rgba(22, 75, 50, 0.08));
+  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
+  color: var(--ion-color-primary);
+  font-size: 0.88rem;
   font-weight: 700;
-  color: #006837;
+}
+
+.item-header::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 9px;
+  border-radius: 50%;
+  background: var(--ion-color-primary);
+  box-shadow: 0 0 0 4px rgba(var(--ion-color-primary-rgb), 0.1);
 }
 
 .item-details {
-  padding: 10px;
-  border: none;
-  background-color: transparent;
-  align-items: center;
+  padding: 3px 9px;
+  background: var(--app-surface, #ffffff);
 }
 
 .item-details ul {
-  list-style-type: none;
+  list-style: none;
   padding: 0;
+  margin: 0;
 }
 
 .detail-row {
-  justify-content: space-between;
-  align-items: center;
-  align-content: center;
+  display: block;
+  padding: 4px 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
 }
+
+.detail-row:active .detail-container {
+  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
+}
+
 .detail-right {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  text-align: center;
-  justify-content: space-between;
-  height: 100%;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 3px;
+  flex: 0 0 94px;
+  text-align: right;
 }
 
 .detail-container {
   display: flex;
+  gap: 8px;
   width: 100%;
   align-items: center;
+  min-height: 56px;
+  padding: 7px;
+  border-radius: 11px;
+  transition: background-color 0.15s ease;
 }
-
-.Total-Lable{
-  font-size: 13px;
-  font-weight: bold;
-  
-
-}
-.Total_Values{ 
-  font-size: 12px;
-  margin-top: 5px;
-
-}
-.grid-container {
-  padding: 10px;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr); /* Divide into 3 equal columns */
-  gap: 10px; /* Optional: Add gap between columns */
-  align-items: stretch; /* Ensure all columns are equal height */
-  justify-items: center; /* Center items horizontally */
-  background-color: white; /* Optional: Background color for grid items */
-  border: none; /* Optional: Border for grid items */
-  border-radius: 16px;
-  box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
-  margin: 10px 20px;
-}
-
-
 
 .detail-time {
-  width: 40px;
-  text-align: left;
-  margin-right: 10px;
-  font-size: 13px;
+  flex: 0 0 48px;
+  padding: 6px 4px;
+  border-radius: 8px;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  color: var(--ion-color-primary);
+  font-size: 0.76rem;
+  font-weight: 700;
+  text-align: center;
 }
 
 .detail-location {
-  flex-grow: 1;
-  text-align: left;
-  font-size: 13px;
-
+  flex: 1;
+  min-width: 0;
+  color: var(--ion-text-color);
+  font-size: 0.8rem;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
 }
 
 .detail-distance,
 .detail-duration {
-  width: 100px;
-  text-align: left;
-  font-size: 13px;
+  max-width: 100%;
+  color: var(--ion-text-color);
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
 
-  margin-left: 10px;
+.detail-distance {
+  padding: 4px 7px;
+  border-radius: 7px;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  color: var(--ion-color-primary);
+  font-weight: 700;
+}
+
+.grid-container {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
+  align-items: stretch;
 }
 
 .new-section {
   width: 100%;
   height: 250px;
-  background-color: #e0e0e0; /* Change this to any color or add more styles as needed */
-  margin-bottom: 10px; /* Optional: Add some margin below the section */
+  background: var(--app-surface-muted, #f1f5f2);
+  margin-bottom: 10px;
   position: relative;
-
-  
+  overflow: hidden;
 }
 
 .play-pause-section {
   display: flex;
   align-items: center;
   width: 100%;
-  background-color: #0f172a; border-radius: 16px; margin: 10px 14px; box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+  gap: 8px;
+  background: #173c2c;
   position: relative;
-  padding: 15px 10px 10px;
+  padding: 22px 12px 10px;
 }
 
 .first-div {
   white-space: nowrap;
-  margin-left: 5px;
+  margin-left: 2px;
 }
 
 .second-div {
   flex-grow: 1;
-  text-align: left;
-  margin-right: 5px;
+  min-width: 0;
+  margin-right: 4px;
 }
 
 .label-and-range {
   display: flex;
   align-items: center;
-  margin-bottom: 2px;
+  gap: 8px;
+  margin-bottom: 4px;
 }
 
 .progress-bar {
   flex-grow: 1;
-  margin-left: 10px;
+  min-width: 0;
+  margin: 0;
   --knob-size: 16px;
   --height: 38px;
   --bar-background: rgba(255, 255, 255, 0.3);
-  --bar-background-active: #00875A;
-  --knob-background: #00875A;
-  --pin-background: #00875A;
+  --bar-background-active: #48c58c;
+  --knob-background: #48c58c;
+  --pin-background: #48c58c;
 }
 
 .play-pause-icon {
-  border-radius: 50%;  /* To make the circle */
-  width: 40px;  /* Width of the circle */
-  height: 40px;  /* Height of the circle */
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
   display: flex;
   align-items: center;
-  --background:#00875A;
-  --color: white;
-  padding: 0px;
-  --padding-top: 0px; 
-  --padding-bottom: 0px;
-  --padding-start: 0em;
-  --padding-end: 0em;
-  margin-right: 10px;
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --color: #ffffff;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  margin: 0;
 }
 
 .play-pause-icon ion-icon {
@@ -862,11 +963,101 @@ export default defineComponent({
 
 .control-close-icon {
   position: absolute;
-  right: 10px;
+  right: 12px;
   top: 5px;
-  font-size: 24px;
-  color: white;
+  font-size: 22px;
+  color: rgba(255, 255, 255, 0.82);
   cursor: pointer;
   z-index: 10;
+}
+
+.empty-state {
+  margin: 28px 14px;
+  padding: 24px 16px;
+  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
+  border-radius: 16px;
+  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.04));
+  color: var(--app-text-muted, #66736b);
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.Total-Lable {
+  color: var(--app-text-muted, #66736b);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.Total_Values {
+  margin-top: 4px;
+  color: var(--ion-color-primary);
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.grid-container > .detail-right {
+  min-width: 0;
+  min-height: 82px;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 11px 9px;
+  border-top: 2px solid rgba(var(--ion-color-primary-rgb), 0.55);
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
+  border-top-width: 3px;
+  border-top-color: var(--ion-color-primary);
+  border-radius: 14px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 4px 12px rgba(20, 54, 38, 0.045);
+  text-align: left;
+}
+
+@media (max-width: 380px) {
+  .item {
+    margin-right: 10px;
+    margin-left: 10px;
+  }
+
+  .detail-container {
+    gap: 6px;
+    padding: 7px 5px;
+  }
+
+  .detail-right {
+    flex-basis: 78px;
+  }
+
+  .detail-time {
+    flex-basis: 42px;
+    font-size: 0.7rem;
+  }
+
+  .detail-location {
+    font-size: 0.75rem;
+  }
+
+  .detail-distance,
+  .detail-duration {
+    font-size: 0.67rem;
+  }
+
+  .grid-container {
+    gap: 5px;
+  }
+
+  .grid-container > .detail-right {
+    min-height: 76px;
+    padding: 9px 7px;
+  }
+
+  .Total-Lable {
+    font-size: 0.64rem;
+  }
+
+  .Total_Values {
+    font-size: 0.86rem;
+  }
 }
 </style>

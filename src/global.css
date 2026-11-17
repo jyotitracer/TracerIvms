@@ -14,7 +14,7 @@ ion-footer ion-toolbar {
 
 body {
   font-family: 'Inter', sans-serif;
-  background: #F0F6FA;
+  background: var(--ion-background-color);
   color: var(--ion-text-color);
 }
 ion-title {
@@ -79,15 +79,15 @@ ion-footer ion-toolbar {
   ion-header, ion-header ion-toolbar {
   --background: #ffffff !important;
   background: #ffffff !important;
-  --color: #006837 !important;
-  color: #006837 !important;
+  --color: var(--ion-color-primary) !important;
+  color: var(--ion-color-primary) !important;
   border-bottom: 1px solid #f1f5f9;
   --min-height: 56px;
 }
 
 ion-title {
-  --color: #006837 !important;
-  color: #006837 !important;
+  --color: var(--ion-color-primary) !important;
+  color: var(--ion-color-primary) !important;
   font-family: 'Manrope', sans-serif;
   font-weight: 700 !important;
   font-size: 1.125rem !important;
@@ -122,11 +122,11 @@ ion-list {
 
 ion-buttons ion-back-button,
 ion-buttons ion-menu-button,
-ion-buttons ion-button,
+ion-buttons ion-button:not(.custom-button),
 ion-buttons ion-icon,
 ion-toolbar ion-icon {
-  --color: #006837 !important;
-  color: #006837 !important;
+  --color: var(--ion-color-primary) !important;
+  color: var(--ion-color-primary) !important;
   z-index: 10;
 }
 
@@ -225,21 +225,122 @@ ion-content.no-safe-bottom::part(scroll) {
 
 /* Guarantee that any text, icon, title, or subtitle inside white toolbars and headers is app green (#006837) */
 ion-toolbar ion-icon,
-ion-toolbar ion-button,
+ion-toolbar ion-button:not(.custom-button),
 ion-toolbar ion-back-button,
 ion-toolbar ion-menu-button,
 ion-toolbar ion-title,
 ion-toolbar ion-title .subtitle,
 ion-toolbar .subtitle,
 ion-toolbar ion-label {
-  --color: #006837 !important;
-  color: #006837 !important;
+  --color: var(--ion-color-primary) !important;
+  color: var(--ion-color-primary) !important;
 }
 
 /* Also ensure searchbar icons are primary green */
 ion-searchbar {
-  --icon-color: #006837 !important;
-  --clear-button-color: #006837 !important;
+  --icon-color: var(--ion-color-primary) !important;
+  --clear-button-color: var(--ion-color-primary) !important;
+  --placeholder-color: #536159 !important;
+  --placeholder-opacity: 1 !important;
+}
+
+ion-card {
+  --background: var(--app-surface);
+  margin: 12px 0;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  box-shadow: var(--app-shadow);
+}
+
+ion-card-header {
+  padding: 18px 18px 12px;
+}
+
+ion-card-content {
+  color: var(--ion-text-color);
+}
+
+ion-card-title {
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+ion-card-subtitle {
+  margin-top: 4px;
+  color: var(--app-text-muted);
+  font-size: 0.8125rem;
+}
+
+ion-button {
+  --border-radius: 12px;
+  font-weight: 600;
+  text-transform: none;
+}
+
+ion-searchbar {
+  --background: var(--app-surface);
+  --border-radius: 14px;
+  --box-shadow: 0 4px 16px rgba(19, 53, 36, 0.06);
+  padding-inline: 16px;
+}
+
+ion-item {
+  --min-height: 52px;
+  --border-color: var(--app-border);
+  --color: var(--ion-text-color);
+}
+
+.page-heading {
+  padding: 18px 20px 6px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.page-heading p {
+  margin: 5px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
+}
+
+ion-menu ion-toolbar {
+  --min-height: 150px;
+}
+
+ion-menu .menu-logo {
+  display: block;
+  width: 92px;
+  height: 92px;
+  margin: 12px auto 8px;
+  object-fit: contain;
+}
+
+ion-menu ion-item {
+  --background: var(--app-surface);
+  --background-hover: var(--app-surface-muted);
+  --border-color: transparent;
+  --min-height: 54px;
+  margin: 4px 10px;
+  border-radius: 12px;
+}
+
+ion-menu ion-item::part(native) {
+  border-radius: 12px;
+}
+
+ion-menu .menu-page-icon {
+  color: var(--ion-color-primary);
+  font-size: 20px;
+}
+
+ion-menu ion-label {
+  font-weight: 600;
 }
 
 

@@ -49,8 +49,10 @@
             <ion-icon :icon="distanceIcon" class="icon-style" />
 
             <div class="text-container">
-              <p class="text2">{{ item.distance1 }}</p>
-              <p class="text2">({{ item.distance2 }})</p>
+              <div class="value-row">
+                <p class="metric-value">{{ item.distance1 }}</p>
+                <p class="metric-average">({{ item.distance2 }})</p>
+              </div>
             </div>
           </div>
         </div>
@@ -60,8 +62,10 @@
             <ion-icon :icon="violationIcon" class="icon-style" />
 
             <div class="text-container">
-              <p class="text2">{{ item.vio1 }}</p>
-              <p class="text2">({{ item.vio2 }})</p>
+              <div class="value-row">
+                <p class="metric-value">{{ item.vio1 }}</p>
+                <p class="metric-average">({{ item.vio2 }})</p>
+              </div>
             </div>
           </div>
         </div>
@@ -76,8 +80,10 @@
             <ion-icon :icon="durationIcon" class="icon-style" />
 
             <div class="text-container">
-              <p class="text2">{{ item.moving1 }}</p>
-              <p class="text2">({{ item.moving2 }})</p>
+              <div class="value-row">
+                <p class="metric-value">{{ item.moving1 }}</p>
+                <p class="metric-average">({{ item.moving2 }})</p>
+              </div>
             </div>
           </div>
         </div>
@@ -87,8 +93,10 @@
             <ion-icon :icon="fuelIcon" class="icon-style" />
 
             <div class="text-container">
-              <p class="text2">{{ item.fuel1 }}</p>
-              <p class="text2">({{ item.fuel2 }})</p>
+              <div class="value-row">
+                <p class="metric-value">{{ item.fuel1 }}</p>
+                <p class="metric-average">({{ item.fuel2 }})</p>
+              </div>
             </div>
           </div>
         </div>
@@ -171,35 +179,33 @@ export default {
 
 <style scoped>
 
-/* CARD */
 .custom-card {
-  background: white;
-  border-radius: 18px;
-  margin: 14px 16px;
-  padding-bottom: 8px;
-  box-shadow: 0px 4px 20px rgba(0, 30, 60, 0.04);
-  border: 1px solid rgba(226, 232, 240, 0.9);
+  background: var(--app-surface, #fff);
+  border: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
+  border-radius: 16px;
+  margin: 7px 14px;
+  padding: 5px 11px 7px;
+  box-shadow: 0 4px 13px rgba(19, 53, 36, 0.06);
   overflow: hidden;
 }
 
-/* MAIN CONTAINER */
 .custom-item {
   width: 100%;
   padding: 0;
   margin: 0;
 }
 
-/* GROUP NAME */
 .group-name {
-  font-weight: bold;
-  margin-left: 10px;
-  padding-top: 10px;
-  margin-bottom: 10px;
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  padding: 3px 0 5px;
   width: 100%;
   text-align: center;
 }
 
-/* CHART ROW */
 .chart-row {
   width: 100%;
   display: flex;
@@ -207,33 +213,33 @@ export default {
   align-items: center;
 }
 
-/* STATUS ROW */
 .status-row {
   width: 100%;
   display: flex;
   justify-content: space-between;
-  margin-top: 15px;
+  margin-top: 6px;
+  padding: 6px 0;
+  border-top: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
 }
 
-/* STATUS BOX */
 .status-box {
   flex: 1;
   display: flex;
   flex-direction: column;
   align-items: center;
+  gap: 2px;
 }
 
 .status-box.mid {
-  border-left: 1px solid rgba(0,0,0,0.08);
-  border-right: 1px solid rgba(0,0,0,0.08);
+  border-left: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
+  border-right: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
 }
 
-/* DOT */
 .dot {
   width: 8px;
   height: 8px;
   border-radius: 50%;
-  margin-bottom: 5px;
+  margin-bottom: 2px;
 }
 
 .dot.active {
@@ -248,87 +254,113 @@ export default {
   background: v-bind(offline_color);
 }
 
-/* STATUS TEXT */
 .status-label {
-  font-size: 12px;
-  color: #535f66;
+  font-size: 0.7rem;
+  color: var(--app-text-muted, #6b787f);
+  white-space: nowrap;
 }
 
 .status-value {
-  font-size: 14px;
-  font-weight: 600;
-  color: #000;
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--ion-text-color);
 }
 
-/* GROUP TOTAL */
 .month-below {
   display: flex;
   justify-content: center;
   align-items: center;
-  padding: 14px 10px;
+  padding: 5px 7px;
 }
 
 .month-total {
-  font-size: 14px;
+  color: var(--app-text-muted, #6b787f);
+  font-size: 0.68rem;
+  font-weight: 600;
   text-align: center;
+  letter-spacing: 0.035em;
+  text-transform: uppercase;
 }
 
-/* INFO ROW */
 .info-row {
   width: 100%;
   display: flex;
 }
 
-/* COLUMN */
 .info-col {
   flex: 1;
+  min-width: 0;
 }
 
-/* RIGHT BORDER */
 .with-border {
-  border-right: 1px solid #f1f5f9;
+  border-right: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
 }
 
-/* BOTTOM BORDER */
 .border-bottom {
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
 }
-
-/* INFO ITEM */
-/* .info-item {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 14px 0;
-} */
 
 .info-item {
   display: flex;
   align-items: center;
   justify-content: flex-start;
-
-  padding: 14px 12px;
+  gap: 7px;
+  min-height: 48px;
+  padding: 5px 7px;
 }
 
-/* ICON */
 .icon-style {
-  font-size: 30px;
-  margin-right: 10px;
+  display: block;
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  color: var(--ion-color-primary);
+  background: linear-gradient(
+    145deg,
+    rgba(var(--ion-color-primary-rgb), 0.14),
+    rgba(var(--ion-color-primary-rgb), 0.06)
+  );
 }
 
-/* TEXT CONTAINER */
 .text-container {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
 }
 
-/* TEXT */
-.text2 {
+.value-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  column-gap: 6px;
+  row-gap: 2px;
+  margin-top: 2px;
+}
+
+.metric-value {
   margin: 0;
-  padding: 0;
-  font-size: 12px;
-  color: #5d5b5b;
+  line-height: 1.25;
+}
+
+.metric-value {
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.metric-average {
+  margin: 0;
+  color: var(--ion-color-primary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 </style>

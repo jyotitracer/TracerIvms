@@ -5,8 +5,8 @@
      <div v-if="isConnected && showReconnectedMessage" class="network-status-bar connected">
        Connected to Network
      </div> -->
-<ion-content fullscreen class="safe-bottom">
-  
+<ion-content fullscreen class="safe-bottom padding-class dashboard-content" :scroll-y="false">
+ <div class="dashboard-layout today-dashboard">
    <div class="month-below1">
      <div class="month-total date" @click="clickForDatePage">
        {{ formattedCurrentDate }}
@@ -22,7 +22,7 @@
    </div>
 
    <div class="overview-header">
-  <div class="overview-title">Precision Overview</div>
+  <div class="overview-title">Fleet status</div>
   <div class="overview-time">
     Updated {{ lastUpdatedText }}
   </div>
@@ -36,8 +36,8 @@
 
     <!-- CENTER TEXT -->
     <div class="center-text">
-      <span style="font-weight:bold">TOTAL COUNT<br>  </span>
-      <span style="font-size: 20px; font-weight: 600; color: black;">{{ totalCount }}</span>
+      <span class="center-label">TOTAL VEHICLES</span>
+      <span class="center-value">{{ totalCount }}</span>
     </div>
   </div>
 
@@ -75,7 +75,7 @@
    </div> -->
 
   <!-- Distance -->
-   <div class="below_cust_part">
+   <div class="below_cust_part dashboard-metrics">
 
 <ion-card class="custom-metric-card">
   <ion-card-content>
@@ -178,6 +178,7 @@
 </ion-card>
 
    </div>
+ </div>
  </ion-content>
 </template>
 
@@ -189,71 +190,71 @@
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 12px 20px 8px;
+  margin: 8px 20px 7px;
 }
 
 .overview-title {
-  font-size: 18px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.05rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--ion-text-color);
+  letter-spacing: -0.02em;
 }
 
 
 .overview-time {
-  font-size: 12px;
-  color: #6b7280;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--app-text-muted);
 }
 
 .below_cust_part{
-  margin: 20px;
+  margin: 7px 18px 8px;
 }
 
 .custom-metric-card {
-  margin: 10px;
+  margin: 0;
   border-radius: 16px;
-
-  background: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0px 4px 18px rgba(0, 30, 60, 0.04);
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 4px 14px rgba(19, 53, 36, 0.06);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
-/* hover effect */
 .custom-metric-card:hover {
-  background: #d8f2ff;
+  border-color: rgba(var(--ion-color-primary-rgb), 0.28);
+  box-shadow: 0 6px 18px rgba(19, 53, 36, 0.09);
 }
 
-.custom-metric-card:hover .right-icon {
-  color: var(--ion-color-primary);
-}
-
-/* layout */
 .card-row {
   display: flex;
   align-items: center;
+  min-height: 50px;
 }
 
-/* left side */
 .left-section {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
 }
 
-/* icon box */
 .icon-box {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: rgba(var(--ion-color-primary-rgb), 0.1);
+  background: linear-gradient(
+    145deg,
+    rgba(var(--ion-color-primary-rgb), 0.14),
+    rgba(var(--ion-color-primary-rgb), 0.06)
+  );
 }
 
 .icon-box ion-icon {
-  font-size: 22px;
+  font-size: 21px;
   color: var(--ion-color-primary);
 }
 
@@ -320,30 +321,27 @@
 }
 /* 🔥 CARD STYLE */
 .custom-card {
-  background: white;
-  border-radius: 16px;
-  padding: 10px;
-  margin: 10px 20px 20px 20px;
-
-  /* soft shadow like your HTML */
-  box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
-
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  padding: 9px 15px 10px;
+  margin: 4px 18px;
+  box-shadow: 0 6px 20px rgba(19, 53, 36, 0.07);
   display: flex;
   flex-direction: column;
   align-items: center;
 }
 
 .padding-class{
-    padding: 100px;
-
+  --padding-bottom: 0;
 }
 
 /* CHART */
 .chart-wrapper {
   position: relative;
-  width: 150px;
-  height: 150px;
-  margin-top: 20px;
+  width: clamp(104px, 19vh, 142px);
+  height: clamp(104px, 19vh, 142px);
+  margin-top: 3px;
 }
 
 /* CENTER TEXT */
@@ -356,13 +354,23 @@
 }
 
 .center-text span {
-  font-size: 12px;
-  color: #535f66;
+  display: block;
 }
 
-.center-text b {
-  font-size: 28px;
+.center-label {
+  color: var(--app-text-muted);
+  font-size: 0.64rem;
+  font-weight: 700;
+  letter-spacing: 0.055em;
+}
+
+.center-value {
+  margin-top: 3px;
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.45rem;
   font-weight: 800;
+  line-height: 1;
 }
 
 /* STATUS ROW */
@@ -370,7 +378,10 @@
   display: flex;
   justify-content: space-between;
   width: 100%;
-  margin-top: 40px;
+  flex: 0 0 auto;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid var(--app-border);
 }
 
 /* EACH STATUS */
@@ -410,8 +421,13 @@
 
 /* TEXT */
 .status-label {
-  font-size: 12px;
-  color: #535f66;
+  display: block;
+  margin-top: 1px;
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--app-text-muted);
 }
 .dot.active, .dot.offline , .dot.stopped{
       width: 8px;
@@ -422,7 +438,10 @@
 
 .status-value {
   font-weight: 700;
-  font-size: 18px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.05rem;
+  color: var(--ion-text-color);
+  line-height: 1.1;
 }
 
 .custom-item {
@@ -505,55 +524,84 @@
  justify-content: center;
 }
 
-.text1 ,.text3{
+.text1 {
  margin: 0;
  padding: 0;
- font-size: 14px;
- /* color: grey; */
- font-weight: 400;
+ font-size: 0.78rem;
+ color: var(--app-text-muted);
+ font-weight: 500;
+ line-height: 1.25;
+}
+.value-row {
+ display: flex;
+ align-items: baseline;
+ flex-wrap: wrap;
+ gap: 5px;
+ margin-top: 3px;
 }
 .text2 {
  margin: 0;
  padding: 0;
- font-size: 18px;
- /* color: #5d5b5b; */
- font-weight: bold;
+ font-family: 'Manrope', sans-serif;
+ font-size: 1.02rem;
+ color: var(--ion-text-color);
+ font-weight: 700;
+ line-height: 1.25;
+}
+.text3 {
+ margin: 0;
+ padding: 2px 6px;
+ border-radius: 999px;
+ background: rgba(var(--ion-color-primary-rgb), 0.09);
+ color: var(--ion-color-primary);
+ font-size: 0.68rem;
+ font-weight: 600;
+ line-height: 1.2;
 }
 
 
 .month-below1 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  background-color: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  border-radius: 14px;
-  padding: 10px 16px;
-  margin: 12px 16px 8px;
-  font-size: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+ display: flex;
+ align-items: center;
+ justify-content: space-between;
+ gap: 8px;
+ min-height: 38px;
+ padding: 4px 20px;
+ margin-top: 0;
+ font-size: 0.875rem;
 }
 
 .month-total.date {
-  color: #006837;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
+ max-width: calc(100% - 88px);
+ color: var(--ion-text-color);
+ font-size: 0.78rem;
+ font-weight: 650;
+ text-align: center;
+ white-space: normal;
+ padding: 8px 13px;
+ border-radius: 999px;
+ background: var(--app-surface);
+ box-shadow: 0 3px 12px rgba(19, 53, 36, 0.07);
+
 }
 
 .right-group {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: #006837;
-  font-weight: 700;
-  cursor: pointer;
+ display: flex;
+ align-items: center;
+ color: var(--ion-color-primary);
+
+ flex: 0 0 auto;
+ font-size: 0.875rem;
+ font-weight: 600;
+ padding: 8px 11px;
+ border-radius: 999px;
+ background: rgba(var(--ion-color-primary-rgb), 0.08);
 }
 
 .icon-arrow {
-  width: 20px;
-  height: 20px;
-  margin-left: 5px;
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
 
   filter: invert(34%) sepia(91%) saturate(400%) hue-rotate(120deg);
 }
@@ -584,6 +632,106 @@
 /* REMOVE LIST LINES */
 ion-list {
   background: transparent;
+}
+
+.dashboard-content::part(scroll) {
+  overflow: hidden;
+  margin-bottom: 0 !important;
+}
+
+.dashboard-layout {
+  width: 100%;
+  max-width: 820px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: grid;
+}
+
+.today-dashboard {
+  grid-template-rows: auto auto clamp(220px, 34vh, 260px) minmax(0, 1fr);
+  align-content: start;
+  padding: 4px 0 max(4px, env(safe-area-inset-bottom));
+}
+
+.today-dashboard > .custom-card {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.dashboard-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  min-height: 0;
+}
+
+.dashboard-metrics .custom-metric-card {
+  min-width: 0;
+  min-height: 0;
+}
+
+.dashboard-metrics .custom-metric-card ion-card-content {
+  height: 100%;
+  padding: 6px 11px;
+  display: flex;
+  align-items: center;
+}
+
+.dashboard-metrics .left-section {
+  min-width: 0;
+  gap: 8px;
+}
+
+.dashboard-metrics .text-container {
+  min-width: 0;
+}
+
+.dashboard-metrics .text1 {
+  font-size: 0.73rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.dashboard-metrics .text2 {
+  font-size: 0.98rem;
+}
+
+.dashboard-metrics .text3 {
+  font-size: 0.66rem;
+}
+
+@media (max-height: 680px) {
+  .today-dashboard .custom-card {
+    padding: 5px 12px;
+  }
+
+  .today-dashboard .chart-wrapper {
+    width: clamp(92px, 16vh, 118px);
+    height: clamp(92px, 16vh, 118px);
+  }
+
+  .today-dashboard .below_cust_part {
+    gap: 5px;
+  }
+
+  .today-dashboard {
+    grid-template-rows: auto auto 220px minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 360px) {
+  .dashboard-metrics .icon-box {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+
+  .dashboard-metrics .left-section {
+    gap: 7px;
+  }
 }
 </style>
 
@@ -1185,7 +1333,6 @@ const listenToNetworkChanges = () => {
                      }
 
                        createChart();
-
                  });
 
              
@@ -1251,6 +1398,3 @@ const listenToNetworkChanges = () => {
 
   });
 </script>
-
-
-

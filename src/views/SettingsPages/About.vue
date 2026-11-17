@@ -34,7 +34,7 @@
             <div class="icon-box">
               <ion-icon :icon="informationCircleOutline"></ion-icon>
             </div>
-            <div>
+            <div class="card-copy">
               <ion-card-title>Application Info</ion-card-title>
               <ion-card-subtitle>
                 Details about app version & info
@@ -68,7 +68,7 @@
             <div class="icon-box">
               <ion-icon :icon="globeOutline"></ion-icon>
             </div>
-            <div>
+            <div class="card-copy">
               <ion-card-title>Resources</ion-card-title>
               <ion-card-subtitle>
                 Useful links and policies
@@ -109,6 +109,17 @@
   display: flex;
   align-items: center;
   gap: 12px;
+}
+
+ion-card-header {
+  padding-left: 24px;
+  padding-right: 24px;
+}
+
+.card-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 /* ✅ ICON BACKGROUND */

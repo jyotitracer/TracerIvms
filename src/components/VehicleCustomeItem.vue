@@ -1,5 +1,5 @@
 <template>
-  <ion-item class="vehicle-item" >
+  <ion-item class="vehicle-item" :style="{ '--vehicle-status-color': vehicle.sts_colr }">
     <ion-grid class="custom-grid" >
       
       <!-- First Row: Header with Vehicle Info -->
@@ -14,42 +14,22 @@
             />
             
             <div class="vehicle-details">
-              <div class="vehicle-number" style="font-size: 18px;">{{ vehicle.veh_no }}</div>
-
-                                        <div class="status-item">
-                      <div class="dot_color" :style="{ background: vehicle.sts_colr }"></div>
-
-                      <div class="label" :style="{ color: vehicle.sts_colr }">
-                        {{ vehicle.veh_sts }}
-                      </div>
-                    </div>
+              <div class="vehicle-title-row">
+                <div class="vehicle-number">{{ vehicle.veh_no }}</div>
+                <div class="driver-name">
+                  <img :src="driverIconSrc" alt="driver icon" class="icon-img-people" />
+                  <span>{{ vehicle.drv_name ? vehicle.drv_name : 'Driver not available' }}</span>
+                </div>
+              </div>
+              <div class="status-item">
+                <div class="dot_color" :style="{ background: vehicle.sts_colr }"></div>
+                <div class="label" :style="{ color: vehicle.sts_colr }">
+                  {{ vehicle.veh_sts }}
+                </div>
+              </div>
             </div>
           </div>
 
-          <div class="driver-status">
-             <div size="8" class="last-status-update">
-    <span>Last Status Update - {{ lastStatusUpdate }}</span>
-             </div>
-
-            <!-- <img :src="driverIconSrc" alt="driver icon" class="icon-img-people" />
-
-            
-            <div class="vehicle-details">
-              <div class="vehicle-number">{{ vehicle.drv_name ? vehicle.drv_name : 'Driver not available' }}</div>
-              <div>
-                <span style="font-size: 10px;"> {{ vehicle.drv_alloc_dt ?  "Allocated- "+ vehicle.drv_alloc_dt : ''  }}</span>
-              </div>
-            </div> -->
-          </div>
-
-          <!-- <div class="driver-status">
-            <img :src="driverIconSrc" alt="driver icon" class="icon-img-people" />
-            <span>{{ vehicle.drv_name ? vehicle.drv_name : 'Driver not available' }}</span>
-                          <div class="label" :style="{ color: vehicle.sts_colr }">
-                <span>{{ vehicle.veh_sts }}</span>
-              </div>
-
-          </div> -->
         </ion-col>
       </ion-row>
       
@@ -91,22 +71,17 @@
         </ion-col>
       </ion-row>
 
-      <!-- Fourth Row: Last Status Update -->
-     <!-- <ion-row class="status-row-align">
-
-  LEFT -->
-  <!-- <ion-col size="8" class="last-status-update">
-    <span>Last Status Update - {{ lastStatusUpdate }}</span>
-  </ion-col>
-
-
-</ion-row> -->
 <ion-row class="btn-row">
   <ion-button class="track-btn" size="small"  @click="navigateToPage(vehicle,vehicle.veh_id, vehicle.veh_no,groupname)"
 >
     Track Details
   </ion-button>
 </ion-row>
+      <ion-row class="status-row-align">
+        <ion-col size="12" class="last-status-update">
+          <span>Last Status Update - {{ lastStatusUpdate }}</span>
+        </ion-col>
+      </ion-row>
     </ion-grid>
   </ion-item>
 </template>
@@ -410,11 +385,34 @@ async getLastStatusUpdate(inputDate) {
 
 
 <style scoped>
+
+
 .vehicle-item {
   position: relative;
+  position: relative;
+  --padding-start: 5px;
+  --inner-padding-end: 5px;
   --background: transparent;
-  --padding-start: 4px;
-  --inner-padding-end: 4px;
+  --border-color: transparent;
+  --border-width: 0;
+  --inner-border-width: 0;
+  --border-style: none;
+}
+
+.vehicle-item::part(native) {
+  border: 0;
+  box-shadow: none;
+}
+
+.vehicle-item::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 3px;
+  background: var(--vehicle-status-color, var(--ion-color-primary));
+  pointer-events: none;
 }
 
 .header {
@@ -428,25 +426,65 @@ async getLastStatusUpdate(inputDate) {
 .vehicle-id {
   display: flex;
   align-items: center;
+  width: 100%;
   font-size: 16px;
-  color: #64748b;
+  color: gray;
 }
 
 .vehicle-id .icon-img-star {
-  margin-right: 8px;
-  height: 18px;
-  cursor: pointer;
+  margin-right: 5px;
+  height: 16px;
 }
 
 .vehicle-details {
   display: flex;
   flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  width: 100%;
 }
 
 .vehicle-number {
-  font-weight: 700;
-  color: #006837;
+  font-weight: bold;
+  font-size: 18px;
+  color: var(--ion-text-color);
+  white-space: nowrap;
   letter-spacing: 0.01em;
+}
+
+.vehicle-title-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.driver-name {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  margin-top: 0;
+  color: var(--app-text-muted, #68756f);
+  font-size: 11px;
+  font-weight: 500;
+  text-align: right;
+  min-width: 0;
+  flex: 0 1 55%;
+  max-width: 55%;
+}
+
+.driver-name span {
+  min-width: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.driver-name .icon-img-people {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
+  object-fit: contain;
 }
 
 .driver-status {
@@ -455,36 +493,32 @@ async getLastStatusUpdate(inputDate) {
   justify-content: flex-end;
   text-align: right;
   flex: 1;
-  font-size: 13px;
-  font-weight: 600;
-  color: #64748b;
+  font-size: 14px;
+  font-weight: bold;
+  color: gray;
 }
 
 .driver-status .icon-img-people {
   margin-right: 5px;
-  height: 28px;
-  margin-left: 16px;
+  height: 30px;
+  margin-left: 20px;
 }
 
 .label {
   font-size: 12px;
-  font-weight: 600;
 }
 
 .location {
   display: flex;
   align-items: center;
-  color: #334155;
-  font-size: 13px;
-  line-height: 1.4;
-  margin-top: 4px;
+  color: #313131;
+  font-size: 14px;
 }
 
 .status-item {
   display: flex;
   align-items: center;
-  gap: 6px;
-  margin-top: 2px;
+  gap: 6px; /* space between dot and text */
 }
 
 .dot_color {
@@ -493,41 +527,74 @@ async getLastStatusUpdate(inputDate) {
   border-radius: 50%;
 }
 
-.location .icon-img {
-  height: 24px;
-  width: 24px;
-  color: #006837;
-}
 
+/* .location .icon-img {
+  margin-right: 10px;
+  height: 30px;
+} */
+
+.location .icon-img{
+    height: 30px;
+    width: 30px;
+    color: var(--ion-color-primary);
+
+}
 .fuel {
   display: flex;
   align-items: center;
-  color: #64748b;
+  justify-content: center;
+  color: gray;
   flex-direction: column;
   font-size: 12px;
+  gap: 2px;
+  background: rgba(var(--ion-color-primary-rgb), 0.045);
+  border-radius: 10px;
+}
+
+.fuel .icon-img {
+  width: auto;
+  height: 24px;
+  object-fit: contain;
+}
+
+.icon .icon-img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.fuel span {
+  text-align: center;
 }
 
 .status-update {
   text-align: right;
-  color: #64748b;
+  color: gray;
 }
 
 .last-status-update {
-  color: #94a3b8;
-  font-size: 11px;
-  font-style: oblique;
+  display: flex;
+  justify-content: flex-start;
   margin-top: 0;
+  color: var(--app-text-muted, #68756f);
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 500;
+  opacity: 0.9;
 }
 
+.last-status-update span {
+  padding: 3px 0;
+}
 .status-row-align {
-  align-items: center;
+  align-items: center; /* vertical center */
 }
 
 .btn-row {
   display: flex;
-  justify-content: flex-end;
-  margin-top: 6px;
+  justify-content: flex-end; /* 🔥 push button to right */
 }
+
 
 .icons-row {
   margin-top: 0;
@@ -539,8 +606,10 @@ async getLastStatusUpdate(inputDate) {
   flex-direction: column;
   align-items: center;
   font-size: 10px;
-  color: #64748b;
-  font-weight: 600;
+  color: var(--app-text-muted, #68756f);
+  font-weight: bold;
+  background: rgba(var(--ion-color-primary-rgb), 0.045);
+  border-radius: 10px;
 }
 
 .custom-grid {
@@ -548,21 +617,23 @@ async getLastStatusUpdate(inputDate) {
   padding-right: 0;
   margin: 0;
 }
-
 .track-btn {
-  --background: #006837;
-  --color: #ffffff;
-  --border-radius: 20px;
+  --background: var(--ion-background-color);        /* emerald-50 */
+  --color: var(--ion-color-primary);             /* emerald-800 */
+  --border-radius: 9999px;      /* full rounded */
+  --box-shadow: 0 3px 10px rgba(var(--ion-color-primary-rgb), 0.12);
+  transition: box-shadow 0.18s ease, --background 0.18s ease;
+
   text-transform: uppercase;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.5px;
-  font-size: 11px;
-  padding: 0 8px;
-  box-shadow: 0 2px 6px rgba(0, 104, 55, 0.2);
-  transition: all 0.2s ease;
+  padding: 0px 5px 0px 5px;
 }
 
+/* Hover effect */
 .track-btn:hover {
-  --background: #00502a;
+  --background: #d1fae5;        /* emerald-100 */
+  --box-shadow: 0 4px 14px rgba(var(--ion-color-primary-rgb), 0.2);
 }
+
 </style>

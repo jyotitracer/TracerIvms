@@ -8,10 +8,6 @@
         </ion-buttons>
         <ion-title>
           {{ pageTitle }}
-          <!-- Subtitle with Tooltip Trigger -->
-          <div @click="toggleTooltip" class="subtitle">
-            Tap here for more info
-          </div>
         </ion-title>
         <ion-buttons slot="primary">
           <ion-button>
@@ -24,13 +20,13 @@
       <div v-if="showTooltip" class="tooltip">
         <div class="tooltip-section" @click="takeTour(pageId)">
           <!-- Icon from Code -->
-          <ion-icon :icon="trailSignOutline" style="font-size: 24px; color: #D32F2F;" class="tooltip-icon"></ion-icon>
+          <ion-icon :icon="trailSignOutline" class="tooltip-icon"></ion-icon>
           <!-- Text -->
           <span class="tooltip-text">Take a Tour</span>
         </div>
         <div class="tooltip-section" @click="shareScreen">
           <!-- Icon from Code -->
-          <ion-icon :icon="shareSocialOutline" style="font-size: 24px; color: #D32F2F;" class="tooltip-icon"></ion-icon>
+          <ion-icon :icon="shareSocialOutline" class="tooltip-icon"></ion-icon>
           <!-- Text -->
           <span class="tooltip-text">Share Screen</span>
         </div>
@@ -352,6 +348,7 @@ const handleBackButton = async () => {
 }
 
 .tooltip-icon {
+  color: var(--ion-color-primary);
   height: 20px; /* Adjust size as needed */
   width: 20px; /* Adjust size as needed */
   margin-bottom: 5px; /* Space between icon and text */

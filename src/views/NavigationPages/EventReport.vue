@@ -2,36 +2,29 @@
 
 <template>
 
-<ion-content fullscreen class="safe-bottom" >
-      <ion-grid>
-        <ion-row>
-          <ion-col>
-            <ion-button class="button_other" fill="clear" @click="navigationPage('1')"> 
-               {{ selectEventLabel }}
-            </ion-button>
-          </ion-col>
-          <ion-col>
-            <ion-button class="button_other" fill="clear" @click="navigationPage('2')">
-              {{ selectDateLabel }}
-            </ion-button>
-          </ion-col>
-        </ion-row>
-        <ion-row>
-          <ion-col>
-            <ion-button class="button_other" fill="clear" @click="navigationPage('3')">
-              {{ selectGroupLabel }}
-            </ion-button>
-          </ion-col>
-          <ion-col>
-            <ion-button class="button_other" fill="clear" @click="navigationPage('4')">
-              {{ selectVehicleLabel }}
-            </ion-button>
-          </ion-col>
-          <ion-col size="3">
-            <ion-button class="button_submit" @click="handleSubmit">Submit</ion-button>
-          </ion-col>
-        </ion-row>
-      </ion-grid>
+<ion-content fullscreen class="safe-bottom report-content">
+      <div class="page-heading">
+        <h1>Event report</h1>
+        <p>Review vehicle events by date, group, and vehicle</p>
+      </div>
+      <div class="filter-panel">
+      <div class="filter-panel-title">Report filters</div>
+      <div class="report-filter-grid">
+        <ion-button class="button_other" fill="outline" @click="navigationPage('1')">
+          {{ selectEventLabel }}
+        </ion-button>
+        <ion-button class="button_other" fill="outline" @click="navigationPage('2')">
+          {{ selectDateLabel }}
+        </ion-button>
+        <ion-button class="button_other" fill="outline" @click="navigationPage('3')">
+          {{ selectGroupLabel }}
+        </ion-button>
+        <ion-button class="button_other" fill="outline" @click="navigationPage('4')">
+          {{ selectVehicleLabel }}
+        </ion-button>
+        <ion-button class="button_submit" @click="handleSubmit">Submit</ion-button>
+      </div>
+      </div>
 
          <!-- IonAlert component -->
          <ion-alert
@@ -41,23 +34,26 @@
           @didDismiss="showAlert = false"
         ></ion-alert>
 
-    <div>
+    <div v-if="items.length" class="report-results">
       <div v-for="(group, groupIndex) in items" :key="groupIndex" class="group">
-        <div class="group-header">{{ group.group }}</div>
+        <div class="group-header">
+          <span>{{ group.group }}</span>
+          <span class="group-count">{{ group.dates.length }} {{ group.dates.length === 1 ? 'date' : 'dates' }}</span>
+        </div>
         <div v-for="(date, dateIndex) in group.dates" :key="dateIndex" class="date">
           <div class="date-header">
             <span class="date-display">{{ date.date }}</span>
           </div>
           <div class="item-details">
             <ul>
-              <li v-for="(vehicle, detailIndex) in date.details" :key="detailIndex" class="detail-row">
+              <li v-for="(vehicle, detailIndex) in date.details" :key="detailIndex" class="detail-row event-card">
                 <ion-grid>
                  
-                 <ion-row class="text-row" style="margin-top: 10px;">
+                 <ion-row class="event-status-row">
                   <div class="circle" :style="{ backgroundColor: vehicle.circle_color }">
                         <span class="circle-text">{{vehicle.label}}</span>
                       </div>
-                          <span class="text-item custom_back" style="color: var(--ion-color-primary);">{{vehicle.lastStatusUpdate}}</span>
+                  <span class="text-item custom_back">{{vehicle.lastStatusUpdate}}</span>
 
                       </ion-row>
 
@@ -99,6 +95,11 @@
         </div>
 
       </div>
+      </div>
+      <div v-else class="empty-results">
+        <div class="empty-icon">!</div>
+        <h2>No event results yet</h2>
+        <p>Select the filters above and submit to view matching vehicle events.</p>
       </div>
     </ion-content>
   
@@ -255,7 +256,7 @@ const selectedVehicleId = ref('all');
                 eventstring: detail.e_name,
                 label: detail.e_sname,
                 circle_color:detail.e_sname_clr,
-                driver: detail.drv_name || '(Driver not available)',
+                driver: detail.drv_name || 'Driver not available',
                 datestring: `${detail.sdt}${detail.edt ? ` to ${detail.edt}` : ''}`,
                 duration: detail.dur,
                 lastStatusUpdate: detail.ests_str,
@@ -295,13 +296,9 @@ loading.dismiss();    }
       const savedToDate = await storage.get('savedEventReportToDate');
       const selectedVehicle = await storage.get('selectedVehicle');
 
-
-
-
         
       // Set date labels
       if (savedFromDate && savedToDate) {
-
 
         const formatDate = (dateStr) => {
           const date = new Date(dateStr);
@@ -399,14 +396,10 @@ let selectedEvents;
       }else{
         selectedEventIds.value ='all';
         selectEventLabel.value='All Events';
-      
       }
 
-   
-    
    isFirstTimeDataCall=false;
     };
-
     // Navigation logic
     const navigationPage = (pageName) => {
       if (pageName === '1') router.push('/selectevent');
@@ -465,10 +458,7 @@ let selectedEvents;
        {
          items.value=eventData;
        }
-
     });
-
-   
 
     return {
       navigationPage,
@@ -742,6 +732,282 @@ color: #626161;
 
 .scrollable-list{
   padding-bottom: 16px;
+}
+
+.report-content {
+  --background: var(--ion-background-color);
+  --padding-bottom: 24px;
+}
+
+.page-heading {
+  padding: 18px 20px 10px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.page-heading p {
+  margin: 5px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.85rem;
+}
+
+.filter-panel {
+  margin: 4px 16px 18px;
+  padding: 14px 12px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.filter-panel-title {
+  padding: 0 4px 8px;
+  color: var(--app-text-muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.report-filter-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.button_other {
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  --padding-start: 8px;
+  --padding-end: 8px;
+  --padding-top: 8px;
+  --padding-bottom: 8px;
+  --background: var(--app-surface-muted);
+  --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
+  --border-color: var(--app-border);
+  --border-radius: 12px;
+  --border-width: 1px;
+  --color: var(--ion-text-color);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+  text-transform: none;
+}
+
+.button_other::part(native) {
+  min-width: 0;
+  white-space: normal;
+  line-height: 1.2;
+}
+
+.button_submit {
+  grid-column: 1 / -1;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 0;
+  --background: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-shade);
+  --border-radius: 12px;
+  --color: var(--ion-color-primary-contrast);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.report-results {
+  padding: 0 16px 12px;
+}
+
+.group {
+  margin: 0 0 16px;
+  overflow: hidden;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  background: var(--app-surface);
+  box-shadow: var(--app-shadow);
+}
+
+.group-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 52px;
+  padding: 12px 16px;
+  background: var(--app-surface);
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+.group-count {
+  flex: 0 0 auto;
+  padding: 5px 9px;
+  border-radius: 999px;
+  background: rgba(var(--ion-color-primary-rgb), 0.09);
+  color: var(--ion-color-primary);
+  font-family: 'Inter', sans-serif;
+  font-size: 0.68rem;
+  font-weight: 600;
+}
+
+.date {
+  margin: 0;
+  padding: 0 12px 12px;
+}
+
+.date-header {
+  padding: 9px 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--app-surface-muted);
+}
+
+.date-display {
+  color: var(--ion-color-primary);
+  font-size: 0.8rem;
+}
+
+.item-details {
+  padding: 8px 0 0;
+  border: 0;
+  background: transparent;
+}
+
+.detail-row.event-card {
+  display: block;
+  margin: 0 0 10px;
+  padding: 8px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface);
+}
+
+.detail-row.event-card:last-child {
+  margin-bottom: 0;
+}
+
+.detail-row.event-card ion-grid {
+  padding: 0;
+}
+
+.detail-row.event-card .event-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-top: 2px;
+}
+
+.detail-row.event-card .event-status-row .circle {
+  flex: 0 0 40px;
+}
+
+.detail-row.event-card .event-status-row .custom_back {
+  max-width: calc(100% - 50px);
+  margin-left: auto;
+  text-align: right;
+}
+
+.detail-row.event-card .text-item1 {
+  color: var(--ion-text-color);
+}
+
+.detail-row.event-card .text-item,
+.detail-row.event-card .text-item2 {
+  color: var(--app-text-muted);
+  overflow-wrap: anywhere;
+}
+
+.detail-row.event-card .location {
+  align-items: flex-start;
+  color: var(--ion-text-color);
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+
+.detail-row.event-card .location ion-icon {
+  color: var(--ion-color-primary) !important;
+}
+
+.detail-row.event-card .text-item3 {
+  color: var(--ion-color-primary);
+  text-align: end;
+}
+
+.detail-row.event-card .custom_back {
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  color: var(--ion-color-primary) !important;
+  font-size: 0.72rem;
+}
+
+.empty-results {
+  display: flex;
+  min-height: 30vh;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin: 0 18px 20px;
+  padding: 26px 22px;
+  border: 1px dashed var(--app-border);
+  border-radius: var(--app-radius-card);
+  background: var(--app-surface);
+  text-align: center;
+}
+
+.empty-icon {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  place-items: center;
+  border-radius: 16px;
+  background: rgba(var(--ion-color-primary-rgb), 0.09);
+  color: var(--ion-color-primary);
+  font-size: 1.5rem;
+  font-weight: 700;
+}
+
+.empty-results h2 {
+  margin: 12px 0 5px;
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 1rem;
+}
+
+.empty-results p {
+  max-width: 300px;
+  margin: 0;
+  color: var(--app-text-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+@media (max-width: 360px) {
+  .filter-panel {
+    margin-inline: 12px;
+  }
+
+  .report-results {
+    padding-inline: 12px;
+  }
+
+  .button_other {
+    font-size: 0.68rem;
+  }
 }
 
 </style>

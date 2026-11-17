@@ -117,7 +117,11 @@ label {
 
 /* Optional: Customize radio button appearance */
 input[type="radio"] {
+  width: 15px;
+  height: 15px;
+  flex: 0 0 15px;
   margin-right: 10px;
+  accent-color: var(--ion-color-primary);
 }
 
 .selected-type {

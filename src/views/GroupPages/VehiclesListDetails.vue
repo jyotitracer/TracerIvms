@@ -43,6 +43,7 @@
         v-for="item in filterOptions" 
         :key="item"
         class="filter-item"
+        :class="{ selected: selectedFilter === item }"
         @click="selectFilter(item)"
       >
         <span>{{ item }}</span>
@@ -596,12 +597,13 @@ onIonViewWillLeave(async () => {
   flex-direction: column;
   justify-content: center;
   align-items: center;
-  color: #8a8a8a;
+  color: var(--app-text-muted);
 }
 
 .empty-icon {
   font-size: 60px;
   margin-bottom: 10px;
+  color: rgba(var(--ion-color-primary-rgb), 0.55);
 }
 
 .empty-text {
@@ -609,20 +611,25 @@ onIonViewWillLeave(async () => {
   font-weight: 500;
 }
 ion-content {
-  --background: #f8fafc;
+  --background: var(--ion-background-color);
 }
 
 .custom-item {
-  border-radius: 18px;
-  background: #ffffff;
-  margin: 10px 14px;
-  padding: 6px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 4px 18px rgba(0, 30, 60, 0.04);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  border-radius: 16px;
+  background: var(--app-surface);
+  margin: 10px 16px;
+  padding: 5px 8px;
+  border: none;
+  box-shadow:
+    0 0 0 1px rgba(var(--ion-color-primary-rgb), 0.09),
+    0 8px 24px rgba(19, 53, 36, 0.08);
+  transition: box-shadow 0.18s ease;
 }
-.custom-item:hover {
-  box-shadow: 0 6px 20px rgba(0, 104, 55, 0.08);
+
+.custom-item:active {
+  box-shadow:
+    0 0 0 1px rgba(var(--ion-color-primary-rgb), 0.2),
+    0 10px 28px rgba(19, 53, 36, 0.12);
 }
 
 .custom-divider {
@@ -662,6 +669,13 @@ ion-list {
   margin-bottom: 10px;
 }
 
+.filter-header h4 {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.1rem;
+}
+
 .filter-list {
   display: flex;
   flex-direction: column;
@@ -672,18 +686,27 @@ ion-list {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  padding: 12px;
-  border-radius: 10px;
-  background: #f8fafc; border: 1px solid #e2e8f0;
+  padding: 14px 12px;
+  border: 1px solid var(--app-border);
+  border-radius: 14px;
+  background: var(--app-surface-muted);
+  color: var(--ion-text-color);
   font-weight: 500;
 }
 
 .filter-item:active {
-  background: #f0fdf4; border-color: rgba(0, 104, 55, 0.2);
+  background: rgba(var(--ion-color-primary-rgb), 0.12);
+}
+
+.filter-item.selected {
+  border-color: rgba(var(--ion-color-primary-rgb), 0.42);
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+  color: var(--ion-color-primary);
+  font-weight: 600;
 }
 
 .check-icon {
-  color: #006837;
+  color: var(--ion-color-primary);
   font-weight: bolder;
   font-size: 24px;
 }

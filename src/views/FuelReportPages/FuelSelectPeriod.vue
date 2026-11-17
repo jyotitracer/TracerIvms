@@ -18,8 +18,8 @@
 
 
 
-<ion-content fullscreen class="safe-bottom ion-padding">
-      <div v-for="month in months" :key="month.name" class="month">
+<ion-content ref="contentRef" fullscreen class="safe-bottom ion-padding">
+      <div v-for="(month, index) in months" :key="month.name" :id="'month-' + index" class="month">
         <h5>{{ month.name }} {{ currentYear }}</h5>
         <div class="days-row">
           <div class="day" v-for="day in days" :key="day">{{ day }}</div>
@@ -44,7 +44,7 @@
       </div>
     </ion-content>
     <ion-footer class="ion-no-border">
-      <ion-toolbar style="--background: white;">
+      <ion-toolbar class="period-footer">
         <ion-button expand="full" class="custom-button" @click="confirmSelection">Done</ion-button>
       </ion-toolbar>
     </ion-footer>
@@ -73,7 +73,7 @@ import {
   IonAlert
 } from '@ionic/vue';
 
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, nextTick } from 'vue';
 import useNetwork from '@/services/networkService';
 import storage from "@/services/storagefile";
 
@@ -107,6 +107,7 @@ export default {
 
     const days = ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
     const months = ref([]);
+    const contentRef = ref(null);
 
     const fromDate = ref(null);
     const toDate = ref(null);
@@ -150,6 +151,36 @@ export default {
         date.setDate(date.getDate() + 1);
       }
       return dates;
+    };
+
+    const scrollToMonth = async () => {
+      if (!(fromDate.value instanceof Date) || Number.isNaN(fromDate.value.getTime())) {
+        return;
+      }
+
+      const ionContent = contentRef.value && contentRef.value.$el;
+      if (!ionContent) return;
+
+      const monthElement = ionContent.querySelector(`#month-${fromDate.value.getMonth()}`);
+      if (!monthElement) {
+        console.error('Selected month element not found.');
+        return;
+      }
+
+      await nextTick();
+      await new Promise(resolve => setTimeout(resolve, 150));
+
+      try {
+        const scrollElement = await ionContent.getScrollElement();
+        const monthTop = scrollElement.scrollTop
+          + monthElement.getBoundingClientRect().top
+          - scrollElement.getBoundingClientRect().top;
+
+        await ionContent.scrollToPoint(0, Math.max(0, monthTop), 500);
+      } catch (error) {
+        console.error('Could not scroll to the selected month:', error);
+        await ionContent.scrollToPoint(0, monthElement.offsetTop, 500);
+      }
     };
 
     /* ---------------- DATE HELPERS ---------------- */
@@ -234,6 +265,9 @@ export default {
         fromDate.value = new Date();
         toDate.value = new Date();
       }
+
+      await nextTick();
+      await scrollToMonth();
     });
 
     /* ---------------- EXPOSE ---------------- */
@@ -243,6 +277,7 @@ export default {
 
       days,
       months,
+      contentRef,
 
       fromDate,
       toDate,
@@ -268,60 +303,109 @@ export default {
 
 <style scoped>
 .month {
-  margin-bottom: 20px;
-  font-size: 16px;
+  margin: 8px 0 16px;
+  padding: 12px 10px 10px;
+  border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
+  border-radius: 16px;
+  background: var(--app-surface, #ffffff);
+  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.045);
 }
+
 .month h5 {
-  color:#00875A;
-  font-size: 16px;
-  text-align: center;
+  margin: 2px 0 12px;
+  color: var(--ion-color-primary);
+  font-size: 0.98rem;
+  font-weight: 700;
+  text-align: left;
 }
+
 .days-row,
 .dates-row {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
 }
+
 .day,
 .blank,
 .date {
-  width: calc(100% / 7);
+  width: 14.2857%;
   text-align: center;
-  padding: 10px;
+  padding: 3px;
   box-sizing: border-box;
 }
+
+.day {
+  color: var(--app-text-muted, #66736b);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.blank,
+.date {
+  height: 40px;
+}
+
 .date {
   cursor: pointer;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
+  color: var(--ion-text-color);
+  font-size: 0.8rem;
+  transition: background-color 0.15s ease, color 0.15s ease;
 }
+
 .start-date,
 .end-date {
-  background-color:#00875A;
-  color: white;
+  background-color: var(--ion-color-primary);
+  color: #ffffff;
   border-radius: 50%;
+  font-weight: 700;
 }
+
 .in-range {
-  background-color:#00875A;
-  color: white;
+  background-color: rgba(var(--ion-color-primary-rgb), 0.12);
+  color: var(--ion-color-primary);
 }
+
 .disabled {
-  background-color: #ddd;
-  color: #aaa;
+  color: #b6c0ba;
   pointer-events: none;
 }
-.custom-button {
-   --background:#00875A;
 
-  --border-radius: 0;
-  --border-color: black;
-  --border-width: 1px;
-  --color: white;
+.period-footer {
+  --background: transparent;
+  --min-height: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  background: transparent;
+  padding: 0 0 env(safe-area-inset-bottom);
+  border-top: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
+}
+
+.custom-button {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --border-radius: 13px;
+  --border-color: transparent;
+  --border-width: 0;
+  --box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.22);
+  --color: #ffffff;
+  min-height: 46px;
+  width: 100%;
+  margin-left: 0;
+  margin-right: 0;
+  margin-top: 0;
+  margin-bottom: 0;
+  font-weight: 700;
+  text-transform: none;
 }
 .network-status-bar {
-  background-color:#00875A;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;
@@ -330,6 +414,6 @@ export default {
 
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-success);
 }
 </style>

@@ -257,12 +257,16 @@ export default {
 .no-data {
   text-align: center;
   color: var(--ion-color-medium);
-  margin-top: 20px;
+  margin: 36px 20px;
+  padding: 28px 20px;
+  border: 1px dashed var(--app-border);
+  border-radius: 16px;
   font-size: 16px;
+  background: var(--app-surface);
 }
 
 ion-content {
-  --background: #f3faff;
+  --background: var(--ion-background-color);
 }
 
 ion-list {
@@ -270,9 +274,11 @@ ion-list {
 }
 
 ion-searchbar {
-  --background: #ffffff;
-  --box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
-  --border-radius: 12px;
-  padding: 10px 20px;
+  margin: 4px 0 2px;
+}
+
+ion-list {
+  margin: 0;
+  padding: 0;
 }
 </style>

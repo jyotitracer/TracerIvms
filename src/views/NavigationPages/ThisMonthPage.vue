@@ -1,16 +1,23 @@
 <template>
   
-<ion-content fullscreen class="safe-bottom">
+<ion-content fullscreen class="safe-bottom dashboard-content" :scroll-y="false">
+  <div class="dashboard-layout month-dashboard">
       <div class="month-below1">
         <div  class="month-total date" @click="clickForDatePage">{{monthFromDate}} to {{monthToDate}}</div>
         <div class="right-group" @click="openGroup">
           <div class="month-total">Group</div>
-             <img src="\right-arrow.png" alt="event icon" class="icon-arrow" @click="callnextPage" />
+             <img src="/right-arrow.png" alt="" class="icon-arrow" @click="callnextPage" />
           </div>  
         </div>
+      <div class="page-heading">
+        <h1>Monthly overview</h1>
+        <p>Fleet activity and distance for the selected period</p>
+      </div>
         <div class="custom-card">
-          <span style="font-weight: 700; font-size: 15px; color: #006837;">Fleet Status Overview</span>
-          <span style="font-size: 12px; color: #64748b; margin-top: 2px; margin-bottom: 8px;">Monthly Vehicle Count By Date</span>
+          <div class="chart-heading">
+            <span class="chart-title">Fleet status overview</span>
+            <span class="chart-subtitle">Vehicle activity by date</span>
+          </div>
 
         <div class="custom-legend ">
           
@@ -40,6 +47,7 @@
         <div class="month-total">Fleet Total - </div>
         <div class="today-total">(Per Vehicle Average)</div>
       </div> -->
+      <div class="dashboard-metrics">
        <ion-card class="custom-metric-card">
   <ion-card-content>
     <div class="card-row">
@@ -140,7 +148,8 @@
   </ion-card-content>
 </ion-card>
 
-
+      </div>
+  </div>
 
   </ion-content>
 </template>
@@ -205,8 +214,8 @@ export default {
   },
    setup() {
 
-    const { isConnected } = useNetwork();
-    let isFirstTimeDataCall = true;
+     const { isConnected } = useNetwork();
+     let isFirstTimeDataCall = true;
  const IsFuelEnable=ref(true);
     
 
@@ -623,6 +632,7 @@ datasets: [
         showToast();
       }
     }
+
   });
 
   return {
@@ -684,7 +694,7 @@ datasets: [
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin: 12px 20px 8px;
+  margin: 14px 20px 10px;
 }
 
 .overview-title {
@@ -701,21 +711,17 @@ datasets: [
  
 
 .custom-metric-card {
-  margin: 10px 14px;
+  margin: 0;
   border-radius: 16px;
-  background: #ffffff;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 4px 18px rgba(0, 30, 60, 0.04);
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  box-shadow: 0 4px 14px rgba(19, 53, 36, 0.06);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .custom-metric-card:hover {
-  background: #fafdfa;
-  box-shadow: 0 6px 20px rgba(0, 104, 55, 0.08);
-}
-
-.custom-metric-card:hover .right-icon {
-  color: var(--ion-color-primary);
+  border-color: rgba(var(--ion-color-primary-rgb), 0.28);
+  box-shadow: 0 6px 18px rgba(19, 53, 36, 0.09);
 }
 
 
@@ -729,24 +735,28 @@ datasets: [
 .left-section {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 8px;
+  min-height: 0;
 }
 
 /* icon box */
 .icon-box {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-
+  width: 40px;
+  height: 40px;
+  flex: 0 0 40px;
+  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-
-  background: rgba(var(--ion-color-primary-rgb), 0.1);
+  background: linear-gradient(
+    145deg,
+    rgba(var(--ion-color-primary-rgb), 0.14),
+    rgba(var(--ion-color-primary-rgb), 0.06)
+  );
 }
 
 .icon-box ion-icon {
-  font-size: 22px;
+  font-size: 21px;
   color: var(--ion-color-primary);
 }
 .item-inner {
@@ -781,17 +791,16 @@ datasets: [
 }
 /* 🔥 CARD STYLE */
 .custom-card {
-  background: white;
-  border-radius: 16px;
-  padding: 16px;
-  margin: 10px;
-
-  box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
-
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 20px;
+  min-height: 0;
+  padding: 9px 15px 10px;
+  margin: 4px 18px;
+  box-shadow: 0 6px 20px rgba(19, 53, 36, 0.07);
   display: flex;
   flex-direction: column;
-
-  align-items: stretch;   /* 🔥 IMPORTANT (not center) */
+  align-items: stretch;
 }
 
 .custom-item-card {
@@ -815,16 +824,18 @@ ion-list {
 
 .custom-legend {
   display: flex;
-  justify-content: right;
-  margin-top: 20px;
-  margin-bottom: 10px;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  margin-top: 7px;
+  margin-bottom: 4px;
 }
 
 .legend-item {
   display: flex;
   align-items: center;
-  margin-right: 5px;
-  font-size: 12px;
+  font-size: 0.72rem;
+  color: var(--app-text-muted);
 }
 
 .legend-box {
@@ -843,10 +854,12 @@ ion-list {
     width: 100%;
     overflow-x: auto;
     overflow-y: hidden;
+    border-radius: 12px;
 }
 
 .chart-scroll {
-    height: 250px;
+    height: 100%;
+    min-height: 0;
 }
 
 .chart-scroll canvas {
@@ -875,30 +888,41 @@ ion-list {
 .month-below1 {
   display: flex;
   align-items: center;
-  position: relative;
-  padding: 10px;
-  
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 38px;
+  padding: 4px 20px;
+  margin-top: 0;
+  font-family: 'Manrope', sans-serif;
 }
 
 .month-total.date {
-  position: absolute;
-  left: 50%;
-  transform: translateX(-50%);
- color: var(--ion-color-tertiary-shade);
+  max-width: calc(100% - 88px);
+  color: var(--ion-text-color);
+  font-size: 0.72rem;
+  font-weight: 600;
+  text-align: center;
+  white-space: normal;
+ padding: 8px 12px;
+ border-radius: 999px;
+ background: var(--app-surface);
+ box-shadow: 0 3px 12px rgba(19, 53, 36, 0.06);
 }
 
 .right-group {
   display: flex;
   align-items: center;
- color: var(--ion-color-tertiary-shade);
-
-  margin-left: auto; /* Pushes the right-group to the right side */
+  color: var(--ion-color-primary);
+  flex: 0 0 auto;
+  padding: 8px 10px;
+  border-radius: 999px;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
 }
 
 .icon-arrow {
-  width: 20px;
-  height: 20px;
-  margin-left: 5px;
+  width: 16px;
+  height: 16px;
+  margin-left: 3px;
 
   filter: invert(34%) sepia(91%) saturate(400%) hue-rotate(120deg);
 }
@@ -924,20 +948,203 @@ ion-list {
   justify-content: center;
 }
 
-.text1 ,.text3{
+.text1 {
   margin: 0;
   padding: 0;
-  font-size: 16px;
-  color: grey;
+  font-size: 0.78rem;
+  color: var(--app-text-muted);
+  font-weight: 500;
+  line-height: 1.25;
 }
+
+.value-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 3px;
+}
+
 .text2 {
   margin: 0;
   padding: 0;
-  font-size: 16px;
-  color: #5d5b5b;
-  font-weight: bold;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.02rem;
+  color: var(--ion-text-color);
+  font-weight: 700;
+  line-height: 1.25;
 }
 
+.text3 {
+  margin: 0;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(var(--ion-color-primary-rgb), 0.09);
+  color: var(--ion-color-primary);
+  font-size: 0.68rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.chart-heading {
+   display: flex;
+   flex-direction: column;
+   gap: 4px;
+}
+
+.chart-title {
+   color: var(--ion-text-color);
+   font-family: 'Manrope', sans-serif;
+   font-size: 1rem;
+   font-weight: 700;
+   letter-spacing: -0.02em;
+}
+
+.chart-subtitle {
+   color: var(--app-text-muted);
+   font-size: 0.78rem;
+}
+
+.dashboard-content::part(scroll) {
+  overflow: hidden;
+  margin-bottom: 0 !important;
+}
+
+.dashboard-layout {
+  width: 100%;
+  max-width: 900px;
+  height: 100%;
+  min-height: 0;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: grid;
+}
+
+.month-dashboard {
+  grid-template-rows: auto auto clamp(150px, 34vh, 250px) minmax(0, 1fr);
+  align-content: start;
+  padding: 4px 0 max(4px, env(safe-area-inset-bottom));
+}
+
+.month-dashboard .page-heading {
+  padding: 4px 20px 5px;
+  color: var(--ion-text-color);
+}
+
+.month-dashboard .page-heading h1 {
+  margin: 0;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.month-dashboard .page-heading p {
+  margin: 3px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.74rem;
+}
+
+.month-dashboard .custom-card {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(19, 53, 36, 0.07);
+}
+
+.month-dashboard .chart-heading {
+  flex: 0 0 auto;
+  gap: 2px;
+}
+
+.month-dashboard .chart-title {
+  font-size: 0.9rem;
+}
+
+.month-dashboard .chart-subtitle {
+  font-size: 0.68rem;
+}
+
+.month-dashboard .custom-legend {
+  flex: 0 0 auto;
+}
+
+.month-dashboard .chart-wrapper {
+  flex: 1;
+  min-height: 0;
+  border-radius: 10px;
+}
+
+.month-dashboard .chart-scroll {
+  max-height: 100%;
+}
+
+.month-dashboard > .dashboard-metrics {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: repeat(4, minmax(0, 1fr));
+  gap: 7px;
+  margin: 7px 18px 8px;
+  min-height: 0;
+  min-width: 0;
+}
+
+.month-dashboard .custom-metric-card {
+  min-width: 0;
+  min-height: 0;
+}
+
+.month-dashboard .custom-metric-card ion-card-content {
+  height: 100%;
+  padding: 6px 11px;
+  display: flex;
+  align-items: center;
+}
+
+.month-dashboard .text-container {
+  min-width: 0;
+}
+
+.month-dashboard .text1 {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.month-dashboard .text2 {
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.month-dashboard .text3 {
+  font-size: 0.66rem;
+}
+
+@media (max-height: 680px) {
+  .month-dashboard {
+    grid-template-rows: auto auto 220px minmax(0, 1fr);
+  }
+
+  .month-dashboard .custom-card {
+    padding: 5px 12px;
+  }
+
+  .month-dashboard .custom-legend {
+    margin: 3px 0;
+  }
+
+  .month-dashboard > .dashboard-metrics {
+    gap: 5px;
+  }
+}
+
+@media (max-width: 360px) {
+  .month-dashboard .icon-box {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
+  }
+}
 
 
 </style>

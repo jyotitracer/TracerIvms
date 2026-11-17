@@ -151,10 +151,10 @@ export default defineComponent({
 
 <style scoped>
 #chart-container {
-  width: 100px;
-  height: 100px;
-  margin-bottom: 20px;
-  margin-right: 20px;
+  width: 82px;
+  height: 82px;
+  margin-bottom: 8px;
+  margin-right: 0;
 }
 
 canvas {

@@ -5,9 +5,9 @@
     <div class="custom-item">
       <div style="padding: 0;">
         <!-- First row: Bar chart -->
-        <ion-row style="height: 150px;"> 
-          <bar-chart-view :data="item.grphArr" /> <!-- Bar chart component -->
-        </ion-row>
+        <div class="chart-row">
+          <bar-chart-view :data="item.grphArr" :height="120" />
+        </div>
 
         <!-- Second row: Group Total -->
         <ion-row>
@@ -18,49 +18,47 @@
           </ion-col>
         </ion-row>
 
-        <!-- Third row: Distance travelled and violation count -->
-        <ion-row class="border-bottom">
-          <ion-col class="centered with-border">
-      <div class="info-item">
-                <ion-icon :icon="distanceIcon" class="icon-style" />
-              <div class="text-container">
-                <p class="text2">{{ item.distance1 }}</p>
-                <p class="text2">({{ item.distance2 }})</p>
+        <div class="group-metrics">
+          <div class="metric-card">
+            <ion-icon :icon="distanceIcon" class="icon-style" />
+            <div class="text-container">
+              <div class="value-row">
+                <p class="metric-value">{{ item.distance1 }}</p>
+                <p class="metric-average">({{ item.distance2 }})</p>
               </div>
             </div>
-          </ion-col>
-          <ion-col>
-            <div class="info-item">
-              <ion-icon :icon="violationIcon" class="icon-style" />
-              <div class="text-container">
-                <p class="text2">{{ item.vio1 }}</p>
-                <p class="text2">({{ item.vio2 }})</p>
-              </div>
-            </div>
-          </ion-col>
-        </ion-row>
+          </div>
 
-        <!-- Fourth row: Moving duration and fuel consumed -->
-        <ion-row>
-          <ion-col class="centered with-border">
-            <div class="info-item">
-              <ion-icon :icon="durationIcon" class="icon-style" />
-              <div class="text-container">
-                <p class="text2">{{ item.moving1 }}</p>
-                <p class="text2">({{ item.moving2 }})</p>
+          <div class="metric-card">
+            <ion-icon :icon="durationIcon" class="icon-style" />
+            <div class="text-container">
+              <div class="value-row">
+                <p class="metric-value">{{ item.moving1 }}</p>
+                <p class="metric-average">({{ item.moving2 }})</p>
               </div>
             </div>
-          </ion-col>
-          <ion-col>
-           <div class="info-item">
-                <ion-icon :icon="fuelIcon" class="icon-style" />
-              <div class="text-container">
-                <p class="text2">{{ item.fuel1 }}</p>
-                <p class="text2">({{ item.fuel2 }})</p>
+          </div>
+
+          <div class="metric-card">
+            <ion-icon :icon="violationIcon" class="icon-style" />
+            <div class="text-container">
+              <div class="value-row">
+                <p class="metric-value">{{ item.vio1 }}</p>
+                <p class="metric-average">({{ item.vio2 }})</p>
               </div>
             </div>
-          </ion-col>
-        </ion-row>
+          </div>
+
+          <div class="metric-card">
+            <ion-icon :icon="fuelIcon" class="icon-style" />
+            <div class="text-container">
+              <div class="value-row">
+                <p class="metric-value">{{ item.fuel1 }}</p>
+                <p class="metric-average">({{ item.fuel2 }})</p>
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>
@@ -100,11 +98,40 @@ export default {
 </script>
 
 <style scoped>
+
+
 .custom-item {
   width: 100%;
   padding: 0;
   margin: 0;
 }
+
+.group-metrics {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+  width: 100%;
+  padding: 0 8px 7px;
+  box-sizing: border-box;
+}
+
+.metric-card {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  min-height: 48px;
+  padding: 5px 7px;
+}
+
+.metric-card:nth-child(odd) {
+  border-right: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
+}
+
+.metric-card:nth-child(-n + 2) {
+  border-bottom: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
+}
+
 .info-item {
   display: flex;
   align-items: center;
@@ -112,75 +139,101 @@ export default {
   padding: 10px 0;
   margin: 0;
 }
+
 ion-row,
 ion-col {
   padding: 0 !important;
   margin: 0 !important;
 }
 
+
+
 /* 🔥 CARD STYLE */
 .custom-card {
-  background: #ffffff;
-  border-radius: 18px;
-  margin: 10px 14px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 4px 18px rgba(0, 30, 60, 0.04);
+  background: var(--app-surface, #fff);
+  border: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
+  border-radius: 16px;
+  margin: 7px 14px;
+  padding: 5px 0 0;
+  box-shadow: 0 4px 13px rgba(19, 53, 36, 0.06);
   display: flex;
   flex-direction: column;
-  align-items: stretch;
-  padding: 14px 10px;
+  align-items: center;
   overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
-.custom-card:hover {
-  box-shadow: 0 6px 20px rgba(0, 104, 55, 0.08);
-}
-
-/* Group name style */
 .group-name {
-  font-weight: 700;
-  font-size: 15px;
-  color: #006837;
-  margin-bottom: 8px;
-  padding-left: 8px;
   width: 100%;
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.94rem;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  text-align: center;
+  margin-bottom: 5px;
+  padding-top: 3px;
 }
 
-/* Text container styling */
 .text-container {
   display: flex;
   flex-direction: column;
   justify-content: center;
+  min-width: 0;
 }
 
-.text2 {
+.value-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.metric-value,
+.metric-average {
   margin: 0;
-  padding: 0;
-  font-size: 13px;
+  line-height: 1.25;
+}
+
+.metric-value {
+  color: var(--ion-text-color);
+  font-family: 'Manrope', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.metric-average {
+  margin: 0;
+  color: var(--ion-color-primary);
+  font-size: 0.68rem;
   font-weight: 600;
-  color: #1e293b;
+  line-height: 1.25;
+}
+
+.metric-average {
+  color: var(--ion-color-primary);
+  font-size: 0.68rem;
+  font-weight: 600;
 }
 
 /* Month total styling */
 .month-below {
   display: flex;
-  padding: 6px 12px;
-  background: #f8fafc;
-  border-radius: 8px;
-  margin: 8px 4px;
+  width: 100%;
+  padding: 5px 8px;
   align-content: center;
   flex-direction: column;
   align-items: center;
+  box-sizing: border-box;
 }
 
 .month-total {
-  font-size: 11px;
+  color: var(--app-text-muted, #6b787f);
+  font-size: 0.68rem;
   font-weight: 600;
-  color: #64748b;
   text-align: center;
+  letter-spacing: 0.035em;
   text-transform: uppercase;
-  letter-spacing: 0.02em;
 }
 
 /* Centered content with a border */
@@ -190,18 +243,43 @@ ion-col {
 }
 
 .with-border {
-  border-right: 1px solid rgba(226, 232, 240, 0.85);
+  border-right: 1px solid #ccc;
 }
 
 /* Bottom border for separating rows */
 .border-bottom {
-  border-bottom: 1px solid rgba(226, 232, 240, 0.85);
+  border-bottom: 1px solid #ccc;
 }
 
 /* Icon styling */
 .icon-style {
-  font-size: 24px;
-  margin-right: 10px;
-  color: #006837;
+  display: block;
+  align-self: center;
+  width: 26px;
+  height: 26px;
+  flex: 0 0 26px;
+  padding: 6px;
+  box-sizing: border-box;
+  border-radius: 12px;
+  color: var(--ion-color-primary);
+  background: linear-gradient(
+    145deg,
+    rgba(var(--ion-color-primary-rgb), 0.14),
+    rgba(var(--ion-color-primary-rgb), 0.06)
+  );
+}
+
+.chart-row {
+  height: 120px;
+  width: 100%;
+  overflow: hidden;
+}
+
+.value-row {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
 }
 </style>

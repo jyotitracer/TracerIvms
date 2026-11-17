@@ -1,8 +1,8 @@
 <!-- This Page is menu Map  Page. -->
 <template>
-<ion-content class="safe-bottom" >
+<ion-content class="safe-bottom" :scroll-y="false">
     <!-- Attach the ref to the map container -->
-    
+
         <div :style="{ height: mapFabContainerHeight }" class="map-fab-container-full">
         <div ref="mapContainer" class="map-container">
           <div id="map"></div> 
@@ -158,31 +158,29 @@
   
       <div>
   
-        <ion-grid style="padding-bottom: 0px;">
+        <ion-grid class="trip-filter-grid">
   
           <!-- From DateTime -->
           <ion-row>
   
-            <ion-col>
-              <ion-label class="lable_class">From DateTime</ion-label>
-              <ion-item @click="openModal('from')" class="item_class">
+            <ion-col class="date-time-col">
+              <ion-label class="lable_class">From</ion-label>
+              <ion-item @click="openModal('from')" class="item_class" button>
                 <ion-label class="lable_class2">{{ fromDateTimeFormatted }}</ion-label>
               </ion-item>
             </ion-col>
   
             <!-- To DateTime -->
-            <ion-col>
-              <ion-label class="lable_class">To DateTime</ion-label>
-              <ion-item @click="openModal('to')" class="item_class">
+            <ion-col class="date-time-col">
+              <ion-label class="lable_class">To</ion-label>
+              <ion-item @click="openModal('to')" class="item_class" button>
                 <ion-label class="lable_class2">{{ toDateTimeFormatted }}</ion-label>
               </ion-item>
             </ion-col>
   
             <!-- Load Data Button -->
-            <ion-col size="3" class="ion-align-self-center">
-              <ion-label class="lable_class" style="color: #4d4d4d;">sds</ion-label>
-  
-              <ion-button class="button_load" @click="loadData">Load Data</ion-button>
+            <ion-col class="load-data-col">
+              <ion-button class="button_load" @click="loadData">Load</ion-button>
             </ion-col>
           </ion-row>
         </ion-grid>
@@ -203,11 +201,10 @@
         <div class="second-div">
   
           <div class="label-and-range">
-            <ion-label style="width: 60px;   color: #006837; font-size: 14px; font-weight: 600;">Progress</ion-label>
+            <ion-label class="playback-label">Progress</ion-label>
   
          
         
-
             <ion-range
                   :key="routePoints.length"
                   class="progress-bar"
@@ -220,7 +217,7 @@
           </div>
   
           <div class="label-and-range">
-            <ion-label style="width: 60px; color: #006837; font-size: 14px; font-weight: 600;">Speed</ion-label>
+            <ion-label class="playback-label">Speed</ion-label>
            
             <ion-range class="progress-bar"
               min="1"
@@ -233,13 +230,13 @@
         </div>
   
         <div class="trip-info-section">
-          <ion-label style="margin-right: 5px; color: #006837; font-size: 14px; font-weight: 600;">Summary</ion-label>
-          <ion-checkbox v-model="isSummaryChecked" style="margin-top: 10px;"/>
-  
-          <!-- Trip Information Checkbox below Summary -->
-          <div class="trip-info">
-            <ion-label style="margin-right: 5px; color: #006837; font-size: 14px; font-weight: 600;">Trip Info</ion-label>
-            <ion-checkbox v-model="isTripInfoChecked"/>
+          <div class="trip-option" :class="{ 'is-selected': isSummaryChecked }">
+            <ion-label>Summary</ion-label>
+            <ion-checkbox v-model="isSummaryChecked" aria-label="Show summary"/>
+          </div>
+          <div class="trip-option" :class="{ 'is-selected': isTripInfoChecked }">
+            <ion-label>Trip Info</ion-label>
+            <ion-checkbox v-model="isTripInfoChecked" aria-label="Show trip info"/>
           </div>
         </div>
         
@@ -289,27 +286,28 @@
   cursor: pointer;
 }
 ion-fab-button {
-  --background: #006b47;
-  --background-hover: #00875A;
-  --box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
+  --background: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-shade);
+  --background-activated: var(--ion-color-primary-shade);
+  --box-shadow: 0 8px 22px rgba(var(--ion-color-primary-rgb), 0.3);
 }
 
 .fab-popup {
   position: fixed;
   bottom: 90px; /* above FAB */
   left: 16px;
-  width: 260px;
-
-  background: white;
-  border-radius: 16px;
-  padding: 12px;
-
-  box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
-
+  width: min(300px, calc(100vw - 32px));
+  max-height: min(65vh, 480px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--app-surface);
+  border: 1px solid var(--app-border);
+  border-radius: 22px;
+  padding: 10px;
+  box-shadow: 0 18px 42px rgba(19, 53, 36, 0.2);
   transform: translateY(20px) scale(0.9);
   opacity: 0;
   pointer-events: none;
-
   transition: all 0.25s ease;
   z-index: 999;
 }
@@ -326,44 +324,43 @@ ion-fab-button {
 .menu-item {
   display: flex;
   align-items: center;
-  gap: 16px;
-  height: 50px;
-
-  padding: 12px;
-  border-radius: 12px;
-  margin-bottom: 4px;
-
-  font-size: 15px;
+  gap: 12px;
+  min-height: 48px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  margin-bottom: 3px;
+  font-size: 0.88rem;
   font-weight: 600;
   font-family: 'Inter', sans-serif;
-  color: #021f29;
-  transition: background 0.2s ease;
+  color: var(--ion-text-color);
+  transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 .menu-item ion-icon {
   font-size: 20px;
-  color: #535f66;
+  flex: 0 0 20px;
+  color: var(--app-text-muted);
 }
 
 /* Hover */
 .menu-item:hover {
-  background: #e6f6ff;
-  color: #006b47;
+  background: var(--app-surface-muted);
+  color: var(--ion-color-primary);
 }
 
 .menu-item:hover ion-icon {
-  color: #006b47;
+  color: var(--ion-color-primary);
 }
 
 /* Active */
 .menu-item.active {
-  background: #e6f6ff;
-  color: #006b47;
-  font-weight: bold;
+  background: rgba(var(--ion-color-primary-rgb), 0.09);
+  color: var(--ion-color-primary);
+  font-weight: 600;
 }
 
 .menu-item.active ion-icon {
-  color: #006b47;
+  color: var(--ion-color-primary);
 }
 
 /* Divider */
@@ -382,12 +379,13 @@ ion-fab-button {
   
   .info-box-summary-trip {
     position: absolute;
-    top: 10px; /* Adjust for spacing */
+    top: 0;
     left: 0;
     right: 0;
     width: 100%;
     z-index: 10; /* Ensure it stays above the map */
-    padding: 0px;
+    margin: 0;
+    padding: 0;
     box-sizing: border-box;
   }
   
@@ -413,7 +411,7 @@ ion-fab-button {
   }
   
   .close-icon:hover {
-    color: #f00; /* Change color on hover */
+    color: var(--ion-color-danger);
   }
   
   ion-content {
@@ -439,12 +437,15 @@ ion-fab-button {
   }
   
   .filter-section {
-    background-color: #4d4d4d;
+    background: linear-gradient(145deg, #173c2c, #102d21);
     position: relative;
     z-index: 5;
     margin-top: 5px;
-      background-color: #4d4d4d;
 
+    padding: 8px 8px 12px;
+    border-radius: 16px 16px 0 0;
+    color: #ffffff;
+    box-shadow: 0 -8px 24px rgba(8, 30, 20, 0.2);
   }
   
   
@@ -538,38 +539,87 @@ ion-fab-button {
   
   
   .from-to-section {
-    bottom: 0;
+    box-sizing: border-box;
     width: 100%;
-    height: 60px; /* Set a fixed height for the filter section */
+    min-height: 80px;
+    padding: 6px 6px 10px;
+  }
+
+  .trip-filter-grid {
+    padding: 2px 0 0 ;
+  }
+
+  .date-time-col {
+    min-width: 0;
+  }
+
+  .load-data-col {
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding-bottom: 1px;
   }
   
   .play-pause-section {
     display:flex;
     align-items: center;
     width: 100%; /* Set width to 100% to ensure it takes full width */
-  
-  
+    gap: 7px;
+    padding: 5px 4px 8px;
+    box-sizing: border-box;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
   }
   
   .progress-bar,
   .speed-progress-bar {
     flex-grow: 1; /* This will make the progress bar take the remaining width */
     margin-left: 10px; /* Add space between the label and progress bar */
+    --bar-background: rgba(255, 255, 255, 0.25);
+    --bar-background-active: #58d49b;
+    --bar-height: 4px;
+    --knob-background: #58d49b;
+    --knob-size: 18px;
   
   }
   .trip-info-section {
-    justify-items: flex-end;
-    text-align: center;
-    white-space: nowrap; /* Prevent content wrapping, ensuring width is based on content */
-  margin-right: 5px;
-  margin-bottom: 20px;
-  
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 4px;
+    margin: 0 3px 0 0;
+    padding-left: 8px;
+    border-left: 1px solid rgba(255, 255, 255, 0.18);
+    white-space: nowrap;
   }
-  
-  .trip-info {
-    margin-top: 10px; /* Add some space between Summary and Trip Info */
-    text-align: center;
-  
+
+  .trip-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 7px;
+    min-width: 76px;
+    min-height: 29px;
+    padding: 3px 6px 3px 8px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 9px;
+    background: rgba(255, 255, 255, 0.07);
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+
+  .trip-option.is-selected {
+    border-color: rgba(88, 212, 155, 0.55);
+    background: rgba(88, 212, 155, 0.16);
+  }
+
+  .trip-option ion-label {
+    margin: 0;
+    color: rgba(255, 255, 255, 0.72);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
+  .trip-option.is-selected ion-label {
+    color: #ffffff;
   }
   
   
@@ -600,63 +650,96 @@ ion-fab-button {
        --padding-end: 2px;
        padding: 0px;
        --min-height:30px;
-      
-      }
+       --background: rgba(255, 255, 255, 0.96);
+       --border-radius: 8px;
+       --inner-border-width: 0;
+       --highlight-color-focused: #58d49b;
+    min-height: 32px;
+    margin-top: 3px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 8px;
+    box-shadow: 0 2px 7px rgba(5, 25, 16, 0.12);
+  }
   
   
   .play-pause-icon {
   
     border-radius: 50%;  /* To make the circle */
-    width: 40px;  /* Width of the circle */
-    height: 40px;  /* Height of the circle */
+    width: 38px;
+    height: 38px;
     display: flex;
     align-items: center;
-     --background:#00875A;
-
-      --color: white;
+     --background:var(--ion-color-primary);
+     --background-activated:var(--ion-color-primary-shade);
+     --background-hover:var(--ion-color-primary-shade);
+     --color: #ffffff;
+     --box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.35);
       padding: 0px;
       --padding-top: 0px; 
       --padding-bottom: 0px;
       --padding-start: 0em;
        --padding-end: 0em;
-       margin-right: 10px;
+    margin-right: 0;
+    flex: 0 0 38px;
   
   }
+
+  .playback-label {
+    flex: 0 0 54px;
+    color: rgba(255, 255, 255, 0.9);
+    font-size: 10px;
+    font-weight: 600;
+  }
+
   .lable_class {
-    color: white; /* Replace with your desired color */
-    font-size: 12px;
+    color: rgba(255, 255, 255, 0.78);
+    font-size: 10px;
     text-align: left;
-    margin: 0px;
-  
-  
-  
+    margin: 0 0 2px 2px;
+    font-weight: 600;
   }
   
   .lable_class2 {
-    color: black; /* Replace with your desired color */
-    font-size: 12px;
+    color: #18392a;
+    font-size: 10px;
     text-align: left;
     margin: 0px;
-  
-  
-  
+    font-weight: 600;
+    line-height: 1.2;
   }
   
   .button_load {
-    font-size: 12px;
-    align-items:end;
+    font-size: 11px;
+    align-items: center;
     color: white;
-     --background:#00875A;
+    --background:var(--ion-color-primary);
+    --background-activated:var(--ion-color-primary-shade);
+    --background-hover:var(--ion-color-primary-shade);
+    --border-radius: 8px;
+    --box-shadow: 0 3px 9px rgba(var(--ion-color-primary-rgb), 0.3);
 
     text-transform: none;
-    width: auto;
-    margin: 0px 0px 0px 0px;
+    width: 100%;
+    margin: 3px 0 0;
     padding: 0px;
     --padding-top: 0px;
-    --padding-end: 10px;
+    --padding-end: 5px;
     --padding-bottom: 0px;
-    --padding-start: 10px;
-    min-height: 30px;
+    --padding-start: 5px;
+    min-height: 32px;
+  }
+
+  .trip-option ion-checkbox {
+    width: 15px;
+    height: 15px;
+    margin: 0;
+    --checkbox-background: rgba(255, 255, 255, 0.16);
+    --checkbox-background-checked: #58d49b;
+    --border-color: rgba(255, 255, 255, 0.56);
+    --border-color-checked: #58d49b;
+    --checkmark-color: #103321;
+    --border-radius: 5px;
+    --size: 13px;
   }
   
   ion-col {
@@ -964,18 +1047,14 @@ const userTimeZone = ref('Asia/Kolkata');
     mapFabContainerHeight() {
       let height = "100%";
 
-      if (ishowPath.value) {
-        if (isMarkerShowPath.value) {
-          height = `calc(${height} - 70px)`;
-        }
-      }
-
       if (isLoadPath.value) {
         if (isMarkerShowPath.value) {
-          height = `calc(${height} - 85px)`;
+          height = `calc(${height} - 160px)`;
         } else {
-          height = `calc(${height} - 120px)`;
+          height = `calc(${height} - 140px)`;
         }
+      } else if (ishowPath.value && isMarkerShowPath.value) {
+        height = `calc(${height} - 90px)`;
       }
 
       return height;

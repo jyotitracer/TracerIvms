@@ -2,7 +2,11 @@
  
 
     <!-- 🔹 Content -->
-    <ion-content class="ion-padding">
+    <ion-content class="ion-padding settings-content">
+      <div class="page-heading">
+        <h1>Settings</h1>
+        <p>Personalize your fleet experience</p>
+      </div>
 
       <!-- 🚗 Vehicle Status -->
       
@@ -13,7 +17,7 @@
               <div class="icon-box">
                 <ion-icon :icon="colorPaletteOutline"></ion-icon>
               </div>
-              <div>
+              <div class="setting-copy">
                 <ion-card-title>Vehicle Status Color</ion-card-title>
                 <ion-card-subtitle>
                   Define status colors
@@ -24,42 +28,6 @@
 
           </div>
         </ion-card-header>
-        <ion-card-content>
-         <!-- <div class="status-grid">
-
-  <div class="status-item">
-    <div 
-      class="dot"
-      :style="{ background: statusColors.active }"
-    ></div>
-    <span :style="{ color: statusColors.active }">
-      Active
-    </span>
-  </div>
-
-  <div class="status-item">
-    <div 
-      class="dot"
-      :style="{ background: statusColors.stopped }"
-    ></div>
-    <span :style="{ color: statusColors.stopped }">
-      Stopped
-    </span>
-  </div>
-
-  <div class="status-item">
-    <div 
-      class="dot"
-      :style="{ background: statusColors.offline }"
-    ></div>
-    <span :style="{ color: statusColors.offline }">
-      Offline
-    </span>
-  </div>
-
-
-</div> -->
-        </ion-card-content>
       </ion-card>
 
       <!-- 🔔 Notification -->
@@ -71,7 +39,7 @@
               <div class="icon-box">
                 <ion-icon :icon="notificationsOutline"></ion-icon>
               </div>
-              <div>
+              <div class="setting-copy">
                 <ion-card-title>Event Notification</ion-card-title>
                 <ion-card-subtitle>
                   Push alerts
@@ -82,13 +50,6 @@
             <ion-icon :icon="chevronForwardOutline" class="forword_icon"></ion-icon>
           </div>
         </ion-card-header>
-        <ion-card-content>
-          <div class="chip-container">
-            <!-- <ion-chip>Speeding</ion-chip>
-            <ion-chip>Route Deviation</ion-chip>
-            <ion-chip>Maintenance</ion-chip> -->
-          </div>
-        </ion-card-content>
       </ion-card>
 
       <!-- 🏠 Home Screen -->
@@ -99,7 +60,7 @@
               <div class="icon-box">
                 <ion-icon :icon="gridOutline"></ion-icon>
               </div>
-              <div>
+              <div class="setting-copy">
                 <ion-card-title>Select Homescreen</ion-card-title>
                 <ion-card-subtitle>
                  choose default view
@@ -147,7 +108,7 @@
               <div class="icon-box">
                 <ion-icon :icon="informationCircleOutline"></ion-icon>
               </div>
-              <div>
+              <div class="setting-copy">
                 <ion-card-title>About</ion-card-title>
                 <ion-card-subtitle>
                 
@@ -234,52 +195,90 @@ const statusColors = {
 </script>
 
 <style scoped>
+
 /* Layout */
+.settings-content {
+  --padding-start: 16px;
+  --padding-end: 16px;
+}
+
+.page-heading {
+  padding: 6px 4px 14px;
+}
+
+.page-heading h1 {
+  margin: 0;
+  color: var(--ion-text-color);
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.page-heading p {
+  margin: 5px 0 0;
+  color: var(--app-text-muted);
+  font-size: 0.875rem;
+}
+
+ion-card {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 10px 0;
+  border: 1px solid var(--app-border);
+  border-radius: var(--app-radius-card);
+  box-shadow: var(--app-shadow);
+  overflow: hidden;
+  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+
+.settings-content > ion-card:last-of-type {
+  margin-bottom: 0;
+}
+
+ion-card:active {
+  transform: scale(0.99);
+  border-color: rgba(var(--ion-color-primary-rgb), 0.35);
+}
+
+ion-card-header {
+  cursor: pointer;
+  padding: 16px 24px;
+}
+
 .row {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
+}
+
+.setting-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
 }
 
 .row-between {
   display: flex;
   justify-content: space-between;
-  align-items: center;
-  width: 100%;
+  align-items:  center;
 }
 
-ion-card {
-  border-radius: 18px;
-  margin: 12px 14px;
-  border: 1px solid rgba(226, 232, 240, 0.9);
-  box-shadow: 0 4px 18px rgba(0, 30, 60, 0.04);
-  background: #ffffff;
-  overflow: hidden;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
+/* Title */
+.title {
+  font-size: 22px;
+  font-weight: bold;
+}
+.subtitle {
+  font-size: 14px;
+  color: gray;
 }
 
-ion-card:hover {
-  box-shadow: 0 6px 20px rgba(0, 104, 55, 0.08);
-}
-
-ion-card-title {
-  font-size: 15px;
-  font-weight: 700;
-  color: #1e293b;
-}
-
-ion-card-subtitle {
-  font-size: 12px;
-  color: #64748b;
-  margin-top: 2px;
-}
-
-/* Icon Box */
+/* ✅ ICON BACKGROUND FIX */
 .icon-box {
-  width: 44px;
-  height: 44px;
-  background: rgba(0, 104, 55, 0.08);
+  width: 42px;
+  height: 42px;
+  background: rgba(var(--ion-color-primary-rgb), 0.1);
   border-radius: 12px;
+
   display: flex;
   align-items: center;
   justify-content: center;
@@ -287,12 +286,18 @@ ion-card-subtitle {
 
 .icon-box ion-icon {
   font-size: 22px;
-  color: #006837;
+  color: var(--ion-color-primary);
 }
 
-.forword_icon {
+.forword_icon{
   font-size: 22px;
-  color: #94a3b8;
+  color: var(--app-text-muted);
+  transition: transform 0.18s ease, color 0.18s ease;
+}
+
+ion-card:active .forword_icon {
+  transform: translateX(3px);
+  color: var(--ion-color-primary);
 }
 
 /* Status Grid */
@@ -314,12 +319,20 @@ ion-card-subtitle {
   margin: auto;
 }
 
+
+.add {
+  border: 1px dashed gray;
+  padding: 10px;
+}
+
+/* Chips */
 .chip-container {
   display: flex;
   gap: 8px;
   flex-wrap: wrap;
 }
 
+/* Home Scroll */
 .home-scroll {
   display: flex;
   gap: 10px;
@@ -329,24 +342,21 @@ ion-card-subtitle {
 .home-card {
   min-width: 120px;
   height: 80px;
-  background: #f8fafc;
-  border-radius: 12px;
-  border: 1px solid #e2e8f0;
+  background: #eee;
+  border-radius: 10px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-weight: 600;
-  color: #475569;
 }
 
 .home-card.active {
-  border: 2px solid #006837;
-  color: #006837;
-  background: #f0fdf4;
+  border: 2px solid var(--ion-color-primary);
 }
 
+/* Logout */
 .logout {
   text-align: center;
   margin-top: 20px;
 }
+
 </style>
