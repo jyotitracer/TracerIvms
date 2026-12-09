@@ -22,7 +22,7 @@
         <ion-item v-for="(page, index) in filteredItems" :key="index" @click="selectVehicle(page)">
           <!-- Vertical Bar with dynamic color -->
           <div class="status-bar" :style="{ backgroundColor: page.vehicleColor }"></div>
-          <ion-label>{{ page.vehicleName }}</ion-label>
+          <ion-label>{{ formatRegistrationNumber(page.vehicleName) }}</ion-label>
         </ion-item>
       </ion-list>
     </ion-content>
@@ -36,6 +36,8 @@ import { defineComponent, onMounted, ref, computed } from 'vue';
 import { IonButtons, IonBackButton, IonContent, IonHeader, IonPage, IonTitle, IonToolbar, IonItem, IonList, IonSearchbar, IonLabel } from '@ionic/vue';
 import storage from "@/services/storagefile";
 import Constants from "@/common/constants";
+import { loadVehicleDirectory } from '@/services/vehicleDirectory';
+import { formatRegistrationNumber } from '@/utils/formatters';
 
 export default defineComponent({
   components: {
@@ -61,20 +63,18 @@ export default defineComponent({
     const searchQuery = ref('');
 
     const collectResponse = async () => {
-      const vehicleDetails = await storage.get(Constants.storageValue.key_Fuel_VehicleDetails);
+      const vehicleDetails = await loadVehicleDirectory(
+        Constants.storageValue.key_Fuel_VehicleDetails
+      );
 
-      if (vehicleDetails && vehicleDetails.length > 0) {
-        selectedItems.value = vehicleDetails.map(veh => ({
-          vehicleName: veh.vehname,
-          vehicleId: veh.vehid,
-          vehicleStatus: veh.vehstatus,
-          status: veh.status,
-          vehicleColor: veh.vehColor, // Include vehicleColor
-          checked: veh.status === 1 // Set `checked` based on `status`
-        }));
-      } else {
-        selectedItems.value = [];
-      }
+      selectedItems.value = vehicleDetails.map(veh => ({
+        vehicleName: veh.vehname,
+        vehicleId: veh.vehid,
+        vehicleStatus: veh.vehstatus,
+        status: veh.status,
+        vehicleColor: veh.vehColor, // Include vehicleColor
+        checked: String(veh.status) === '1' // Set `checked` based on `status`
+      }));
     };
 
     onMounted(async () => {
@@ -131,6 +131,7 @@ const selectVehicle = (vehicle) => {
       searchQuery,
       filteredItems,
       selectVehicle,
+      formatRegistrationNumber,
       isConnected, showReconnectedMessage, initNetworkListener,
 
       goBack
@@ -141,14 +142,19 @@ const selectVehicle = (vehicle) => {
 
 <style scoped>
 .search-toggle-container {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   padding: 12px 14px 6px;
 }
 
 .search-toggle-container ion-searchbar {
+  flex: 1;
+  min-width: 0;
   padding: 0;
   --background: var(--app-surface, #ffffff);
-  --border-radius: 13px;
-  --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.06);
+  --border-radius: var(--app-radius-12);
+  --box-shadow: none;
   --color: var(--ion-text-color);
   --icon-color: var(--ion-color-primary);
   --placeholder-color: var(--app-text-muted, #66736b);
@@ -162,14 +168,14 @@ ion-list {
 
 ion-list ion-item {
   --background: var(--app-surface, #ffffff);
-  --border-radius: 13px;
+  --border-radius: var(--app-radius-12);
   --padding-start: 0;
   --inner-padding-end: 14px;
   --min-height: 58px;
   margin: 7px 0;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-  border-radius: 13px;
-  box-shadow: 0 3px 11px rgba(20, 54, 38, 0.045);
+  border-radius: var(--app-radius-12);
+  box-shadow: none;
   color: var(--ion-text-color);
   font-size: 0.86rem;
   font-weight: 650;
@@ -180,7 +186,7 @@ ion-list ion-item {
   width: 4px;
   flex: 0 0 4px;
   margin-right: 12px;
-  border-radius: 3px 0 0 3px;
+  border-radius: var(--app-radius-8) 0 0 var(--app-radius-8);
 }
 
 .network-status-bar {

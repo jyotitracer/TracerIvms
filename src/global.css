@@ -41,13 +41,13 @@ h1, h2, h3, h4, h5, h6 {
 
 .surface-section {
   background: var(--surface-container-low);
-  border-radius: 1.5rem;
+  border-radius: var(--app-radius-24);
   padding: 1rem;
 }
 
 .surface-card {
   background: var(--surface-container-highest);
-  border-radius: 0.75rem;
+  border-radius: var(--app-radius-16);
   padding: 1rem;
 }
 
@@ -77,11 +77,11 @@ ion-footer ion-toolbar {
 }
 
   ion-header, ion-header ion-toolbar {
-  --background: #ffffff !important;
-  background: #ffffff !important;
+  --background: var(--app-surface) !important;
+  background: var(--app-surface) !important;
   --color: var(--ion-color-primary) !important;
   color: var(--ion-color-primary) !important;
-  border-bottom: 1px solid #f1f5f9;
+  border-bottom: 1px solid var(--app-border);
   --min-height: 56px;
 }
 
@@ -111,8 +111,8 @@ ion-toolbar ion-title {
 }
 
 ion-content {
-  --background: #F0F6FA !important;
-  background: #F0F6FA !important;
+  --background: var(--app-canvas) !important;
+  background: var(--app-canvas) !important;
 }
 
 ion-list {
@@ -132,14 +132,14 @@ ion-toolbar ion-icon {
 
   ion-toggle {
    /* OFF state (default) */
-  --background: #d1d5db; /* grey */
+  --background: var(--app-toggle-off); /* neutral off state */
 
   /* ON state (checked) */
-  --background-checked: #00875A; /* your primary green */
+  --background-checked: var(--ion-color-primary);
 
   /* Handle (ball) */
-  --handle-background: #ffffff; /* white */
-  --handle-background-checked: #ffffff; /* white */
+  --handle-background: var(--app-toggle-handle); /* white */
+  --handle-background-checked: var(--app-toggle-handle); /* white */
 
   font-weight: 500; /* bold */
   font-size: 18px;
@@ -153,18 +153,18 @@ ion-toolbar ion-icon {
 
   /* OFF state (default) */
 ion-toggle::part(track) {
-  background: #d1d5db !important; /*  */
+  background: var(--app-toggle-off) !important;
    
 }
 
 /* ON state (checked) */
 ion-toggle.toggle-checked::part(track) {
-  background: #00875A !important; /* green background */
+  background: var(--ion-color-primary) !important;
 }
 
 /* BALL (handle) always white */
 ion-toggle::part(handle) {
-  background: #ffffff !important;
+  background: var(--app-toggle-handle) !important;
 }
 
 
@@ -215,10 +215,9 @@ ion-content.no-safe-bottom::part(scroll) {
 
  
 .big-toggle::part(track) {
-  width: 50px;
-  height: 25px;
- margin-top: 20px;
- margin-bottom: 20px;
+  width: 38px;
+  height: 18px;
+  border-radius: 999px;
 }
   
 
@@ -240,7 +239,7 @@ ion-toolbar ion-label {
 ion-searchbar {
   --icon-color: var(--ion-color-primary) !important;
   --clear-button-color: var(--ion-color-primary) !important;
-  --placeholder-color: #536159 !important;
+  --placeholder-color: var(--app-text-secondary) !important;
   --placeholder-opacity: 1 !important;
 }
 
@@ -249,7 +248,7 @@ ion-card {
   margin: 12px 0;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-card);
-  box-shadow: var(--app-shadow);
+  box-shadow: none !important;
 }
 
 ion-card-header {
@@ -274,15 +273,119 @@ ion-card-subtitle {
 }
 
 ion-button {
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-pill);
+  --box-shadow: none !important;
+  box-shadow: none !important;
+  min-height: var(--app-button-height);
   font-weight: 600;
   text-transform: none;
 }
 
+/* One button system: primary filled, secondary outlined,
+   tertiary text, danger outlined. */
+.app-btn {
+  --border-radius: var(--app-radius-pill);
+  --box-shadow: none;
+  --padding-start: var(--app-spacing-24);
+  --padding-end: var(--app-spacing-24);
+  min-height: var(--app-button-height);
+  margin: 0;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-transform: none;
+}
+
+.app-btn--primary {
+  --background: var(--app-brand-700);
+  --color: #ffffff;
+}
+
+.app-btn--secondary {
+  --background: transparent;
+  --border-color: var(--app-brand-700);
+  --border-style: solid;
+  --border-width: 1px;
+  --color: var(--app-brand-700);
+}
+
+.app-btn--tertiary {
+  --background: transparent;
+  --color: var(--app-brand-700);
+}
+
+.app-btn--danger {
+  --background: transparent;
+  --border-color: var(--app-danger);
+  --border-style: solid;
+  --border-width: 1px;
+  --color: var(--app-danger);
+}
+
+/* Consistent alert surfaces for every alert, not just privacy consent. */
+ion-alert {
+  --background: var(--app-surface);
+  --color: var(--app-text-primary);
+  --header-color: var(--app-text-primary);
+  --button-color: var(--ion-color-primary);
+  --border-radius: var(--app-radius-24);
+}
+
+/* One network banner treatment across all screens. */
+.network-status-bar {
+  background: var(--ion-color-primary) !important;
+  color: var(--ion-color-primary-contrast) !important;
+}
+
+.network-status-bar.connected {
+  background: var(--ion-color-primary-tint) !important;
+  color: var(--ion-color-primary-contrast) !important;
+}
+
+/* Privacy consent uses the same filled, full-width primary action as Login. */
+.privacy-alert .alert-button-group {
+  justify-content: stretch;
+  flex-wrap: nowrap;
+  padding: 4px 16px 16px;
+  border-top: 0;
+}
+
+.privacy-alert .alert-button,
+.privacy-alert .privacy-accept-button {
+  flex: 1 1 auto;
+  width: 100%;
+  min-height: var(--app-button-height);
+  margin: 0;
+  padding: 0 20px;
+  border: 0;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-brand-700);
+  color: #ffffff;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  text-align: center;
+  text-transform: none;
+}
+
+.privacy-alert .alert-button:active,
+.privacy-alert .privacy-accept-button:active {
+  background: var(--ion-color-primary-shade);
+}
+
+.privacy-alert .alert-button-inner {
+  justify-content: center;
+}
+
+/* One icon family/treatment: 24px outline by default. Filled variants are
+   reserved for selected states and are applied per component. */
+ion-icon {
+  font-size: 24px;
+}
+
 ion-searchbar {
   --background: var(--app-surface);
-  --border-radius: 14px;
-  --box-shadow: 0 4px 16px rgba(19, 53, 36, 0.06);
+  --border-radius: var(--app-radius-12);
+  --box-shadow: none;
   padding-inline: 16px;
 }
 
@@ -327,16 +430,16 @@ ion-menu ion-item {
   --border-color: transparent;
   --min-height: 54px;
   margin: 4px 10px;
-  border-radius: 12px;
+  border-radius: var(--app-radius-12);
 }
 
 ion-menu ion-item::part(native) {
-  border-radius: 12px;
+  border-radius: var(--app-radius-12);
 }
 
 ion-menu .menu-page-icon {
-  color: var(--ion-color-primary);
-  font-size: 20px;
+  color: var(--app-text-muted);
+  font-size: 24px;
 }
 
 ion-menu ion-label {
@@ -348,14 +451,20 @@ ion-menu ion-label {
    2026 MODERN APP DESIGN SYSTEM ENHANCEMENTS
    ========================================================== */
 
-/* Modern Card Surfaces: Clean 20px radius, subtle border & shadow */
-.custom-card,
-.custom-card-wrapper,
-.home-card {
-  border-radius: 20px !important;
-  box-shadow: 0px 4px 20px rgba(0, 30, 60, 0.04) !important;
-  border: 1px solid rgba(226, 232, 240, 0.7) !important;
-  background: #ffffff !important;
+/* Radius scale: 8 / 12 / 16 / 24 / pill.
+   Levels: small controls & thumbnails = 8, inputs/searchbars/filter
+   chips = 12, content & list cards = 16, hero surfaces/sheets = 24,
+   badges/status dots & primary actions = pill. Every component uses a
+   token from this scale; no ad-hoc radii. */
+
+/* Modern Card Surfaces: 16px radius, subtle border & shadow */
+.custom-card:not(.app-card),
+.custom-card-wrapper:not(.app-card),
+.home-card:not(.app-card) {
+  border-radius: var(--app-radius-card);
+  box-shadow: var(--app-card-shadow-content);
+  border: 1px solid var(--app-border);
+  background: var(--app-surface);
 }
 
 /* Touch Targets >= 44px */
@@ -368,31 +477,114 @@ ion-back-button {
 
 /* Modern Tab Bar */
 ion-tab-bar {
-  --background: #ffffff !important;
-  background: #ffffff !important;
-  border-top: 1px solid #f1f5f9 !important;
+  --background: var(--app-surface) !important;
+  background: var(--app-surface) !important;
+  border-top: 1px solid var(--app-border) !important;
   height: 58px;
 }
 
 ion-tab-button {
-  --color: #94a3b8;
-  --color-selected: #006837 !important;
-  color: #94a3b8;
+  --color: var(--app-text-secondary);
+  --color-selected: var(--ion-color-primary) !important;
+  color: var(--app-text-secondary);
 }
 
 ion-tab-button.tab-selected {
-  color: #006837 !important;
+  color: var(--ion-color-primary) !important;
 }
 
-/* Modern Rounded Searchbars */
+/* Modern Rounded Searchbars (filter-chip level).
+   The !important on --background beats ion-content's inherited canvas value,
+   so the field keeps its own white surface on every screen. */
 ion-searchbar {
-  --border-radius: 16px !important;
-  --box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03) !important;
-  --placeholder-color: #94a3b8 !important;
+  --background: var(--app-surface) !important;
+  --border-radius: var(--app-radius-12) !important;
+  --box-shadow: none !important;
+  --placeholder-color: var(--app-text-secondary) !important;
+  padding-inline: 16px;
+}
+
+ion-searchbar .searchbar-input {
+  border: 1px solid var(--app-border) !important;
 }
 
 /* Font Rendering */
 body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+}
+
+/* Fleet marker clusters are rendered inside a Google InfoWindow, outside the
+   Vue component tree, so their styles must be global. */
+.fleet-cluster-list {
+  min-width: 190px;
+  padding: 4px;
+  color: var(--app-text-primary);
+  font-family: inherit;
+}
+
+.fleet-cluster-list strong {
+  display: block;
+  padding: 6px 8px 8px;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.fleet-cluster-list button {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 44px;
+  padding: 8px;
+  border: 0;
+  border-radius: var(--app-radius-8);
+  background: transparent;
+  color: var(--app-text-primary);
+  font-size: 13px;
+  text-align: left;
+}
+
+.fleet-cluster-list button:active {
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
+.fleet-cluster-list button span {
+  color: var(--app-text-secondary);
+  font-size: 11px;
+  white-space: nowrap;
+}
+
+/* Vehicle info window: keep the custom card only, not the native Google
+   bubble background or its duplicate close button. */
+.gm-style-iw-c.vehicle-info-window {
+  max-width: none !important;
+  max-height: none !important;
+  padding: 0 !important;
+  overflow: visible !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+.gm-style-iw-c.vehicle-info-window .gm-style-iw-d {
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+.vehicle-info-window .gm-ui-hover-effect {
+  display: none !important;
+}
+
+.vehicle-info-window-host .gm-style-iw-tc {
+  display: none !important;
+}
+
+/* Compact toggle switches on the selection and settings list pages. */
+ion-toggle.big-toggle {
+  --handle-width: 18px;
+  --handle-height: 18px;
+  --handle-spacing: 0;
+  font-size: 0.8rem;
 }

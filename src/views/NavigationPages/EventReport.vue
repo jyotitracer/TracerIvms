@@ -4,23 +4,26 @@
 
 <ion-content fullscreen class="safe-bottom report-content">
       <div class="page-heading">
-        <h1>Event report</h1>
         <p>Review vehicle events by date, group, and vehicle</p>
       </div>
       <div class="filter-panel">
       <div class="filter-panel-title">Report filters</div>
       <div class="report-filter-grid">
         <ion-button class="button_other" fill="outline" @click="navigationPage('1')">
-          {{ selectEventLabel }}
+          <span class="button-label">{{ selectEventLabel }}</span>
+          <ion-icon name="chevron-down" class="button-icon" aria-hidden="true"></ion-icon>
         </ion-button>
         <ion-button class="button_other" fill="outline" @click="navigationPage('2')">
-          {{ selectDateLabel }}
+          <span class="button-label">{{ selectDateLabel }}</span>
+          <ion-icon name="calendar-outline" class="button-icon" aria-hidden="true"></ion-icon>
         </ion-button>
         <ion-button class="button_other" fill="outline" @click="navigationPage('3')">
-          {{ selectGroupLabel }}
+          <span class="button-label">{{ selectGroupLabel }}</span>
+          <ion-icon name="chevron-down" class="button-icon" aria-hidden="true"></ion-icon>
         </ion-button>
         <ion-button class="button_other" fill="outline" @click="navigationPage('4')">
-          {{ selectVehicleLabel }}
+          <span class="button-label">{{ selectVehicleLabel }}</span>
+          <ion-icon name="chevron-down" class="button-icon" aria-hidden="true"></ion-icon>
         </ion-button>
         <ion-button class="button_submit" @click="handleSubmit">Submit</ion-button>
       </div>
@@ -35,7 +38,7 @@
         ></ion-alert>
 
     <div v-if="items.length" class="report-results">
-      <div v-for="(group, groupIndex) in items" :key="groupIndex" class="group">
+      <AppCard v-for="(group, groupIndex) in items" :key="groupIndex" variant="content" class="group">
         <div class="group-header">
           <span>{{ group.group }}</span>
           <span class="group-count">{{ group.dates.length }} {{ group.dates.length === 1 ? 'date' : 'dates' }}</span>
@@ -46,7 +49,8 @@
           </div>
           <div class="item-details">
             <ul>
-              <li v-for="(vehicle, detailIndex) in date.details" :key="detailIndex" class="detail-row event-card">
+              <li v-for="(vehicle, detailIndex) in date.details" :key="detailIndex" class="detail-row">
+                <AppCard variant="content" class="detail-row event-card">
                 <ion-grid>
                  
                  <ion-row class="event-status-row">
@@ -62,7 +66,7 @@
                     <ion-col style="padding: 0px;">
                       <div class="text-rows">
                         <div class="text-row">
-                          <span class="text-item1">{{vehicle.vehno}}</span>
+                          <span class="text-item1">{{ formatRegistrationNumber(vehicle.vehno) }}</span>
                           <span class="text-item">({{vehicle.driver}})</span>
                         </div>
                         <div class="text-row" style="margin-top: 5px;">
@@ -71,7 +75,7 @@
                        
                         <div class="location" style="margin-top: 5px;">
                           
-                          <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: #4CAF50; margin-right: 8px;"></ion-icon>
+                          <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: var(--app-status-moving); margin-right: 8px;"></ion-icon>
                           <span class="text-item" style="color: black;">{{ vehicle.location }}</span>
 
                         </div>
@@ -84,23 +88,28 @@
                  
                   <ion-row class="text-row" style="margin-top: 10px;">
                           <ion-col class="text-item2" style="font-size: 14px;"> {{vehicle.datestring }} </ion-col>
-                          <ion-col size="4" class="text-item3"> {{vehicle.duration }}</ion-col>
+                          <ion-col size="4" class="text-item3">
+                            <span class="duration-label">Duration</span>
+                            <span>{{ formatDuration(vehicle.duration) }}</span>
+                          </ion-col>
 
                         </ion-row>
                 </ion-grid>
+                </AppCard>
                 <ion-item-divider v-if="detailIndex < date.details.length - 1" class="custom-divider"></ion-item-divider>
               </li>
             </ul>
           </div>
         </div>
 
+      </AppCard>
       </div>
-      </div>
-      <div v-else class="empty-results">
-        <div class="empty-icon">!</div>
-        <h2>No event results yet</h2>
-        <p>Select the filters above and submit to view matching vehicle events.</p>
-      </div>
+      <AppEmptyState
+        v-else
+        icon="analytics-outline"
+        title="No event results yet"
+        description="Select the filters above and submit to view matching vehicle events."
+      />
     </ion-content>
   
 </template>
@@ -122,7 +131,7 @@ import {
   useBackButton,
 } from '@ionic/vue';
 
-import { close, locationSharp } from 'ionicons/icons';
+import { calendarOutline, close, locationSharp } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
 import { onMounted, onUnmounted, ref } from 'vue';
 import router from '@/router/index'; // Assuming your router file is named router.js
@@ -130,14 +139,24 @@ import storage from '@/services/storagefile';
 import Constants from '@/common/constants';
 import { fetchData } from '@/services/ApiService';
 import { Network } from '@capacitor/network';
-import { showToast } from '@/services/toast'; // Import the toast utility function
+import { showToast, showToastMessage } from '@/services/toast'; // Import the toast utility function
+import {
+  formatDate as formatDisplayDate,
+  formatDateTime,
+  formatRegistrationNumber,
+} from '@/utils/formatters';
 import {  selectedPage } from '@/services/userstate'; // Import the global state
+import { formatDuration } from '@/common/fuelReport';
+import AppCard from '@/components/AppCard.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 
-addIcons({ close });
+addIcons({ close, 'calendar-outline': calendarOutline });
 
 export default {
   name: 'EventReport',
   components: {
+    AppCard,
+    AppEmptyState,
     IonButton,
     IonItemDivider,
     IonPage,
@@ -203,8 +222,8 @@ const selectedVehicleId = ref('all');
 
   }).then((createdLoading) => {
     loading = createdLoading;
-    return ; if(isFirstTimeDataCall){
-         loading.present();
+    if (isFirstTimeDataCall) {
+      return loading.present();
     }
   }).then(() => {
     const params = {
@@ -248,16 +267,22 @@ const selectedVehicleId = ref('all');
           };
 
           for (const [date, details] of Object.entries(dates)) {
+            const formatDetailDate = (value) => (
+              String(value ?? '').match(/\d{1,2}:\d{2}/)
+                ? formatDateTime(value)
+                : formatDisplayDate(value)
+            );
+
             const dateObj = {
-              date: date,
+              date: formatDisplayDate(date) || date,
               details: details.map((detail) => ({
                 id: detail.eoccr_id,
                 vehno: detail.vehno,
                 eventstring: detail.e_name,
                 label: detail.e_sname,
                 circle_color:detail.e_sname_clr,
-                driver: detail.drv_name || 'Driver not available',
-                datestring: `${detail.sdt}${detail.edt ? ` to ${detail.edt}` : ''}`,
+                driver: detail.drv_name || 'No driver assigned',
+                datestring: `${formatDetailDate(detail.sdt)}${detail.edt ? ` to ${formatDetailDate(detail.edt)}` : ''}`,
                 duration: detail.dur,
                 lastStatusUpdate: detail.ests_str,
                 location: detail.loc,
@@ -275,16 +300,25 @@ const selectedVehicleId = ref('all');
         console.log('Data:', items.value);
         await storage.set('eventReport',items1);
       }
+    } else if (response.status === 204) {
+      // ApiService already surfaced "No data available." for this response.
+      items.value = [];
+      await storage.remove('eventReport');
     } else if (response.status === 401) {
-      this.toastMessage = responsejson.message;
+      await showToastMessage(responsejson?.message || 'Your session has expired. Please sign in again.', 'danger');
     } else {
-      console.error('Empty response data');
+      console.error('Empty response data', response.status, responsejson);
+      await showToastMessage('Unable to load the event report. Please try again.', 'danger');
     }
   }).catch((error) => {
     console.error('Error:', error);
+    showToastMessage('Unable to load the event report. Please check your connection.', 'danger');
   }).finally(() => {
      if(isFirstTimeDataCall){
-loading.dismiss();    }
+       loading.dismiss();
+       // The first report request has finished; later requests stay silent.
+       isFirstTimeDataCall = false;
+     }
   });
 };
 
@@ -300,14 +334,7 @@ loading.dismiss();    }
       // Set date labels
       if (savedFromDate && savedToDate) {
 
-        const formatDate = (dateStr) => {
-          const date = new Date(dateStr);
-          return new Intl.DateTimeFormat('en-US', {
-            month: 'short',
-            day: '2-digit',
-            year: 'numeric',
-          }).format(date);
-        };
+        const formatDate = (dateStr) => formatDisplayDate(dateStr);
 
         const get_Date_API = (dateStr) => {
           const date = new Date(dateStr);
@@ -320,20 +347,18 @@ loading.dismiss();    }
         FromDateAPI.value = get_Date_API(savedFromDate);
         ToDateAPI.value = get_Date_API(savedToDate);
 
-        selectDateLabel.value = `${formatDate(savedFromDate)} to ${formatDate(savedToDate)}`;
+        const formattedFromDate = formatDate(savedFromDate);
+        const formattedToDate = formatDate(savedToDate);
+        selectDateLabel.value = formattedFromDate === formattedToDate
+          ? formattedFromDate
+          : `${formattedFromDate} to ${formattedToDate}`;
       }else{
         
 
 
         // Use the current date if savedFromDate and savedToDate are not available
           const now = new Date();
-          const formatDate = (dateStr) => {
-            return new Intl.DateTimeFormat('en-US', {
-              month: 'short',
-              day: '2-digit',
-              year: 'numeric',
-            }).format(dateStr);
-          };
+          const formatDate = (dateStr) => formatDisplayDate(dateStr);
 
           const get_Date_API = (date) => {
             const day = String(date.getDate()).padStart(2, '0');
@@ -345,7 +370,7 @@ loading.dismiss();    }
           FromDateAPI.value = get_Date_API(now);
           ToDateAPI.value = get_Date_API(now);
 
-          selectDateLabel.value = `${formatDate(now)} to ${formatDate(now)}`;
+          selectDateLabel.value = formatDate(now);
               console.log("selectDateLabel.value",selectDateLabel.value);
 
 
@@ -398,7 +423,6 @@ let selectedEvents;
         selectEventLabel.value='All Events';
       }
 
-   isFirstTimeDataCall=false;
     };
     // Navigation logic
     const navigationPage = (pageName) => {
@@ -452,11 +476,14 @@ let selectedEvents;
             router.replace('/today');
             });
             
-      checkStorageAndSetLabels();
+      await checkStorageAndSetLabels();
       const eventData= await storage.get('eventReport');
       if(eventData)
        {
          items.value=eventData;
+         // Cached report data is already on screen, so API refreshes should not
+         // bring back the blocking spinner.
+         isFirstTimeDataCall=false;
        }
     });
 
@@ -476,6 +503,8 @@ let selectedEvents;
       ToDateAPI,
       items,
       locationSharp,
+      formatDuration,
+      formatRegistrationNumber,
     };
   },
 };
@@ -490,7 +519,7 @@ padding-top: 5px;
 padding-bottom: 5px;
 padding-left: 10px;
 padding-right: 10px;
-border-radius: 12px;
+border-radius: var(--app-radius-12);
 border: 1px solid transparent;
 color: var(--ion-color-primary);
 
@@ -506,25 +535,6 @@ ion-grid{
      padding-bottom: var(--ion-grid-padding-xs, var(--ion-grid-padding, 0px));
 
 
-}
-.button_other{
-font-size: 12px;
-text-align: left;
-text-transform: none;
-color: var(--ion-color-primary);
-}
-
-.button_submit {
-  font-size: 11px;
-  text-transform: none;
-  padding: 0px;
-  width: 70px;
-  color: white;
-  --background: var(--ion-color-primary); /* Change the background color to blue */
-  --border-radius: 20px; box-shadow: 0 2px 6px rgba(0, 104, 55, 0.2); font-weight: 600; /* Set custom border radius */
-  --height: 30px; /* Set custom height */
-  height: 30px; /* Ensure height is applied as fallback */
-  min-height: unset; /* Remove default min-height */
 }
 .custom-divider {
 margin: 0; /* Remove margin */
@@ -556,14 +566,14 @@ margin: 20px;
 display: flex;
 
 align-items: center;
-background-color:white;
+background-color: var(--app-surface);
 padding: 10px 5px 10px 10px;
 border: 1px solid var(--ion-color-primary);
 }
 .date-display{
 font-size: 14px;
-color:#00875A;
-font-weight: bold;
+color: var(--ion-color-primary);
+font-weight: 600;
 }
 
 .item-details {
@@ -743,14 +753,6 @@ color: #626161;
   padding: 18px 20px 10px;
 }
 
-.page-heading h1 {
-  margin: 0;
-  color: var(--ion-text-color);
-  font-family: 'Manrope', sans-serif;
-  font-size: 1.45rem;
-  font-weight: 700;
-}
-
 .page-heading p {
   margin: 5px 0 0;
   color: var(--app-text-muted);
@@ -763,7 +765,6 @@ color: #626161;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-card);
   background: var(--app-surface);
-  box-shadow: var(--app-shadow);
 }
 
 .filter-panel-title {
@@ -785,19 +786,21 @@ color: #626161;
   width: 100%;
   min-width: 0;
   min-height: 46px;
-  height: auto;
+  height: 46px;
+  --height: 46px;
   margin: 0;
   padding: 0;
   --padding-start: 8px;
   --padding-end: 8px;
-  --padding-top: 8px;
-  --padding-bottom: 8px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
   --background: var(--app-surface-muted);
   --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
   --border-color: var(--app-border);
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-12);
   --border-width: 1px;
-  --color: var(--ion-text-color);
+  --color: var(--ion-color-primary);
+  color: var(--ion-color-primary);
   font-size: 0.72rem;
   font-weight: 600;
   text-align: center;
@@ -805,9 +808,27 @@ color: #626161;
 }
 
 .button_other::part(native) {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   min-width: 0;
   white-space: normal;
   line-height: 1.2;
+}
+
+.button_other .button-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.button_other .button-icon {
+  flex: 0 0 auto;
+  color: var(--ion-color-primary);
+  font-size: 15px;
+  opacity: 0.75;
 }
 
 .button_submit {
@@ -819,7 +840,8 @@ color: #626161;
   padding: 0;
   --background: var(--ion-color-primary);
   --background-hover: var(--ion-color-primary-shade);
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-pill);
+  --box-shadow: none;
   --color: var(--ion-color-primary-contrast);
   font-size: 0.78rem;
   font-weight: 700;
@@ -832,10 +854,7 @@ color: #626161;
 .group {
   margin: 0 0 16px;
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-card);
-  background: var(--app-surface);
-  box-shadow: var(--app-shadow);
+  width: 100%;
 }
 
 .group-header {
@@ -856,7 +875,7 @@ color: #626161;
 .group-count {
   flex: 0 0 auto;
   padding: 5px 9px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: rgba(var(--ion-color-primary-rgb), 0.09);
   color: var(--ion-color-primary);
   font-family: 'Inter', sans-serif;
@@ -872,7 +891,7 @@ color: #626161;
 .date-header {
   padding: 9px 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: var(--app-radius-12);
   background: var(--app-surface-muted);
 }
 
@@ -889,11 +908,9 @@ color: #626161;
 
 .detail-row.event-card {
   display: block;
+  width: auto;
   margin: 0 0 10px;
   padding: 8px 12px;
-  border: 1px solid var(--app-border);
-  border-radius: 14px;
-  background: var(--app-surface);
 }
 
 .detail-row.event-card:last-child {
@@ -949,51 +966,17 @@ color: #626161;
   text-align: end;
 }
 
+.detail-row.event-card .duration-label {
+  margin-right: 6px;
+  color: var(--app-text-muted);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
 .detail-row.event-card .custom_back {
   background: rgba(var(--ion-color-primary-rgb), 0.08);
   color: var(--ion-color-primary) !important;
   font-size: 0.72rem;
-}
-
-.empty-results {
-  display: flex;
-  min-height: 30vh;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 0 18px 20px;
-  padding: 26px 22px;
-  border: 1px dashed var(--app-border);
-  border-radius: var(--app-radius-card);
-  background: var(--app-surface);
-  text-align: center;
-}
-
-.empty-icon {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border-radius: 16px;
-  background: rgba(var(--ion-color-primary-rgb), 0.09);
-  color: var(--ion-color-primary);
-  font-size: 1.5rem;
-  font-weight: 700;
-}
-
-.empty-results h2 {
-  margin: 12px 0 5px;
-  color: var(--ion-text-color);
-  font-family: 'Manrope', sans-serif;
-  font-size: 1rem;
-}
-
-.empty-results p {
-  max-width: 300px;
-  margin: 0;
-  color: var(--app-text-muted);
-  font-size: 0.82rem;
-  line-height: 1.5;
 }
 
 @media (max-width: 360px) {

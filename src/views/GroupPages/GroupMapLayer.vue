@@ -52,6 +52,10 @@
     import storage from "@/services/storagefile";
 
 
+// Show the loading overlay only for the first data request of the session,
+// not every time this page is opened.
+let isFirstTimeDataCall = true;
+
     export default defineComponent({
       components: {
         IonContent,
@@ -63,7 +67,6 @@
         IonBackButton
       },
        setup(){
-    let isFirstTimeDataCall = true;
 
         const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork(); // Use network service
 

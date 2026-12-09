@@ -15,19 +15,25 @@
 
           <div class="status-box">
             <div class="dot active"></div>
-            <span class="status-value">{{ item.moving }}</span>
-            <span class="status-label">Active</span>
+            <span class="status-value">{{ item.moving || 0 }}</span>
+            <span class="status-label">Moving</span>
           </div>
 
-          <div class="status-box mid">
+          <div class="status-box">
+            <div class="dot idle"></div>
+            <span class="status-value">{{ item.idle || 0 }}</span>
+            <span class="status-label">Idle</span>
+          </div>
+
+          <div class="status-box">
             <div class="dot stopped"></div>
-            <span class="status-value">{{ item.stopped }}</span>
+            <span class="status-value">{{ item.stopped || 0 }}</span>
             <span class="status-label">Stopped</span>
           </div>
 
           <div class="status-box">
             <div class="dot offline"></div>
-            <span class="status-value">{{ item.offline }}</span>
+            <span class="status-value">{{ item.offline || 0 }}</span>
             <span class="status-label">Offline</span>
           </div>
 
@@ -112,8 +118,7 @@ import PieChart from '@/components/PieChartView.vue';
 import { IonItem, IonCol, IonRow, IonGrid, IonIcon } from '@ionic/vue';
 import { warningOutline, timeOutline, waterOutline } from 'ionicons/icons';
 import { distanceRouteIcon } from "@/common/customIcons";
-import storage from "@/services/storagefile";
-import Constants from '@/common/constants';
+import { getStatusColorPalette } from '@/services/statusColors';
 
 
 export default {
@@ -133,22 +138,21 @@ export default {
       durationIcon: timeOutline,
       fuelIcon: waterOutline,
       moving_color: '',  // To store the dynamic color
+      idle_color: '',
       stopped_color: '',
       offline_color: '',
     };
   },
   async created() {
-    // Fetch color values from storage or use defaults
-    const movingStoredColor = await storage.get('movingcolor');
-    const stoppedStoredColor = await storage.get('stoppedcolor');
-    const offlineStoredColor = await storage.get('offlinecolor');
+    const statusColors = await getStatusColorPalette();
 
     
 
 
-    this.moving_color = movingStoredColor || Constants.Veh_color.Key_Active_Color;
-    this.stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-    this.offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
+    this.moving_color = statusColors.moving;
+    this.idle_color = statusColors.idle;
+    this.stopped_color = statusColors.stopped;
+    this.offline_color = statusColors.offline;
   },
   computed: {
     // Computed styles for each status
@@ -182,7 +186,7 @@ export default {
 .custom-card {
   background: var(--app-surface, #fff);
   border: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   margin: 7px 14px;
   padding: 5px 11px 7px;
   box-shadow: 0 4px 13px rgba(19, 53, 36, 0.06);
@@ -230,9 +234,8 @@ export default {
   gap: 2px;
 }
 
-.status-box.mid {
+.status-box + .status-box {
   border-left: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
-  border-right: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
 }
 
 .dot {
@@ -244,6 +247,10 @@ export default {
 
 .dot.active {
   background: v-bind(moving_color);
+}
+
+.dot.idle {
+  background: v-bind(idle_color);
 }
 
 .dot.stopped {
@@ -318,13 +325,9 @@ export default {
   flex: 0 0 26px;
   padding: 6px;
   box-sizing: border-box;
-  border-radius: 12px;
+  border-radius: var(--app-radius-12);
   color: var(--ion-color-primary);
-  background: linear-gradient(
-    145deg,
-    rgba(var(--ion-color-primary-rgb), 0.14),
-    rgba(var(--ion-color-primary-rgb), 0.06)
-  );
+  background: none;
 }
 
 .text-container {

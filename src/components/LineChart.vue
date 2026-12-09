@@ -80,6 +80,13 @@ export default {
         console.log('Existing chart destroyed');
       }
 
+      // Keep the chart in step with the app theme instead of a hard-coded red.
+      const rootStyles = getComputedStyle(document.documentElement);
+      const lineColor =
+        rootStyles.getPropertyValue('--ion-color-primary').trim() || '#0B5D3B';
+      const lineRgb =
+        rootStyles.getPropertyValue('--ion-color-primary-rgb').trim() || '11, 93, 59';
+
       // Create a new chart instance
       chart.value = new Chart(ctx, {
         type: 'line',
@@ -89,11 +96,11 @@ export default {
             {
              // label: `Fuel Chart (${props.fuelUnit})`,
               data: props.data,
-              borderColor: 'red',
-              backgroundColor: 'rgba(0, 0, 0, 0.1)',
+              borderColor: lineColor,
+              backgroundColor: `rgba(${lineRgb}, 0.12)`,
               fill: true,
               pointRadius: 0,
-              borderWidth: 1,
+              borderWidth: 2,
             },
           ],
         },

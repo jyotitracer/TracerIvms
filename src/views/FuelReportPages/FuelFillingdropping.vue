@@ -37,7 +37,12 @@
       
       <!-- Display the selected content based on the label -->
       <div v-if="selectedLabel === 'Both'">
-        <p v-if="FillDropItem.length === 0" style="margin-left: 10px;">Data not available</p>
+        <AppEmptyState
+          v-if="FillDropItem.length === 0"
+          icon="speedometer-outline"
+          title="No fuel events"
+          description="Fill and drop events will appear here."
+        />
 
         <li v-for="(detail, idx) in FillDropItem" :key="idx" class="detail-row" @click="openSection">
         <ion-row class="row-with-icon" style="padding: 0px;">
@@ -55,7 +60,7 @@
         </ion-row >
           <ion-row style="margin-left: 20px; padding: 0px;">
             <ion-col>
-              <span class="span_grid">{{ detail.sdt }} to {{ detail.edt }}</span>
+              <span class="span_grid">{{ formatEventTime(detail.sdt) }} to {{ formatEventTime(detail.edt) }}</span>
               
             </ion-col>
             <ion-col size="6">
@@ -64,7 +69,7 @@
           </ion-row>
         <ion-row style="padding: 0px;">
           <ion-col size="12" class="location">
-            <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: #4CAF50; margin-right: 8px;"></ion-icon>
+            <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: var(--ion-color-primary); margin-right: 8px;"></ion-icon>
             <span>{{ detail.loc }}</span>
           </ion-col>
         </ion-row>
@@ -74,7 +79,12 @@
       </div>
 
       <div v-else-if="selectedLabel === 'Fuel Filling'">
-        <p v-if="FillItem.length === 0" style="margin-left: 10px;">Data not available</p>
+        <AppEmptyState
+          v-if="FillItem.length === 0"
+          icon="speedometer-outline"
+          title="No fuel fill-ups"
+          description="Fuel fill-up events will appear here."
+        />
 
         <li v-for="(detail, idx) in FillItem" :key="idx" class="detail-row" @click="openSection">
       <ion-row class="row-with-icon">
@@ -92,7 +102,7 @@
       </ion-row>
       <ion-row style="margin-left: 20px; padding: 0px;">
             <ion-col>
-              <span class="span_grid">{{ detail.sdt }} to {{ detail.edt }}</span>
+              <span class="span_grid">{{ formatEventTime(detail.sdt) }} to {{ formatEventTime(detail.edt) }}</span>
               
             </ion-col>
             <ion-col size="6">
@@ -101,7 +111,7 @@
           </ion-row>
         <ion-row style="padding: 0px;">
           <ion-col size="12" class="location">
-            <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: #4CAF50; margin-right: 8px;"></ion-icon>
+            <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: var(--ion-color-primary); margin-right: 8px;"></ion-icon>
             <span>{{ detail.loc }}</span>
           </ion-col>
         </ion-row>
@@ -111,7 +121,12 @@
 
       <div v-else-if="selectedLabel === 'Fuel Dropping'">
 
-        <p v-if="DropItem.length === 0" style="margin-left: 10px;">Data not available</p>
+        <AppEmptyState
+          v-if="DropItem.length === 0"
+          icon="speedometer-outline"
+          title="No fuel drops"
+          description="Fuel drop events will appear here."
+        />
 
         <li v-for="(detail, idx) in DropItem" :key="idx" class="detail-row" @click="openSection">
       <ion-row class="row-with-icon">
@@ -128,7 +143,7 @@
       </ion-row>
       <ion-row style="margin-left: 20px; padding: 0px;">
             <ion-col>
-              <span class="span_grid">{{ detail.sdt }} to {{ detail.edt }}</span>
+              <span class="span_grid">{{ formatEventTime(detail.sdt) }} to {{ formatEventTime(detail.edt) }}</span>
               
             </ion-col>
             <ion-col size="6">
@@ -137,7 +152,7 @@
           </ion-row>
         <ion-row style="padding: 0px;">
           <ion-col size="12" class="location">
-            <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: #4CAF50; margin-right: 8px;"></ion-icon>
+            <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: var(--ion-color-primary); margin-right: 8px;"></ion-icon>
             <span>{{ detail.loc }}</span>
           </ion-col>
         </ion-row>
@@ -164,19 +179,24 @@ import Constants from "@/common/constants";
 import {ref,computed,onMounted} from 'vue';
 import { Network } from '@capacitor/network';
 import { showToast } from '@/services/toast'; // Import the toast utility function
+import AppEmptyState from '@/components/AppEmptyState.vue';
+import { formatDateTime } from '@/utils/formatters';
 
 
 addIcons({ close });
+
+// Shared across mounts: show the spinner only for this page's first data
+// request in the current app session, not every time the page is opened.
+let isFirstTimeDataCall = true;
 
 
 export default {
   name: 'fuelFillingDropping',
   components: {
     IonButton, IonItemDivider, IonPage, IonHeader, IonContent, IonToolbar,IonButtons,IonBackButton,IonGrid,IonRow,
-    IonTitle,IonCol,loadingController
+    IonTitle,IonCol,loadingController,AppEmptyState
   },
    setup(){
-        let isFirstTimeDataCall = true;
 
     const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork(); // Use network service
 
@@ -246,7 +266,10 @@ export default {
         })
         .finally(() => {
            if(isFirstTimeDataCall){
-loading.dismiss();    }
+             loading.dismiss();
+             // The first request has finished, so later refreshes stay silent.
+             isFirstTimeDataCall = false;
+           }
         });
     })
     .catch(error => {
@@ -271,7 +294,10 @@ loading.dismiss();    }
                     return event_type === 1 ? "/ic_fuel_fill.png" : "/ic_fuel_drop.png";
                   };
 
-                  function formatDate(displayData) {
+                  const formatEventTime = (value) =>
+                     formatDateTime(value) || String(value ?? '');
+
+                   function formatDate(displayData) {
                   // Parse the input date string
                   const [datePart] = displayData.split(' '); // Extracts only the date part (02/11/2024)
                   const [day, month, year] = datePart.split('/'); // Splits into [02, 11, 2024]
@@ -302,6 +328,7 @@ loading.dismiss();    }
         FillItem,
         DropItem,
       getFuelIcon,
+      formatEventTime,
       callnextPage,
       locationSharp,
       isConnected, showReconnectedMessage, initNetworkListener
@@ -366,14 +393,14 @@ loading.dismiss();    }
   margin: 10px 14px 14px;
   padding: 4px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.14));
-  border-radius: 14px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
 }
 
 .button-group ion-button {
   --background: transparent;
   --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
-  --border-radius: 10px;
+  --border-radius: var(--app-radius-12);
   --box-shadow: none;
   --color: var(--app-text-muted, var(--ion-color-primary));
   min-height: 40px;
@@ -389,7 +416,7 @@ loading.dismiss();    }
   --background: var(--ion-color-primary);
   --background-activated: var(--ion-color-primary-shade);
   --color: #ffffff;
-  --box-shadow: 0 3px 8px rgba(var(--ion-color-primary-rgb), 0.22);
+  --box-shadow: none;
 }
 
 .detail-row {
@@ -397,9 +424,9 @@ loading.dismiss();    }
   margin: 9px 14px;
   padding: 11px 12px 8px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.11));
-  border-radius: 15px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.05);
+  box-shadow: none;
   list-style: none;
 }
 
@@ -506,7 +533,7 @@ li {
   gap: 4px;
   margin-left: auto;
   padding: 4px 7px;
-  border-radius: 10px;
+  border-radius: var(--app-radius-12);
   background: rgba(var(--ion-color-primary-rgb), 0.07);
 }
 
@@ -514,15 +541,6 @@ li {
   width: 24px;
   height: 24px;
   object-fit: contain;
-}
-
-ion-content p {
-  margin: 20px 14px;
-  padding: 20px;
-  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
-  border-radius: 14px;
-  color: var(--app-text-muted, #66736b);
-  text-align: center;
 }
 
 </style>

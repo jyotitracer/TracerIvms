@@ -5,10 +5,14 @@
       <div ref="mapContainer" id="map" style="height: 100%;"></div>
 
       <!-- Pass the vehicleObject directly to InfoBox, and only display it if vehicleObject is present -->
-      <InfoBox v-if="vehicleObject" :vehicleData="vehicleObject" />
+      <InfoBox
+        v-if="vehicleObject"
+        :vehicleData="vehicleObject"
+        @closeInfoBox="vehicleObject = null"
+      />
 
         <!-- FAB BUTTON -->
-<ion-fab slot="fixed" vertical="bottom" horizontal="start" style="bottom: 30px;">
+<ion-fab slot="fixed" vertical="bottom" horizontal="start" class="map-tools-fab">
   <ion-fab-button @click="toggleFab">
     <ion-icon :icon="fabIcon" style="color: white;"></ion-icon>
   </ion-fab-button>
@@ -16,6 +20,17 @@
 
 <!-- 🔥 CUSTOM POPUP MENU -->
 <div class="fab-popup" :class="{ open: isFabOpen }">
+
+  <div class="fab-popup-header">
+    <button
+      type="button"
+      class="fab-popup-close"
+      aria-label="Close map tools menu"
+      @click="toggleFab"
+    >
+      <ion-icon :icon="close"></ion-icon>
+    </button>
+  </div>
 
   <div class="menu-item active" @click="navigateToPage(1)">
           <ion-icon :icon="gitBranchOutline"></ion-icon>
@@ -84,6 +99,9 @@ import { watch } from 'vue';
 import { loadingController } from '@ionic/vue';
 import { App } from '@capacitor/app';
 
+// Shared across mounts: show the directions spinner only for the first
+// request in the current app session, not every time directions are opened.
+let isFirstTimeDataCall = true;
 
 
 
@@ -119,7 +137,6 @@ export default defineComponent({
 
   },
    setup(props) {
-    let isFirstTimeDataCall = true;
 
     
     //  const IsFuelEnable = ref(1);
@@ -177,7 +194,7 @@ const getDirections = async (destLat: number | string, destLon: number | string)
 
   if (isNaN(origin.lat) || isNaN(origin.lon) || isNaN(destination.lat) || isNaN(destination.lon)) {
     console.error('Invalid coordinates for directions:', { origin, destination });
-    showToastMessage('Invalid coordinates for directions');
+    showToastMessage('Invalid coordinates for directions', 'danger');
     return;
   }
 
@@ -242,6 +259,8 @@ const getDirections = async (destLat: number | string, destLon: number | string)
   } finally {
     if (isFirstTimeDataCall) {
       await loading.dismiss();
+      // The first request has finished; later refreshes stay silent.
+      isFirstTimeDataCall = false;
     }
   }
 };
@@ -669,29 +688,45 @@ if (!markerRef.value) {
       if(vehicleData)
     {
       const VehicleValue =JSON.parse(vehicleData);
-            vehicle_id=VehicleValue.veh_id;
+            vehicle_id=VehicleValue.veh_id ?? VehicleValue.veh_ID ?? VehicleValue.vehid ?? '';
 
         const storedValues = await storage.get(Constants.storageValue.key_VehicleDetails_v1);
 
               console.log("displayveharra",storedValues);
 
-              const allGroupVehicles = storedValues.veh_arr || [];
+              const allGroupVehicles = Array.isArray(storedValues?.veh_arr)
+                ? storedValues.veh_arr
+                : [];
 
-            
-      
-          // 4️⃣ Extract the group's vehicles
+          // Match by id first; fall back to the registration number because
+          // different caches use `veh_id`/`veh_ID`/`vehid` inconsistently.
+          const targetId = String(vehicle_id);
+          const normalizeNumber = (value: any) =>
+            String(value ?? '').replace(/[^a-z0-9]/gi, '').toUpperCase();
+          const targetNumber = normalizeNumber(
+            VehicleValue.veh_no ?? VehicleValue.vehname ?? VehicleValue.vehNo
+          );
 
+          const byId = targetId
+            ? allGroupVehicles.find(
+                (vehicle: any) =>
+                  String(vehicle.veh_id ?? vehicle.veh_ID ?? vehicle.vehid ?? '') === targetId
+              )
+            : null;
+          const byNumber = !byId && targetNumber
+            ? allGroupVehicles.find(
+                (vehicle: any) =>
+                  normalizeNumber(
+                    vehicle.veh_no ?? vehicle.vehname ?? vehicle.vehNo
+                  ) === targetNumber
+              )
+            : null;
 
-          // 5️⃣ Filter only vehicles whose veh_id exists in favorites
-        const filteredVehicles = allGroupVehicles.filter(vehicle =>
-          VehicleValue.veh_ID.includes(vehicle.veh_ID)
-        );
+          vehicleObject.value = byId ?? byNumber ?? (targetId ? VehicleValue : null);
 
-        console.log("filteredVehicles",filteredVehicles[0]);
-
-      vehicleObject.value=filteredVehicles[0];
-
-      await RunData(vehicleObject.value);
+          if (vehicleObject.value) {
+            await RunData(vehicleObject.value);
+          }
     }
 
 
@@ -806,6 +841,7 @@ intervalId.value = setInterval(async () =>
       RunData,gitBranchOutline,
   carOutline,
   navigateCircleOutline,
+  close,
     };
   },
 
@@ -819,18 +855,22 @@ intervalId.value = setInterval(async () =>
 
 <style scoped>
 
+.map-tools-fab {
+  bottom: calc(84px + env(safe-area-inset-bottom));
+}
+
 /* 🔥 Popup container */
 .fab-popup {
   position: fixed;
-  bottom: 90px; /* above FAB */
+  bottom: calc(150px + env(safe-area-inset-bottom)); /* above FAB */
   left: 16px;
   width: 260px;
 
-  background: white;
-  border-radius: 16px;
+  background: var(--app-surface);
+  border-radius: var(--app-radius-16);
   padding: 10px;
 
-  box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+  box-shadow: var(--app-card-shadow-raised);
 
   transform: translateY(20px) scale(0.9);
   opacity: 0;
@@ -847,6 +887,30 @@ intervalId.value = setInterval(async () =>
   pointer-events: auto;
 }
 
+.fab-popup-header {
+  display: flex;
+  justify-content: flex-end;
+  margin: -10px -10px 4px;
+  padding: 2px 4px 0;
+}
+
+.fab-popup-close {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--app-text-muted);
+}
+
+.fab-popup-close ion-icon {
+  font-size: 20px;
+  color: var(--app-text-muted);
+}
+
 /* 🔥 Menu items */
 .fab-menu-item {
   display: flex;
@@ -854,7 +918,7 @@ intervalId.value = setInterval(async () =>
   gap: 10px;
 
   padding: 10px;
-  border-radius: 12px;
+  border-radius: var(--app-radius-12);
   cursor: pointer;
 
   transition: 0.2s;
@@ -866,7 +930,7 @@ intervalId.value = setInterval(async () =>
   height: 50px;
 
   padding: 12px;
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   margin-top: 10px;
 
   font-size: 15px;
@@ -883,23 +947,23 @@ intervalId.value = setInterval(async () =>
 
 /* Hover */
 .menu-item:hover {
-  background: #ecfdf5;
-  color: #047857;
+  background: var(--app-brand-50);
+  color: var(--ion-color-primary);
 }
 
 .menu-item:hover ion-icon {
-  color: #059669;
+  color: var(--ion-color-primary);
 }
 
 /* Active */
 .menu-item.active {
-  background: #ecfdf5;
-  color: #065f46;
-  font-weight: bold;
+  background: var(--app-brand-50);
+  color: var(--ion-color-primary);
+  font-weight: 600;
 }
 
 .menu-item.active ion-icon {
-  color: #059669;
+  color: var(--ion-color-primary);
 }
 
 .fab-image{
@@ -925,7 +989,7 @@ intervalId.value = setInterval(async () =>
   color: white;
   background-color:rgb(45, 44, 44);
   padding: 4px 4px 4px 4px;
-  border-radius: 4px;
+  border-radius: var(--app-radius-8);
   white-space: nowrap;       /* Prevent the label from breaking into a new line */
   /* Remove or increase max-width if needed */
   max-width: 250px;          /* Increase max-width to fit longer text */
@@ -936,7 +1000,7 @@ intervalId.value = setInterval(async () =>
 
 .fab-icon {
   font-size: 24px;
-  color:#00875A;
+  color: var(--ion-color-primary);
 }
 
 /* Reduce the size of the close button for the InfoWindow */

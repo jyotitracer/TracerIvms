@@ -22,7 +22,7 @@
           <ion-grid>
             <ion-row>
               <ion-col>
-                <span class="span_grid">{{ detail.sdt }} to {{ detail.edt }}</span>
+                <span class="span_grid">{{ formatEventTime(detail.sdt) }} to {{ formatEventTime(detail.edt) }}</span>
               </ion-col>
               <ion-col>
                 <span class="span_grid1">{{ detail.dur }}</span>
@@ -33,7 +33,7 @@
           <!-- GPS location row -->
           <ion-row>
             <ion-col size="12" class="location">
-              <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: #4CAF50; margin-right: 8px;"></ion-icon>
+              <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: var(--app-status-moving); margin-right: 8px;"></ion-icon>
               <span>{{ detail.loc }}</span>
             </ion-col>
           </ion-row>
@@ -51,6 +51,7 @@ import { IonRow, IonCol, IonItemDivider, IonGrid, IonIcon } from '@ionic/vue'; /
 import { locationSharp } from 'ionicons/icons';
 import { ref } from 'vue'; // Vue's reactive reference
 import router from '@/router/index'; // Router for navigation
+import { formatDateTime } from '@/utils/formatters';
 
 export default {
   name: 'FuelItem',
@@ -75,6 +76,8 @@ export default {
       return event_type === 1 ? "/ic_fuel_fill.png" : "/ic_fuel_drop.png";
     };
 
+    const formatEventTime = (value) => formatDateTime(value) || String(value ?? '');
+
     // Function to navigate to the fuel chart page
     const navigationPage = () => {
       router.push({
@@ -95,6 +98,7 @@ export default {
     return {
       fuelUnit,
       getFuelIcon,
+      formatEventTime,
       navigationPage,
       openSection,
       locationSharp,

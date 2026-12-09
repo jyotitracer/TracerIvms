@@ -1,33 +1,36 @@
 <template>
   <ion-app>
     <ion-menu content-id="main-content" 
-            style="background-color: white;">
+            style="background-color: var(--app-surface);">
       <ion-header translucent>
-        <ion-toolbar style="--background: #ffffff; background: #ffffff;">
+        <ion-toolbar style="--background: var(--app-surface); background: var(--app-surface);">
                 <div class="ion-text-center">
                 <ion-img
-                    src="/new_logo.png"
+                    src="/new_logo.gif"
+                    alt="Tracer - Take Control"
                     class="menu-logo">
                   </ion-img>
-                <ion-label style="font-size:16px; font-weight: 700; color: #006837;">Welcome {{ username1 }}</ion-label>
+                <ion-label style="font-size:16px; font-weight: 700; color: var(--ion-color-primary);">Welcome {{ username1 }}</ion-label>
                 </div>
         </ion-toolbar>
       </ion-header>
-      <ion-content fullscreen class="menu-content safe-bottom" style="--background: #ffffff; background: #ffffff;">
-        <ion-list style="--background: #ffffff; background: #ffffff;">
+      <ion-content fullscreen class="menu-content safe-bottom" style="--background: var(--app-surface); background: var(--app-surface);">
+        <ion-list style="--background: var(--app-surface); background: var(--app-surface);">
           <ion-item 
             v-for="(page, index) in filteredPages" 
             :key="index" 
+            class="menu-item"
+            :class="{ 'menu-item-selected': isActivePage(page) }"
             @click="navigateToPage(page.route, page.title,page.pageid)"
-            style="--background: #ffffff; background: #ffffff; --border-color: #f1f5f9; --inner-border-width: 0 0 1px 0; border-bottom: 1px solid #f1f5f9;"
+            style="--background: var(--app-surface); background: var(--app-surface); --border-color: var(--app-border); --inner-border-width: 0 0 1px 0; border-bottom: 1px solid var(--app-border);"
           >
-            <ion-icon class="menu-page-icon" slot="start" :ios="page.iosIcon" :md="page.mdIcon"></ion-icon>
-            <ion-label style="font-weight: 600; font-size: 15px; color: #006837;">{{ page.title }}</ion-label>
+            <ion-icon class="menu-page-icon" slot="start" :icon="page.icon"></ion-icon>
+            <ion-label class="menu-page-label">{{ page.title }}</ion-label>
           </ion-item>
         </ion-list>
       </ion-content>
     </ion-menu>
-    <ion-router-outlet id="main-content" style="background-color: white;"></ion-router-outlet>
+    <ion-router-outlet id="main-content" style="background-color: var(--app-surface);"></ion-router-outlet>
     <!-- <ion-toast :isOpen="showToast" :message="toastMessage" /> -->
   </ion-app>
 </template>
@@ -61,32 +64,21 @@ import Constants from '@/common/constants';
 import { Network } from '@capacitor/network';
 import { showToast,showToastMessage } from '@/services/toast'; // Custom toast utility
 import { username, selectedPage,isFuelEnabled } from '@/services/userstate'; // Import the global state
+import { getStatusColorPalette } from '@/services/statusColors';
 
 
 
 import {
   homeOutline,
-  homeSharp,
-  calendarNumberOutline,
-  calendarNumberSharp,
   statsChartOutline,
-  statsChartSharp,
   starOutline,
-  starSharp,
   mapOutline,
-  mapSharp,
   notificationsOutline,
-  notificationsSharp,
   heartOutline,
-  heartSharp,
   settingsOutline,
-  settingsSharp,
   logOutOutline,
-  logOutSharp,
   analyticsOutline,
-  analyticsSharp,
-  speedometerOutline,
-  speedometerSharp
+  speedometerOutline
 } from 'ionicons/icons';
 
 export default defineComponent({
@@ -117,16 +109,16 @@ export default defineComponent({
     const toastMessage = ref('');
     const pages = ref([
 
-      { title: 'Dashboard Today', route: '/today', iosIcon: homeOutline, mdIcon: homeSharp ,pageid:'1' },
-      { title: 'Dashboard Month', route: '/month', iosIcon: statsChartOutline, mdIcon: statsChartSharp,pageid:'2'  },
-      { title: 'Group', route: '/group', iosIcon: starOutline, mdIcon: starSharp,pageid:'3'  },
-      { title: 'Map', route: `/mappage/0/0/[]`, iosIcon: mapOutline, mdIcon: mapSharp,pageid:'4'  },
-      { title: 'Favourites', route: '/favpage', iosIcon: heartOutline, mdIcon: heartSharp,pageid:'5'  },
-      { title: 'Event Report', route: '/eventreport', iosIcon: analyticsOutline, mdIcon: analyticsSharp,pageid:'6'  },
-      { title: 'Fuel Report', route: '/fuelreport', iosIcon: speedometerOutline, mdIcon: speedometerSharp ,pageid:'7' },
-      { title: 'Notifications', route: '/notipage', iosIcon: notificationsOutline, mdIcon: notificationsSharp,pageid:'8'  },
-      { title: 'Settings', route: '/settingpage', iosIcon: settingsOutline, mdIcon: settingsSharp,pageid:'9'  },
-      { title: 'Logout', route: '/logout', iosIcon: logOutOutline, mdIcon: logOutSharp,pageid:'10'  }
+      { title: 'Dashboard Today', route: '/today', icon: homeOutline, pageid:'1' },
+      { title: 'Dashboard Month', route: '/month', icon: statsChartOutline, pageid:'2'  },
+      { title: 'Group', route: '/group', icon: starOutline, pageid:'3'  },
+      { title: 'Map', route: `/mappage/0/0/[]`, icon: mapOutline, pageid:'4'  },
+      { title: 'Favourites', route: '/favpage', icon: heartOutline, pageid:'5'  },
+      { title: 'Event Report', route: '/eventreport', icon: analyticsOutline, pageid:'6'  },
+      { title: 'Fuel Report', route: '/fuelreport', icon: speedometerOutline, pageid:'7' },
+      { title: 'Notifications', route: '/notipage', icon: notificationsOutline, pageid:'8'  },
+      { title: 'Settings', route: '/settingpage', icon: settingsOutline, pageid:'9'  },
+      { title: 'Logout', route: '/logout', icon: logOutOutline, pageid:'10'  }
     ]);
 
    // const filteredPages = ref(pages.value);
@@ -134,6 +126,8 @@ export default defineComponent({
 
     onMounted(async () => {
       try {
+        await getStatusColorPalette();
+
         const loginResponse = await storage.get('login_data');
         if(loginResponse)
         isFuelEnabled.value = loginResponse?.isFuel;
@@ -298,6 +292,16 @@ export default defineComponent({
       : pages.value.filter(p => p.title !== 'Fuel Report');
   });
 
+    const isActivePage = (page: { route: string; title: string }) => {
+      const current = selectedPage.value as any;
+      const currentPath = current?.path || current?.route || '';
+      if (currentPath) {
+        return currentPath === page.route;
+      }
+      const currentTitle = current?.title || current?.pagename || '';
+      return currentTitle ? currentTitle === page.title : false;
+    };
+
     const requestPermission = async () => {
       const result = await PushNotifications.requestPermissions();
       if (result.receive === 'granted') {
@@ -343,21 +347,25 @@ export default defineComponent({
 
 
       if (path === '/logout') {
+        await closeMenu();
+
         const alert = await alertController.create({
-          message: 'Do you want to logout?',
+          header: 'Sign out?',
+          message: 'You will need to sign in again to use the app.',
           buttons: [
+            { text: 'No', role: 'cancel' },
             {
               text: 'Yes',
+              role: 'destructive',
               handler: async () => {
                 const status = await Network.getStatus();
                 if (status.connected) {
                   logoutMethod();
                 } else {
-                  showToast();
+                  showToastMessage('No internet connection. Please try again.', 'danger');
                 }
               }
-            },
-            { text: 'No', role: 'cancel' }
+            }
           ]
         });
         await alert.present();
@@ -394,26 +402,19 @@ const logoutMethod = async () => {
       {}
     );
 
-    if (response.status === 200) {
-      toastMessage.value = response.data.message;
+    if (response.status === 200 || response.status === 204) {
+      toastMessage.value = response.data?.message || 'Signed out.';
       closeMenu();
-
-       username.value = '';
+      username.value = '';
       selectedPage.value = {};
-
-      // Clear storage and localStorage
       await storage.clear();
-      await storage.clearAllPreferences();
-
-      localStorage.clear();
-
-     
-
       await router.push('/');
-    } else if (response.status === 204) {
-      showToastMessage('Data Not Available');
-    } else if (response.status === 401) {
-      // handle unauthorized
+    } else if (response.status === 401 || response.status === 403) {
+      closeMenu();
+      username.value = '';
+      selectedPage.value = {};
+      await storage.clear();
+      await router.push('/');
     }
   } catch (error) {
     console.error('Error during logout:', error);
@@ -428,6 +429,7 @@ const logoutMethod = async () => {
 
     return {
       filteredPages,
+      isActivePage,
       navigateToPage,
       closeMenu,
       // showToast,
@@ -440,17 +442,9 @@ const logoutMethod = async () => {
 
 <style scoped>
 
-:root {
-  --ion-color-primary: #ffffff;
-  --ion-background-color: #fff;
-  --ion-color-text: #000;
-  --ion-color-radio-icon: #fff;
-  --ion-color-radio-text: #fff;
-}
-
 body {
   font-style: normal;
-  color: #3a3a3a;
+  color: var(--ion-text-color);
 }
 
 .ion-text-center{
@@ -459,10 +453,24 @@ body {
   margin: 10px;
 }
 
-.menu-logo {
-  width: 80px;
-  height: 60px;
-  margin: 0 auto 20px auto;
+ion-menu .menu-page-icon {
+  color: var(--app-text-muted);
+  font-size: 24px;
+}
+
+ion-menu .menu-item-selected .menu-page-icon {
+  color: var(--ion-color-primary);
+}
+
+.menu-page-label {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--ion-text-color);
+}
+
+ion-menu .menu-item-selected .menu-page-label {
+  color: var(--ion-color-primary);
+  font-weight: 700;
 }
 
 </style>

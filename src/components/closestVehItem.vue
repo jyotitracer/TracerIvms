@@ -8,9 +8,9 @@
           <div class="vehicle-id">
            
            <div class="vehicle-details">
-              <div class="vehicle-number">{{ vehicle.vehname }}</div>
+              <div class="vehicle-number">{{ displayVehicleNo }}</div>
               <div class="label" :style="{ color: vehicle.vehColor }">
-                <span>{{ vehicle.vehstatus }}</span>
+                <span>{{ normalizeStatusLabel(vehicle.vehstatus) }}</span>
               </div>
             </div>
           </div>
@@ -44,6 +44,7 @@
 <script>
 import { defineComponent } from 'vue';
 import { IonItem, IonGrid, IonRow, IonCol } from '@ionic/vue';
+import { formatRegistrationNumber, normalizeStatusLabel } from '@/utils/formatters';
 
 export default defineComponent({
   name: 'VehicleItem',
@@ -57,6 +58,12 @@ export default defineComponent({
   },
  
   computed: {
+    normalizeStatusLabel() {
+      return normalizeStatusLabel;
+    },
+    displayVehicleNo() {
+      return formatRegistrationNumber(this.vehicle.vehname || this.vehicle.veh_no || '');
+    },
     // driverIconSrc() {
     //   return this.vehicle.gpssts === 0 ? '/ic_driver_disabled.png' : (this.vehicle.drv_name ? '/ic_driver.png' : '/ic_driver_disabled.png');
     // },

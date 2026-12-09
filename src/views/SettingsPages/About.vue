@@ -31,9 +31,7 @@
 
         <ion-card-header>
           <div class="row">
-            <div class="icon-box">
-              <ion-icon :icon="informationCircleOutline"></ion-icon>
-            </div>
+            <ion-icon class="about-icon" :icon="informationCircleOutline"></ion-icon>
             <div class="card-copy">
               <ion-card-title>Application Info</ion-card-title>
               <ion-card-subtitle>
@@ -48,14 +46,20 @@
           <!-- Version -->
           <div class="info-row">
             <span class="label">App Version</span>
-            <span class="value">1.2.6</span>
+            <span class="value">{{ appVersion }}</span>
           </div>
 
           <!-- Build Date -->
           <div class="info-row">
             <span class="label">Build Date</span>
-            <span class="value">11/08/2026</span>
+            <span class="value">{{ formattedBuildDate }}</span>
           </div>
+
+          <!-- Build / Git hash (only for real builds) -->
+          <!-- <div v-if="gitHash !== 'dev'" class="info-row">
+            <span class="label">Build</span>
+            <span class="value">{{ gitHash }}</span>
+          </div> -->
 
         </ion-card-content>
       </ion-card>
@@ -65,9 +69,7 @@
 
         <ion-card-header>
           <div class="row">
-            <div class="icon-box">
-              <ion-icon :icon="globeOutline"></ion-icon>
-            </div>
+            <ion-icon class="about-icon" :icon="globeOutline"></ion-icon>
             <div class="card-copy">
               <ion-card-title>Resources</ion-card-title>
               <ion-card-subtitle>
@@ -122,20 +124,10 @@ ion-card-header {
   align-items: flex-start;
 }
 
-/* ✅ ICON BACKGROUND */
-.icon-box {
-  width: 42px;
-  height: 42px;
-  background: rgba(16, 185, 129, 0.1);
-  border-radius: 12px;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.icon-box ion-icon {
-  font-size: 22px;
+/* Plain outline icons, no tinted background */
+.about-icon {
+  margin-inline-start: var(--app-spacing-8);
+  font-size: 24px;
   color: var(--ion-color-primary);
 }
 
@@ -144,11 +136,11 @@ ion-card-header {
   display: flex;
   justify-content: space-between;
   padding: 10px 0;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--app-border);
 }
 
 .label {
-  color: gray;
+  color: var(--app-text-secondary);
   font-size: 14px;
 }
 
@@ -162,7 +154,7 @@ ion-card-header {
   color: var(--ion-color-primary);
   font-weight: 500;
   cursor: pointer;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--app-border);
 }
 
 /* Network */
@@ -185,6 +177,7 @@ ion-card-header {
 import { onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import useNetwork from '@/services/networkService'
+import { formatDate } from '@/utils/formatters'
 
 // Ionic
 import {
@@ -199,6 +192,11 @@ import {
 
 // Icons
 import { globeOutline, informationCircleOutline } from 'ionicons/icons'
+
+// Build info injected by Vite
+const appVersion = __APP_VERSION__.replace(/\.0+$/, '')
+const gitHash = __GIT_HASH__
+const formattedBuildDate = formatDate(__BUILD_DATE__) || __BUILD_DATE__
 
 // 🌐 Network
 const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork()

@@ -223,8 +223,8 @@ export default defineComponent({
   --background: var(--ion-color-primary);
   --background-activated: var(--ion-color-primary-shade);
   --background-hover: var(--ion-color-primary-shade);
-  --border-radius: 13px;
-  --box-shadow: 0 5px 14px rgba(var(--ion-color-primary-rgb), 0.24);
+  --border-radius: var(--app-radius-pill);
+  --box-shadow: none;
   --color: #ffffff;
   min-height: 48px;
   margin: 10px 14px calc(10px + env(safe-area-inset-bottom));

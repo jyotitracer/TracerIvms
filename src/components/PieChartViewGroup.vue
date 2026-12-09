@@ -7,8 +7,7 @@
 <script>
 import { defineComponent, ref, onMounted, watch, onBeforeUnmount, nextTick } from 'vue';
 import { Chart, registerables } from 'chart.js';
-import Constants from "@/common/constants";
-import storage from "@/services/storagefile";
+import { getStatusColorPalette, normalizeStatusKey } from '@/services/statusColors';
 
 
 Chart.register(...registerables);
@@ -34,7 +33,8 @@ export default defineComponent({
 
 
     const extractData = (label) => {
-      const item = props.data.find(entry => entry.sts_lbl === label);
+      const key = normalizeStatusKey(label);
+      const item = props.data.find(entry => normalizeStatusKey(entry.sts_lbl) === key);
       return item ? item.sts_cnt : 0;
     };
 
@@ -42,17 +42,11 @@ export default defineComponent({
 
 
      
-      const movingStoredColor = await storage.get('movingcolor');
-const stoppedStoredColor = await storage.get('stoppedcolor');
-const offlineStoredColor = await storage.get('offlinecolor');
-const idleStoredColor = await storage.get('idlecolor');
-
-
-                 const moving_color =  movingStoredColor || Constants.Veh_color.Key_Active_Color;
-                 const idle_color =  idleStoredColor || Constants.Veh_color.Key_Idle_Color;
-                 const stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-                 const offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
-
+      const statusColors = await getStatusColorPalette();
+      const moving_color = statusColors.moving;
+      const idle_color = statusColors.idle;
+      const stopped_color = statusColors.stopped;
+      const offline_color = statusColors.offline;
 
       if (pieChartRef.value) {
         const ctx = pieChartRef.value.getContext('2d');
@@ -72,7 +66,7 @@ const idleStoredColor = await storage.get('idlecolor');
         chartInstance = new Chart(ctx, {
           type: 'doughnut',
           data: {
-            labels: ['Active', 'Idle', 'Stopped', 'Offline'],
+            labels: ['Moving', 'Idle', 'Stopped', 'Offline'],
             datasets: [
               {
                 backgroundColor: [moving_color, idle_color, stopped_color, offline_color],

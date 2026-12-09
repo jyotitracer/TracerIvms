@@ -4,7 +4,7 @@
       <ion-row class="card-heading">
         <ion-col class="primary-detail">
           <ion-label class="detail-caption">VEHICLE</ion-label>
-          <ion-text class="primary-value">{{ vehicleData.vehNo }}</ion-text>
+          <ion-text class="primary-value">{{ vehicleNumber }}</ion-text>
         </ion-col>
         <ion-col class="distance-detail">
           <ion-label class="detail-caption">DISTANCE</ion-label>
@@ -70,7 +70,7 @@
         </div>
         <div class="info-detail">
           <ion-label class="detail-caption">LAST UPDATED</ion-label>
-          <ion-text class="text-small">{{ vehicleData.rtcDate }} {{ vehicleData.rtcTime }}</ion-text>
+          <ion-text class="text-small">{{ formattedLastUpdated }}</ion-text>
         </div>
       </div>
     </ion-card>
@@ -88,6 +88,7 @@ import {
   IonIcon,
   IonButton
 } from '@ionic/vue';
+import { formatDateTime, formatRegistrationNumber } from '@/utils/formatters';
 
 export default {
   components: {
@@ -119,8 +120,15 @@ export default {
   },
 
   computed: {
+    vehicleNumber() {
+      return formatRegistrationNumber(this.vehicleData.vehNo || this.vehicleData.veh_no || '');
+    },
     driverName() {
-      return this.vehicleData.drv_name || 'Driver not available';
+      return this.vehicleData.drv_name || 'No driver assigned';
+    },
+    formattedLastUpdated() {
+      const value = `${this.vehicleData?.rtcDate || ''} ${this.vehicleData?.rtcTime || ''}`;
+      return formatDateTime(value) || 'Time unavailable';
     }
   },
 
@@ -148,9 +156,9 @@ export default {
   margin: 8px 12px;
   padding: 10px 11px;
   border: 1px solid rgba(var(--ion-color-primary-rgb), 0.14);
-  border-radius: 15px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 8px 24px rgba(13, 39, 27, 0.16);
+  box-shadow: var(--app-card-shadow-raised);
   color: var(--ion-text-color);
 }
 
@@ -159,12 +167,14 @@ export default {
 }
 
 .trip-card {
-  border-top: 3px solid #58b987;
+  border-top: 3px solid var(--ion-color-primary-tint);
 }
 
 .card-heading {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(78px, 96px) 34px;
   align-items: center;
+  gap: 6px;
   min-height: 46px;
 }
 
@@ -178,16 +188,16 @@ export default {
   display: flex;
   flex-direction: column;
   gap: 3px;
-}
-
-.primary-detail {
-  flex: 1;
+  min-width: 0;
 }
 
 .distance-detail {
-  flex: 0 0 92px;
   padding-left: 9px !important;
   border-left: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
+}
+
+.trip-card .card-heading {
+  grid-template-columns: minmax(0, 1fr) 34px;
 }
 
 .detail-caption {
@@ -202,13 +212,12 @@ export default {
 .primary-value,
 .distance-value {
   display: block;
-  overflow: hidden;
   color: var(--ion-text-color);
   font-size: 13px;
   font-weight: 700;
   line-height: 1.25;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .distance-value {
@@ -216,7 +225,8 @@ export default {
 }
 
 .expand-column {
-  flex: 0 0 34px;
+  width: 34px;
+  min-width: 34px;
 }
 
 .expand-button {
@@ -244,7 +254,7 @@ export default {
 .info-detail {
   min-width: 0;
   padding: 7px 8px;
-  border-radius: 9px;
+  border-radius: var(--app-radius-12);
   background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.055));
 }
 
@@ -271,7 +281,7 @@ export default {
   gap: 8px;
   margin-top: 5px;
   padding: 7px 8px;
-  border-radius: 9px;
+  border-radius: var(--app-radius-12);
   background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.055));
 }
 
@@ -289,8 +299,13 @@ export default {
     padding: 8px;
   }
 
-  .distance-detail {
-    flex-basis: 78px;
+  .card-heading {
+    grid-template-columns: minmax(0, 1fr) minmax(68px, 78px) 34px;
+    gap: 4px;
+  }
+
+  .trip-card .card-heading {
+    grid-template-columns: minmax(0, 1fr) 34px;
   }
 }
 </style>

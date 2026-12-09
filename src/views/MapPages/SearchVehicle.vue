@@ -52,7 +52,12 @@
 
       <!-- Display for the selected section (Moving, Stopped, Idle, All) -->
       <div v-if="selectedLabel === 'Moving'">
-        <p v-if="movingItems.length === 0">Data not available</p>
+        <AppEmptyState
+          v-if="movingItems.length === 0"
+          icon="map-outline"
+          title="No moving vehicles"
+          description="Vehicles that are currently moving will appear here."
+        />
         <ion-list v-else>
           <template v-for="(vehicle, index) in movingItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -68,7 +73,12 @@
       </div>
 
       <div v-else-if="selectedLabel === 'Stopped'">
-        <p v-if="stoppedItems.length === 0">Data not available</p>
+        <AppEmptyState
+          v-if="stoppedItems.length === 0"
+          icon="map-outline"
+          title="No stopped vehicles"
+          description="Vehicles that are currently stopped will appear here."
+        />
         <ion-list v-else>
           <template v-for="(vehicle, index) in stoppedItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -84,7 +94,12 @@
       </div>
 
       <div v-else-if="selectedLabel === 'Idle'">
-        <p v-if="idleItems.length === 0">Data not available</p>
+        <AppEmptyState
+          v-if="idleItems.length === 0"
+          icon="map-outline"
+          title="No idle vehicles"
+          description="Vehicles that are currently idle will appear here."
+        />
         <ion-list v-else>
           <template v-for="(vehicle, index) in idleItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -100,7 +115,12 @@
       </div>
 
       <div v-else-if="selectedLabel === 'All'">
-        <p v-if="allItems.length === 0">Data not available</p>
+        <AppEmptyState
+          v-if="allItems.length === 0"
+          icon="map-outline"
+          title="No vehicles available"
+          description="Vehicles will appear here once they are available."
+        />
         <ion-list v-else>
           <template v-for="(vehicle, index) in allItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -138,6 +158,7 @@ import {
   IonIcon,IonItemDivider,IonList,
 } from '@ionic/vue';
 import VehicleItem from '@/components/VehicleItem.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 import router from '@/router/index';
 import storage from '@/services/storagefile';
 import Constants from '@/common/constants';
@@ -158,6 +179,7 @@ export default defineComponent({
     IonButton,
     IonIcon,
 IonItemDivider,IonList,
+AppEmptyState,
   },
   setup() {
     let isFirstTimeDataCall = true;
@@ -317,7 +339,7 @@ ion-list {
   padding: 0;
 }
 .button-group .status-filter {
-  --border-radius: 13px;
+  --border-radius: var(--app-radius-12);
   --border-width: 1px;
   --border-style: solid;
   --border-color: var(--app-border);
@@ -337,7 +359,7 @@ ion-list {
   --background: var(--ion-color-primary);
   --border-color: var(--ion-color-primary);
   --color: #fff;
-  box-shadow: 0 4px 10px rgba(var(--ion-color-primary-rgb), 0.2);
+  box-shadow: none;
 }
 
 .filter-content {
@@ -352,7 +374,7 @@ ion-list {
 .filter-count {
   min-width: 17px;
   padding: 3px 4px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: rgba(100, 115, 106, 0.12);
   color: inherit;
   font-size: 0.6rem;
@@ -369,7 +391,7 @@ ion-list {
   min-width: 0;
   padding: 0 4px;
   --background: var(--app-surface-muted);
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-12);
   --box-shadow: none;
   --color: var(--ion-text-color);
   --icon-color: var(--ion-color-primary);
@@ -381,7 +403,7 @@ ion-list {
 .search-toggle-button {
   --background: transparent;
   --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-12);
   --box-shadow: none;
   --color: var(--ion-color-primary);
 }
@@ -402,12 +424,12 @@ ion-list {
   align-items: center;
   background-color: var(--ion-background-color);
   padding: 5px 10px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--app-border);
 }
 
 .item-details {
   padding: 5px 10px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--app-border);
   background-color: #ffffff;
   align-items: center;
 }

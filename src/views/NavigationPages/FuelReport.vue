@@ -4,26 +4,26 @@
     
 <ion-content fullscreen class="safe-bottom report-content">
       <div class="page-heading">
-        <h1>Fuel report</h1>
         <p>Track fuel efficiency, fill-ups, and drops</p>
       </div>
       <div class="filter-panel">
       <div class="filter-panel-title">Report filters</div>
       <div class="report-filter-grid">
-        <ion-item class="report-type-item">
-          <ion-select v-model="selectedOption" interface="popover" class="selection_dropdown" justify="start">
-            <ion-select-option value="point1">Efficiency Report</ion-select-option>
-            <ion-select-option value="point2">Fill Drop Report</ion-select-option>
-          </ion-select>
-        </ion-item>
+        <ion-button class="button_other" fill="outline" aria-label="Report type" @click="openReportTypeSheet">
+          <span class="button-label">{{ selectedReportTypeLabel }}</span>
+          <ion-icon name="chevron-down" class="button-icon" aria-hidden="true"></ion-icon>
+        </ion-button>
         <ion-button class="button_other" fill="outline" @click="navigationPage('2')">
-          {{ selectDateLabel }}
+          <span class="button-label">{{ selectDateLabel }}</span>
+          <ion-icon name="calendar-outline" class="button-icon" aria-hidden="true"></ion-icon>
         </ion-button>
         <ion-button class="button_other" fill="outline" @click="navigationPage('3')">
-          {{ selectGroupLabel }}
+          <span class="button-label">{{ selectGroupLabel }}</span>
+          <ion-icon name="chevron-down" class="button-icon" aria-hidden="true"></ion-icon>
         </ion-button>
         <ion-button class="button_other" fill="outline" @click="navigationPage('4')">
-          {{ selectVehicleLabel }}
+          <span class="button-label">{{ selectVehicleLabel }}</span>
+          <ion-icon name="chevron-down" class="button-icon" aria-hidden="true"></ion-icon>
         </ion-button>
         <ion-button class="button_submit" @click="handleSubmit">Submit</ion-button>
       </div>
@@ -31,39 +31,42 @@
       <!-- Conditionally render rows based on the selected option -->
       <ion-grid v-if="showEfficiencyReport" class="report-results">
   <!-- Efficiency Report -->
-          <div v-for="(group, groupIndex) in items" :key="groupIndex" class="group">
+          <AppCard v-for="(group, groupIndex) in items" :key="groupIndex" variant="content" class="group">
             <div class="group-header">{{ group.group }}</div>
             <div class="item-details">
               <ul>
-                <li v-for="(vehicle, detailIndex) in group.details" :key="detailIndex" class="detail-row fuel-vehicle-card">
+                <li v-for="(vehicle, detailIndex) in group.details" :key="detailIndex" class="detail-row">
+                  <AppCard variant="content" class="detail-row fuel-vehicle-card">
                   <ion-grid>
                     <ion-row>
                       <ion-col>
                         <div class="text-rows">
                           <div class="text-row">
-                            <span class="text-item1">{{ vehicle.vehNo }}</span>
+                            <span class="text-item1">{{ formatRegistrationNumber(vehicle.vehNo) }}</span>
                             <span class="text-item">({{ vehicle.drvName }})</span>
                           </div>
+                          <ion-row class="metric-header-row" aria-hidden="true">
+                            <ion-col size="4" class="metric-header">Distance</ion-col>
+                            <ion-col size="4" class="metric-header">Fuel used</ion-col>
+                            <ion-col size="4" class="metric-header">Efficiency</ion-col>
+                          </ion-row>
                           <ion-row class="icon-row-container efficiency-metrics">
                             <ion-col size="4" class="icon">
                               <img src="/ic_fuel_distance.png" alt="Distance icon" class="icon-img" />
                               <div class="icon-text-container">
-                                <span class="image_text">{{ vehicle.distance }}</span>
-                                <span class="image_text unit">{{ group.dist_unit }}</span>
+                                <span class="image_text">{{ formatDistance(vehicle.distance) }}</span>
                               </div>
                             </ion-col>
                             <ion-col size="4" class="icon">
                               <img src="/ic_fuel_fuel.png" alt="Fuel icon" class="icon-img" />
                               <div class="icon-text-container">
-                                <span class="image_text">{{ vehicle.fuelLevel }}</span>
-                                <span class="image_text unit">{{ group.fuel_unit }}</span>
+                                <span class="image_text">{{ formatFuel(vehicle.fuelUsed) }}</span>
                               </div>
                             </ion-col>
                             <ion-col size="4" class="icon">
                               <img src="/ic_mileage.png" alt="Efficiency icon" class="icon-img" />
                               <div class="icon-text-container">
-                                <span class="image_text">{{ vehicle.efficiency }}</span>
-                                <span class="image_text unit">{{ group.effi_unit }}</span>
+                                <span class="image_text">{{ formatEfficiency(vehicle.efficiency) }}</span>
                               </div>
                             </ion-col>
                           </ion-row>
@@ -71,48 +74,48 @@
                       </ion-col>
                     </ion-row>
                   </ion-grid>
+                  </AppCard>
                   <ion-item-divider v-if="detailIndex < group.details.length - 1" class="custom-divider"></ion-item-divider>
                 </li>
               </ul>
             </div>
-          </div>
+          </AppCard>
         </ion-grid>
       <ion-grid v-if="showFillDropReport" class="report-results">
             <!-- Fill Drop Report -->
-            <div v-for="(group, groupIndex) in items" :key="groupIndex" class="group">
+            <AppCard v-for="(group, groupIndex) in items" :key="groupIndex" variant="content" class="group">
               <div class="group-header">{{ group.group }}</div>
               <div class="item-details">
                 <ul>
-                  <li v-for="(vehicle, detailIndex) in group.details" :key="detailIndex" class="detail-row fuel-vehicle-card">
+                  <li v-for="(vehicle, detailIndex) in group.details" :key="detailIndex" class="detail-row">
+                    <AppCard variant="content" class="detail-row fuel-vehicle-card">
                     <ion-grid>
                       <ion-row>
                         <ion-col>
                           <div class="text-rows">
                             <div class="text-row">
-                              <span class="text-item1">{{ vehicle.vehNo }}</span>
+                              <span class="text-item1">{{ formatRegistrationNumber(vehicle.vehNo) }}</span>
                             <span class="text-item">({{ vehicle.drvName }})</span>
                             </div>
                             <div>
-                              <ion-row class="icon-row-container fill-drop-metrics">
-                                
-                      <ion-col size="6" class="icon metric-card" v-if="vehicle.fuelLevel !== 0">
-                          <img src="/ic_fuel_fill.png" alt="Fuel fill icon" class="icon-img" />
-                          <div class="icon-text-container metric-copy">
-                            <span class="metric-label">Fuel filled</span>
-                            <span class="image_text">{{ vehicle.fuelLevel }}</span>
-                            <span class="image_text unit">{{ group.fuel_unit }}</span>
-                          </div>
-                        </ion-col>
-                        <ion-col size="6" class="icon metric-card" v-if="vehicle.drop !== 0">
-                          <img src="/ic_fuel_drop.png" alt="Fuel Drop icon" class="icon-img" />
-                          <div class="icon-text-container metric-copy">
-                            <span class="metric-label">Fuel dropped</span>
-                            <span class="image_text">{{ vehicle.drop }}</span>
-                            <span class="image_text unit">{{ group.fuel_unit }}</span>
-                          </div>
-                        </ion-col>
-                        
-                      </ion-row>
+                              <ion-row class="metric-header-row fill-drop-header" aria-hidden="true">
+                                <ion-col size="6" class="metric-header" v-if="vehicle.fuelLevel !== 0">Fuel filled</ion-col>
+                                <ion-col size="6" class="metric-header" v-if="vehicle.drop !== 0">Fuel dropped</ion-col>
+                              </ion-row>
+                              <ion-row class="icon-row-container efficiency-metrics fill-drop-metrics">
+                                <ion-col size="6" class="icon" v-if="vehicle.fuelLevel !== 0">
+                                  <img src="/ic_fuel_fill.png" alt="Fuel fill icon" class="icon-img" />
+                                  <div class="icon-text-container">
+                                    <span class="image_text">{{ formatFuel(vehicle.fuelLevel) }}</span>
+                                  </div>
+                                </ion-col>
+                                <ion-col size="6" class="icon" v-if="vehicle.drop !== 0">
+                                  <img src="/ic_fuel_drop.png" alt="Fuel Drop icon" class="icon-img" />
+                                  <div class="icon-text-container">
+                                    <span class="image_text">{{ formatFuel(vehicle.drop) }}</span>
+                                  </div>
+                                </ion-col>
+                              </ion-row>
                             </div>
                           </div>
                         </ion-col>
@@ -120,7 +123,7 @@
                           class="fuel-details-button"
                           fill="clear"
                           type="button"
-                          :aria-label="`View fuel details for ${vehicle.vehNo}`"
+                          :aria-label="`View fuel details for ${formatRegistrationNumber(vehicle.vehNo)}`"
                           @click="callnextPage(vehicle.vehId)"
                         >
                           <ion-icon :icon="arrowForwardOutline" aria-hidden="true"></ion-icon>
@@ -128,18 +131,22 @@
 
                       </ion-row>
                     </ion-grid>
+                    </AppCard>
                     <ion-item-divider v-if="detailIndex < group.details.length - 1" class="custom-divider"></ion-item-divider>
                   </li>
                 </ul>
               </div>
-            </div>
+            </AppCard>
           
       </ion-grid>
-      <div v-if="!items.length" class="empty-results">
-        <div class="empty-icon">F</div>
-        <h2>No fuel results yet</h2>
-        <p>Choose a report type and filters, then submit to view fuel data.</p>
-      </div>
+      <AppEmptyState
+        v-if="!items.length"
+        icon="speedometer-outline"
+        :title="showEfficiencyReport || showFillDropReport ? 'No data for this period' : 'No fuel results yet'"
+        :description="showEfficiencyReport || showFillDropReport
+          ? 'Vehicles without positive distance or fuel telemetry are excluded from these results.'
+          : 'Choose a report type and filters, then submit to view fuel data.'"
+      />
     </ion-content>
   
 </template>
@@ -152,49 +159,73 @@ import {
   IonHeader,
   IonContent,
   IonToolbar,
-  IonSelect,
-  IonSelectOption,
   IonGrid,
   IonCol,
   IonRow,
-  IonItem,
   IonIcon,
   loadingController,
+  actionSheetController,
   useBackButton
 } from '@ionic/vue';
 import { addIcons } from 'ionicons';
-import { arrowForwardOutline, close } from 'ionicons/icons';
+import { arrowForwardOutline, calendarOutline, close } from 'ionicons/icons';
 import router from '@/router/index';
-import { onMounted, ref,watch } from 'vue';
+import { computed, onMounted, ref,watch } from 'vue';
 import storage from "@/services/storagefile";
 import Constants from "@/common/constants";
 import { fetchData } from "@/services/ApiService";
 import { Network } from '@capacitor/network';
 import { showToast,showToastMessage } from '@/services/toast';
+import { formatDate as formatDisplayDate, formatRegistrationNumber } from '@/utils/formatters';
 import {  selectedPage } from '@/services/userstate'; // Import the global state
+import { formatDistance, formatEfficiency, formatFuel, hasEfficiencyActivity } from '@/common/fuelReport';
+import AppCard from '@/components/AppCard.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 
-addIcons({ close });
+addIcons({ close, 'calendar-outline': calendarOutline });
 
 export default {
   name: 'FuelReport',
   components: {
+    AppCard,
+    AppEmptyState,
     IonButton,
     IonItemDivider,
     IonPage,
     IonHeader,
     IonContent,
     IonToolbar,
-    IonSelect,
-    IonSelectOption,
     IonGrid,
     IonCol,
     IonRow,
-    IonItem,
     IonIcon,
     loadingController
   },
   setup() {
     let isFirstTimeDataCall = true;   const selectedOption = ref('point1');
+
+    const selectedReportTypeLabel = computed(() =>
+      selectedOption.value === 'point2' ? 'Fill Drop Report' : 'Efficiency Report'
+    );
+
+    const openReportTypeSheet = async () => {
+      const sheet = await actionSheetController.create({
+        header: 'Report type',
+        buttons: [
+          {
+            text: 'Efficiency Report',
+            handler: () => { selectedOption.value = 'point1'; },
+          },
+          {
+            text: 'Fill Drop Report',
+            handler: () => { selectedOption.value = 'point2'; },
+          },
+          { text: 'Cancel', role: 'cancel' },
+        ],
+      });
+      await sheet.present();
+    };
+
     const showEfficiencyReport = ref(false);
     const showFillDropReport = ref(false);
     const showAlert = ref(false); // Controls the visibility of the alert
@@ -248,14 +279,18 @@ export default {
 
   }).then((createdLoading) => {
     loading = createdLoading;
-    return ; if(isFirstTimeDataCall){
-         loading.present();
+    if (isFirstTimeDataCall) {
+      return loading.present();
     }
   }).then(async () => {
-    return await storage.get(Constants.storageValue.key_Fuel_GroupWithStatus);
+    return (await storage.get(Constants.storageValue.key_Fuel_GroupWithStatus)) || [];
   }).then((storedGroups) => {
-    const selectedGroups = storedGroups.filter(group => group.checked);
-    const groupIds = selectedGroups.length === storedGroups.length ? 'all' : (Array.isArray(selectedGroupIds.value) ? selectedGroupIds.value : [selectedGroupIds.value]);
+    const selectedGroups = (storedGroups || []).filter(
+      group => group.checked ?? group.status === 1
+    );
+    const groupIds = selectedGroups.length === storedGroups.length
+      ? 'all'
+      : (Array.isArray(selectedGroupIds.value) ? selectedGroupIds.value : [selectedGroupIds.value]);
     if (selectedOption.value === 'point1') {
       params = {
         grp_arr: selectedGroupIds.value === 'all' 
@@ -271,7 +306,8 @@ export default {
       return fetchData(
         Constants.CONT.Mobile_Contro,
         Constants.CMD.Req_Fuel_Efficiency_Report,
-        params
+        params,
+        { showErrorToast: false }
       );
     } else if (selectedOption.value === 'point2') {
       params = {
@@ -288,46 +324,54 @@ export default {
       return fetchData(
         Constants.CONT.Mobile_Contro,
         Constants.CMD.Req_Fill_Drop_Report,
-        params
+        params,
+        { showErrorToast: false }
       );
     }
   }).then(async (responseFromFetch) => {
     response = responseFromFetch;
-    const responsejson = response.data;
+    const responsejson = response?.data || {};
 
     if (response.status === 200) {
       items.value = [];
 
       const items1 = [];
-
-      const keys = Object.keys(responsejson.arr_data);
+      const arrData = responsejson?.arr_data;
+      // A successful response can still have no rows (for example when the
+      // selected vehicle had no fill/drop events). Treat that as an empty
+      // report instead of letting Object.keys(null) throw.
+      const keys = arrData && typeof arrData === 'object' ? Object.keys(arrData) : [];
 
       if (selectedOption.value === 'point1') {
         showEfficiencyReport.value = true;
         showFillDropReport.value = false;
 
         keys.forEach(key => {
-          const groupData = responsejson.arr_data[key];
-          const groupItem = {
-            group: key,
-            dist_unit: responsejson.dist_unit,
-            fuel_unit: responsejson.fuel_unit,
-            effi_unit: responsejson.effi_unit,
-            details: groupData.map(vehicle => ({
+          const groupData = Array.isArray(arrData[key]) ? arrData[key] : [];
+          const details = groupData
+            .filter(vehicle => vehicle && hasEfficiencyActivity(vehicle.dist, vehicle.consm))
+            .map(vehicle => ({
               srNo: vehicle.sr_no,
               vehNo: vehicle.veh_no,
               vehID: vehicle.veh_ID,
-              drvName: vehicle.drv_name !== '' ? vehicle.drv_name : 'Driver not available',
+              drvName: vehicle.drv_name !== '' ? vehicle.drv_name : 'No driver assigned',
               vehId: vehicle.veh_id,
               vehType: vehicle.veh_type,
-              fuelLevel: parseFloat(vehicle.fl),
+              fuelUsed: vehicle.consm,
               drop: parseFloat(vehicle.drp),
-              consumption: vehicle.consm,
               distance: vehicle.dist,
               efficiency: vehicle.effi
-            }))
-          };
-          items1.push(groupItem);
+            }));
+
+          if (details.length > 0) {
+            items1.push({
+              group: key,
+              dist_unit: responsejson.dist_unit,
+              fuel_unit: responsejson.fuel_unit,
+              effi_unit: responsejson.effi_unit,
+              details
+            });
+          }
         });
 
       } else if (selectedOption.value === 'point2') {
@@ -335,15 +379,16 @@ export default {
         showFillDropReport.value = true;
 
         keys.forEach(key => {
-          const groupData = responsejson.arr_data[key];
+          const groupData = Array.isArray(arrData[key]) ? arrData[key] : [];
+          if (groupData.length === 0) return;
           const groupItem = {
             group: key,
             fuel_unit: responsejson.fuel_unit,
-            details: groupData.map(vehicle => ({
+            details: groupData.filter(Boolean).map(vehicle => ({
               srNo: vehicle.sr_no,
               vehNo: vehicle.veh_no,
               vehID: vehicle.veh_ID,
-              drvName: vehicle.drv_name !== '' ? vehicle.drv_name : 'Driver not available',
+              drvName: vehicle.drv_name !== '' ? vehicle.drv_name : 'No driver assigned',
               vehId: vehicle.veh_id,
               vehType: vehicle.veh_type,
               fuelLevel: parseFloat(vehicle.fl),
@@ -356,32 +401,85 @@ export default {
 
       }
 
-        items.value=items1;
-      await storage.set('fuelReport',items1);
-      console.log("saved fuel report");
-      saveReportStateToLocalStorage();
+      items.value = items1;
+      if (items1.length > 0) {
+        await storage.set('fuelReport', items1);
+        console.log("saved fuel report");
+        saveReportStateToLocalStorage();
+      } else {
+        // Nothing matched the filters: keep the empty state, not an error.
+        await storage.remove('fuelReport');
+      }
 
-    } 
-  }).catch((error) => {
-    console.error("Error:", error);
+    } else if (response.status === 204) {
+      // ApiService already surfaced "No data available." for this response.
+      items.value = [];
+      showEfficiencyReport.value = false;
+      showFillDropReport.value = false;
+      await storage.remove('fuelReport');
+    } else if (response.status === 401) {
+      await showToastMessage(responsejson?.message || 'Your session has expired. Please sign in again.', 'danger');
+    } else {
+      console.error('Fuel report API error:', response.status, responsejson);
+      await showToastMessage('Unable to load the fuel report. Please try again.', 'danger');
+    }
+  }).catch(async (error) => {
+    const statusCode = error?.statusCode ?? error?.response?.status;
+    console.error(
+      'Fuel report request failed:',
+      statusCode ?? 'no status',
+      error?.response?.data || error?.message || error
+    );
+
+    if (statusCode) {
+      // The server responded, so show its message instead of blaming the
+      // connection.
+      await showToastMessage(
+        error.userMessage || 'Unable to load the fuel report. Please try again.',
+        'danger'
+      );
+    } else {
+      // Only blame the connection when the device is actually offline;
+      // otherwise a bad payload should not be reported as a network problem.
+      const network = await Network.getStatus();
+      await showToastMessage(
+        network.connected
+          ? 'Unable to load the fuel report. Please try again.'
+          : 'Unable to load the fuel report. Please check your connection.',
+        'danger'
+      );
+    }
   }).finally(() => {
     if (loading) {
        if(isFirstTimeDataCall){
-loading.dismiss();    }
+          loading.dismiss();
+          // The first report request has finished; later requests stay silent.
+          isFirstTimeDataCall = false;
+       }
     }
   });
 };
 
     const checkStorageAndSetLabels = async () => {
-      const storedGroups = await storage.get(Constants.storageValue.key_Fuel_GroupWithStatus);
+      const storedGroups = (await storage.get(Constants.storageValue.key_Fuel_GroupWithStatus)) || [];
       const savedFromDate = await storage.get('savedFuelReportFromDate');
       const savedToDate = await storage.get('savedFuelReportToDate');
       const selectedVehicle = await storage.get('selectedFuelVehicle');
 
-      if (storedGroups && storedGroups.length > 0) {
-        const selectedGroups = storedGroups.filter(group => group.checked);
+      if (storedGroups.length > 0) {
+        const selectedGroups = storedGroups.filter(
+          group => group.checked ?? group.status === 1
+        );
         selectedGroupIds.value = selectedGroups.map(group => group.groupId);
-        selectGroupLabel.value = selectedGroups.length === storedGroups.length ? 'All Groups' : `${selectedGroups[0].group} +${selectedGroups.length - 1}`;
+        selectGroupLabel.value = selectedGroups.length
+          ? (selectedGroups.length === storedGroups.length
+              ? 'All Groups'
+              : `${selectedGroups[0].group} +${selectedGroups.length - 1}`)
+          : 'Select Group';
+      } else {
+        // No saved group filter yet: the report defaults to all groups.
+        selectedGroupIds.value = 'all';
+        selectGroupLabel.value = 'All Groups';
       }
 
       if (selectedVehicle) {
@@ -395,10 +493,7 @@ loading.dismiss();    }
       }
 
       if (savedFromDate && savedToDate) {
-        const formatDate = (dateStr) => {
-          const date = new Date(dateStr);
-          return new Intl.DateTimeFormat('en-US', { month: 'short', day: '2-digit', year: 'numeric' }).format(date);
-        };
+        const formatDate = (dateStr) => formatDisplayDate(dateStr);
 
         const get_Date_API = (dateStr) => {
           const date = new Date(dateStr);
@@ -414,19 +509,15 @@ loading.dismiss();    }
         FromDateAPI = get_Date_API(savedFromDate);
         ToDateAPI = get_Date_API(savedToDate);
 
-        selectDateLabel.value = `${formattedFromDate} to ${formattedToDate}`;
+        selectDateLabel.value = formattedFromDate === formattedToDate
+          ? formattedFromDate
+          : `${formattedFromDate} to ${formattedToDate}`;
       }
       else{
         
         // Use the current date if savedFromDate and savedToDate are not available
           const now = new Date();
-          const formatDate = (dateStr) => {
-            return new Intl.DateTimeFormat('en-US', {
-              month: 'short',
-              day: '2-digit',
-              year: 'numeric',
-            }).format(dateStr);
-          };
+          const formatDate = (dateStr) => formatDisplayDate(dateStr);
 
           const get_Date_API = (date) => {
             const day = String(date.getDate()).padStart(2, '0');
@@ -438,7 +529,7 @@ loading.dismiss();    }
           FromDateAPI = get_Date_API(now);
           ToDateAPI = get_Date_API(now);
 
-          selectDateLabel.value = `${formatDate(now)} to ${formatDate(now)}`;
+          selectDateLabel.value = formatDate(now);
 
       }
     };
@@ -464,8 +555,10 @@ loading.dismiss();    }
      items.value = fuelData;
     console.log("fuelData",items.value);
 
+    // Cached report data is already on screen, so API refreshes should not
+    // bring back the blocking spinner.
+    isFirstTimeDataCall=false;
   }
-     isFirstTimeDataCall=false;
 
 };
 
@@ -491,7 +584,7 @@ loading.dismiss();    }
 
           alertMessage.value = 'Please select at least one group';
           showAlert.value = true;
-          showToastMessage(alertMessage.value);
+          showToastMessage(alertMessage.value, 'danger');
           console.log(alertMessage.value);
           return;
         }else
@@ -500,7 +593,7 @@ loading.dismiss();    }
         
           alertMessage.value = 'Please select a vehicle';
           showAlert.value = true;
-                    showToastMessage(alertMessage.value);
+                    showToastMessage(alertMessage.value, 'danger');
 
           console.log(alertMessage.value);
 
@@ -511,7 +604,7 @@ loading.dismiss();    }
           alertMessage.value = 'Please select a period';
           showAlert.value = true;
           console.log(alertMessage.value);
-          showToastMessage(alertMessage.value);
+          showToastMessage(alertMessage.value, 'danger');
 
           return;
         }else if (!['point1', 'point2'].includes(selectedOption.value)) {
@@ -565,8 +658,8 @@ loading.dismiss();    }
         selectedOption.value = savedOption;
       }
      
-  checkStorageAndSetLabels();
-  loadReportStateFromLocalStorage();
+  await checkStorageAndSetLabels();
+  await loadReportStateFromLocalStorage();
 
 
 });
@@ -593,10 +686,16 @@ watch(selectedOption, async (newValue) => {
       callnextPage,
       arrowForwardOutline,
       selectedOption,
+      selectedReportTypeLabel,
+      openReportTypeSheet,
       showEfficiencyReport,
       showFillDropReport,
       items,
-      fuelValue,droppingValue
+      fuelValue,droppingValue,
+      formatDistance,
+      formatFuel,
+      formatEfficiency,
+      formatRegistrationNumber
     };
   }
 };
@@ -604,32 +703,6 @@ watch(selectedOption, async (newValue) => {
 
 <style scoped>
 /* Your custom styles */
-.selection_dropdown {
-  font-size: 11px;
-  color: var(--ion-color-primary);
-  width: 100%;
-}
-
-.button_other{
-font-size: 11px;
-text-align: left;
-text-transform: none;
-  color: var(--ion-color-primary);
-}
-
-.button_submit {
-  font-size: 11px;
-  text-transform: none;
-  padding: 0px;
-  width: 70px;
-  color: white;
-  --background: var(--ion-color-primary); /* Change the background color to blue */
-  --border-radius: 20px; box-shadow: 0 2px 6px rgba(0, 104, 55, 0.2); font-weight: 600; /* Set custom border radius */
-  --height: 30px; /* Set custom height */
-  height: 30px; /* Ensure height is applied as fallback */
-  min-height: unset; /* Remove default min-height */
-}
-
 .custom-divider {
   margin: 0;
   padding: 0;
@@ -654,7 +727,7 @@ font-size: 14px;
 
 .item-details {
   padding: 0px 5px;
-  border: 1px solid #ccc;
+  border: 1px solid var(--app-border);
   background-color: #ffffff;
   align-items: center;
 }
@@ -694,8 +767,10 @@ font-size: 14px;
 }
 
 .icon-img {
-  height: 30px;
-  width: 30px;
+  height: auto;
+  width: auto;
+  max-height: 24px;
+  object-fit: contain;
   align-content: center;
   align-self: center;
 }
@@ -757,14 +832,6 @@ font-size: 14px;
   padding: 18px 20px 10px;
 }
 
-.page-heading h1 {
-  margin: 0;
-  color: var(--ion-text-color);
-  font-family: 'Manrope', sans-serif;
-  font-size: 1.45rem;
-  font-weight: 700;
-}
-
 .page-heading p {
   margin: 5px 0 0;
   color: var(--app-text-muted);
@@ -777,7 +844,6 @@ font-size: 14px;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-card);
   background: var(--app-surface);
-  box-shadow: var(--app-shadow);
 }
 
 .filter-panel-title {
@@ -795,68 +861,53 @@ font-size: 14px;
   gap: 8px;
 }
 
-.report-type-item {
-  min-width: 0;
-  min-height: 46px;
-  --background: var(--app-surface-muted);
-  --border-color: var(--app-border);
-  --border-radius: 12px;
-  --inner-border-width: 0;
-  --padding-start: 10px;
-  --padding-end: 8px;
-  border: 1px solid var(--app-border);
-  border-radius: 12px;
-}
-
-.selection_dropdown {
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  --color: var(--ion-color-primary);
-  color: var(--ion-color-primary);
-  text-align: left;
-  font-size: 0.7rem;
-  font-weight: 600;
-}
-
-.selection_dropdown::part(text),
-.selection_dropdown::part(icon) {
-  color: var(--ion-color-primary);
-}
-
-.selection_dropdown::part(text) {
-  text-align: left;
-}
-
 .button_other {
   width: 100%;
   min-width: 0;
   min-height: 46px;
-  height: auto;
+  height: 46px;
+  --height: 46px;
   margin: 0;
   padding: 0;
   --padding-start: 8px;
   --padding-end: 8px;
-  --padding-top: 8px;
-  --padding-bottom: 8px;
+  --padding-top: 4px;
+  --padding-bottom: 4px;
   --background: var(--app-surface-muted);
   --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
   --border-color: var(--app-border);
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-12);
   --border-width: 1px;
-  --color: var(--ion-text-color);
+  --color: var(--ion-color-primary);
+  color: var(--ion-color-primary);
   font-size: 0.72rem;
   font-weight: 600;
-  text-align: left;
+  text-align: center;
   text-transform: none;
 }
 
 .button_other::part(native) {
-  justify-content: flex-start;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   min-width: 0;
   white-space: normal;
   line-height: 1.2;
-  text-align: left;
+}
+
+.button_other .button-label {
+  flex: 1 1 auto;
+  min-width: 0;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.button_other .button-icon {
+  flex: 0 0 auto;
+  color: var(--ion-color-primary);
+  font-size: 15px;
+  opacity: 0.75;
 }
 
 .button_submit {
@@ -868,7 +919,8 @@ font-size: 14px;
   padding: 0;
   --background: var(--ion-color-primary);
   --background-hover: var(--ion-color-primary-shade);
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-pill);
+  --box-shadow: none;
   --color: var(--ion-color-primary-contrast);
   font-size: 0.78rem;
   font-weight: 700;
@@ -881,10 +933,7 @@ font-size: 14px;
 .group {
   margin: 0 0 16px;
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-card);
-  background: var(--app-surface);
-  box-shadow: var(--app-shadow);
+  width: 100%;
 }
 
 .group-header {
@@ -907,11 +956,9 @@ font-size: 14px;
 .fuel-vehicle-card {
   position: relative;
   display: block;
+  width: auto;
   margin: 0 0 10px;
-  padding: 12px;
-  border: 1px solid var(--app-border);
-  border-radius: 14px;
-  background: var(--app-surface);
+  padding: 10px;
 }
 
 .fuel-vehicle-card:last-child {
@@ -944,15 +991,41 @@ font-size: 14px;
 
 .icon-row-container {
   gap: 8px;
-  margin-top: 12px;
-  padding: 8px;
-  border-radius: 12px;
+  margin-top: 8px;
+  padding: 5px;
+  border-radius: var(--app-radius-12);
   background: var(--app-surface-muted);
+}
+
+.metric-header-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 2px;
+  width: 100%;
+  margin-top: 10px;
+}
+
+.metric-header-row > ion-col {
+  flex: 0 0 33.333%;
+  width: 33.333%;
+  max-width: 33.333%;
+  padding: 0 2px;
+  color: var(--app-text-muted);
+  font-size: 0.65rem;
+  font-weight: 600;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.fill-drop-header > ion-col {
+  flex: 0 0 50%;
+  width: 50%;
+  max-width: 50%;
 }
 
 .efficiency-metrics {
   flex-wrap: nowrap;
-  gap: 4px;
+  gap: 2px;
 }
 
 .efficiency-metrics > ion-col.icon {
@@ -963,15 +1036,16 @@ font-size: 14px;
   justify-content: center;
   width: 33.333%;
   max-width: 33.333%;
-  gap: 4px;
+  gap: 3px;
   box-sizing: border-box;
-  padding: 6px 2px;
+  padding: 4px 2px;
   text-align: center;
 }
 
 .efficiency-metrics .icon-img {
-  width: 22px;
-  height: 22px;
+  height: auto;
+  width: auto;
+  max-height: 24px;
 }
 
 .efficiency-metrics .icon-text-container {
@@ -992,52 +1066,26 @@ font-size: 14px;
 
 .icon-row-container ion-col.icon {
   min-width: 0;
-  gap: 7px;
-  padding: 6px 4px;
-  border-radius: 9px;
+  gap: 3px;
+  padding: 4px 2px;
+  border-radius: var(--app-radius-12);
 }
 
 .fill-drop-metrics {
   flex-wrap: nowrap;
-  gap: 8px;
-}
-
-.fill-drop-metrics > ion-col.metric-card {
-  display: flex;
-  flex: 1 1 0;
-  align-items: center;
-  gap: 8px;
-  min-width: 0;
-  width: auto;
-  max-width: none;
-  padding: 9px;
-  border: 1px solid var(--app-border);
-  border-radius: 11px;
-  background: var(--app-surface);
-}
-
-.fill-drop-metrics .icon-img {
-  flex: 0 0 26px;
-}
-
-.fill-drop-metrics .metric-copy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
   gap: 2px;
-  min-width: 0;
 }
 
-.metric-label {
-  color: var(--app-text-muted);
-  font-size: 0.65rem;
-  font-weight: 600;
-  line-height: 1.2;
+.fill-drop-metrics > ion-col.icon {
+  flex: 0 0 50%;
+  width: 50%;
+  max-width: 50%;
 }
 
 .icon-img {
-  width: 26px;
-  height: 26px;
+  height: auto;
+  width: auto;
+  max-height: 24px;
   object-fit: contain;
 }
 
@@ -1069,7 +1117,7 @@ font-size: 14px;
   width: 38px;
   height: 38px;
   margin: 0;
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-12);
   --background: rgba(var(--ion-color-primary-rgb), 0.1);
   --background-hover: rgba(var(--ion-color-primary-rgb), 0.17);
   --color: var(--ion-color-primary);
@@ -1079,48 +1127,6 @@ font-size: 14px;
 
 .fuel-details-button ion-icon {
   font-size: 20px;
-}
-
-.empty-results {
-  display: flex;
-  min-height: 30vh;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  margin: 0 18px 20px;
-  padding: 26px 22px;
-  border: 1px dashed var(--app-border);
-  border-radius: var(--app-radius-card);
-  background: var(--app-surface);
-  text-align: center;
-}
-
-.empty-icon {
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border-radius: 16px;
-  background: rgba(var(--ion-color-primary-rgb), 0.09);
-  color: var(--ion-color-primary);
-  font-family: 'Manrope', sans-serif;
-  font-size: 1.25rem;
-  font-weight: 700;
-}
-
-.empty-results h2 {
-  margin: 12px 0 5px;
-  color: var(--ion-text-color);
-  font-family: 'Manrope', sans-serif;
-  font-size: 1rem;
-}
-
-.empty-results p {
-  max-width: 300px;
-  margin: 0;
-  color: var(--app-text-muted);
-  font-size: 0.82rem;
-  line-height: 1.5;
 }
 
 @media (max-width: 360px) {
@@ -1137,22 +1143,13 @@ font-size: 14px;
   }
 
   .fill-drop-metrics {
-    gap: 5px;
-  }
-
-  .fill-drop-metrics > ion-col.metric-card {
-    gap: 5px;
-    padding: 7px 5px;
+    gap: 2px;
   }
 
   .fill-drop-metrics .icon-img {
-    width: 22px;
-    height: 22px;
-    flex-basis: 22px;
-  }
-
-  .metric-label {
-    font-size: 0.6rem;
+    height: auto;
+    width: auto;
+    max-height: 24px;
   }
 
   .button_other {

@@ -48,7 +48,12 @@
 
       <!-- Display for the selected section (Moving, Stopped, Idle, All) -->
       <div v-if="selectedLabel === 'Moving'">
-        <p v-if="movingItems.length === 0" class="empty-state">No moving vehicles found nearby.</p>
+        <AppEmptyState
+          v-if="movingItems.length === 0"
+          icon="map-outline"
+          title="No moving vehicles nearby"
+          description="Moving vehicles close to your location will appear here."
+        />
         <ion-list v-else>
           <template v-for="(vehicle, index) in movingItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -64,7 +69,12 @@
       </div>
 
       <div v-else-if="selectedLabel === 'Stopped'">
-        <p v-if="stoppedItems.length === 0" class="empty-state">No stopped vehicles found nearby.</p>
+        <AppEmptyState
+          v-if="stoppedItems.length === 0"
+          icon="map-outline"
+          title="No stopped vehicles nearby"
+          description="Stopped vehicles close to your location will appear here."
+        />
         <ion-list v-else>
           <template v-for="(vehicle, index) in stoppedItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -80,7 +90,12 @@
       </div>
 
       <div v-else-if="selectedLabel === 'Idle'">
-        <p v-if="idleItems.length === 0" class="empty-state">No idle vehicles found nearby.</p>
+        <AppEmptyState
+          v-if="idleItems.length === 0"
+          icon="map-outline"
+          title="No idle vehicles nearby"
+          description="Idle vehicles close to your location will appear here."
+        />
         <ion-list v-else>
           <template v-for="(vehicle, index) in idleItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -96,7 +111,12 @@
       </div>
 
       <div v-else-if="selectedLabel === 'All'">
-        <p v-if="allItems.length === 0" class="empty-state">No vehicles found nearby.</p>
+        <AppEmptyState
+          v-if="allItems.length === 0"
+          icon="map-outline"
+          title="No vehicles nearby"
+          description="Vehicles close to your location will appear here."
+        />
         <ion-list v-else>
           <template v-for="(vehicle, index) in allItems" :key="vehicle.vehid">
             <VehicleItem 
@@ -134,6 +154,7 @@ import {
   IonIcon
 } from '@ionic/vue';
 import VehicleItem from '@/components/closestVehItem.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 import router from '@/router/index';
 import storage from '@/services/storagefile';
 import Constants from '@/common/constants';
@@ -153,6 +174,7 @@ export default defineComponent({
     IonSearchbar,
     IonButton,
     IonIcon,
+    AppEmptyState,
 
   },
   setup() {
@@ -385,7 +407,7 @@ ion-list {
   margin: 10px 14px 14px;
   padding: 4px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.14));
-  border-radius: 14px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
 }
 
@@ -393,7 +415,7 @@ ion-list {
   --background: transparent;
   --background-activated: rgba(var(--ion-color-primary-rgb), 0.12);
   --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
-  --border-radius: 10px;
+  --border-radius: var(--app-radius-12);
   --box-shadow: none;
   --color: var(--app-text-muted, var(--ion-color-primary));
   min-height: 39px;
@@ -409,25 +431,14 @@ ion-list {
   --background: var(--ion-color-primary);
   --background-activated: var(--ion-color-primary-shade);
   --color: #ffffff;
-  --box-shadow: 0 3px 8px rgba(var(--ion-color-primary-rgb), 0.22);
-}
-
-.empty-state {
-  margin: 14px;
-  padding: 22px 14px;
-  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
-  border-radius: 14px;
-  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.04));
-  color: var(--app-text-muted, #66736b);
-  font-size: 0.84rem;
-  text-align: center;
+  --box-shadow: none;
 }
 
 .vehicle-searchbar {
   min-width: 0;
   padding: 0 4px;
   --background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-12);
   --box-shadow: none;
   --color: var(--ion-text-color);
   --icon-color: var(--ion-color-primary);

@@ -302,7 +302,7 @@ ion-fab-button {
   width: 260px;
 
   background: white;
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   padding: 12px;
 
   box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
@@ -331,7 +331,7 @@ ion-fab-button {
   height: 50px;
 
   padding: 12px;
-  border-radius: 12px;
+  border-radius: var(--app-radius-12);
   margin-bottom: 4px;
 
   font-size: 15px;
@@ -423,7 +423,7 @@ ion-fab-button {
   }
   
   .modelclass{
-     border-radius: 20px 20px 0 0;
+     border-radius: var(--app-radius-24) var(--app-radius-24) 0 0;
       margin: 5px;
    box-shadow: 0 -4px 16px rgba(0,0,0,0.15);
   }
@@ -486,7 +486,7 @@ ion-fab-button {
     color: white;
     background-color:rgb(45, 44, 44);
     padding: 4px 4px 4px 4px;
-    border-radius: 4px;
+    border-radius: var(--app-radius-8);
     white-space: nowrap;       /* Prevent the label from breaking into a new line */
     /* Remove or increase max-width if needed */
     max-width: 300px;          /* Increase max-width to fit longer text */

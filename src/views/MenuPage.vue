@@ -327,7 +327,7 @@ const handleBackButton = async () => {
 
 .tooltip-section {
 
-   --background: #DFF4FF;
+   --background: var(--app-brand-50);
   background: var(--background);
 
   
@@ -339,8 +339,8 @@ const handleBackButton = async () => {
   text-align: center;
   cursor: pointer;
   font-size: 14px;
-  color: #00875A;; /* Text color */
-  background-color: #DFF4FF; /* Background for the text */
+  color: var(--ion-color-primary); /* Text color */
+  background-color: var(--app-brand-50); /* Background for the text */
 }
 
 .tooltip-section:hover {

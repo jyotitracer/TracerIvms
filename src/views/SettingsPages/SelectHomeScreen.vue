@@ -80,17 +80,15 @@ export default defineComponent({
 
     const initializeSelection = async () => {
       const storedMenu= await storage.get('selectedPage');
+      const storedIndex = storedMenu
+        ? selectedItems.value.findIndex(item => item.route === storedMenu.route)
+        : -1;
+      const defaultIndex = selectedItems.value.findIndex(item => item.route === '/today');
 
-          if(storedMenu)
-          {
-              selectedIndex.value = selectedItems.value.findIndex(
-              item => item.route === storedMenu.route
-            );
-
-              if (selectedIndex.value !== -1) {
-                selectedItems.value[selectedIndex.value].selected = true;
-              }
-          }
+      selectedIndex.value = storedIndex !== -1 ? storedIndex : defaultIndex;
+      selectedItems.value.forEach((item, index) => {
+        item.selected = index === selectedIndex.value;
+      });
 
       // if (selectedItems.value.length) {
       //   const defaultSelectedIndex = selectedItems.value.findIndex(item => item.selected);
@@ -104,10 +102,18 @@ export default defineComponent({
 
     const toggleSelection = async (page,index) => {
       const alert = await alertController.create({
-            message: 'Now homescreen is changed to '+page.title,
+            header: 'Change home screen?',
+            message: 'Set ' + page.title + ' as your home screen?',
             buttons: [
               {
-                text: 'Ok',
+                text: 'No',
+                role: 'cancel',
+                handler: () => {
+                // console.log('Cancelled');
+                }
+              },
+              {
+                text: 'Yes',
                 handler: async () => {                
                
                   selectedIndex.value = index;
@@ -137,13 +143,6 @@ export default defineComponent({
                                // await router.replace(setPage.value.route);
 
                                 }
-                }
-              },
-              {
-                text: 'Cancel',
-                role: 'cancel',
-                handler: () => {
-                // console.log('Cancelled');
                 }
               }
             ]   
@@ -186,7 +185,7 @@ export default defineComponent({
           { title: 'Setting', route: '/settingpage' , selected: false , pageid:'9'},
         ];
       }
-      initializeSelection();
+      await initializeSelection();
 
     
     };
@@ -227,9 +226,9 @@ export default defineComponent({
 .home-card {
   margin: 8px 14px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-  border-radius: 15px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.05);
+  box-shadow: none;
   transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 

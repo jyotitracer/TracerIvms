@@ -152,7 +152,7 @@ ion-col {
 .custom-card {
   background: var(--app-surface, #fff);
   border: 1px solid var(--app-border, rgba(20, 50, 35, 0.1));
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   margin: 7px 14px;
   padding: 5px 0 0;
   box-shadow: 0 4px 13px rgba(19, 53, 36, 0.06);
@@ -243,12 +243,12 @@ ion-col {
 }
 
 .with-border {
-  border-right: 1px solid #ccc;
+  border-right: 1px solid var(--app-border);
 }
 
 /* Bottom border for separating rows */
 .border-bottom {
-  border-bottom: 1px solid #ccc;
+  border-bottom: 1px solid var(--app-border);
 }
 
 /* Icon styling */
@@ -260,13 +260,9 @@ ion-col {
   flex: 0 0 26px;
   padding: 6px;
   box-sizing: border-box;
-  border-radius: 12px;
+  border-radius: var(--app-radius-12);
   color: var(--ion-color-primary);
-  background: linear-gradient(
-    145deg,
-    rgba(var(--ion-color-primary-rgb), 0.14),
-    rgba(var(--ion-color-primary-rgb), 0.06)
-  );
+  background: none;
 }
 
 .chart-row {

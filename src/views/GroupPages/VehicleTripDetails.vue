@@ -75,12 +75,12 @@
 
           <div class="detail-right">
             <span class="Total-Lable">Distance</span>
-            <span class="Total_Values">{{ TotalDist }}</span>
+            <span class="Total_Values">{{ formatDistance(TotalDist) }}</span>
           </div>
 
           <div class="detail-right">
             <span class="Total-Lable">Duration</span>
-            <span class="Total_Values">{{ TotalDur }}</span>
+            <span class="Total_Values">{{ formatDuration(TotalDur) }}</span>
           </div>
         </div>
       </section>
@@ -88,7 +88,13 @@
       <!-- Display for Today -->
       <div v-if="selectedLabel === 'Today'">
         <!-- Check if todayItems is empty -->
-        <p v-if="todayItems.length === 0" class="empty-state">Data not available</p>
+        <AppCard v-if="todayItems.length === 0" variant="content" class="trip-empty-card">
+          <AppEmptyState
+            icon="list-sharp"
+            title="No trips recorded today"
+            description="Try another date range to view recorded trips."
+          />
+        </AppCard>
         <div v-for="(item, index) in todayItems" :key="index" class="item" >
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -97,11 +103,11 @@
             <ul>
               <li v-for="(detail, idx) in item.details" :key="idx" class="detail-row"  @click="openSection(detail)">
                 <div class="detail-container">
-                  <span class="detail-time">{{ detail.st_date }}</span>
+                  <span class="detail-time">{{ formatTripTime(detail.st_date) }}</span>
                   <span class="detail-location">{{ detail.st_loc }}</span>
                   <div class="detail-right">
-                    <span class="detail-distance">{{ detail.distance }}</span>
-                    <span class="detail-duration">{{ detail.tot_duration }}</span>
+                    <span class="detail-distance"><span class="trip-value-label">Distance:</span> {{ formatDistance(detail.distance) }}</span>
+                    <span class="detail-duration"><span class="trip-value-label">Duration:</span> {{ formatDuration(detail.tot_duration) }}</span>
                   </div>
                 </div>
                 <ion-item-divider v-if="idx < item.details.length - 1" class="custom-divider"></ion-item-divider>
@@ -114,7 +120,13 @@
       <!-- Display for Yesterday -->
       <div v-else-if="selectedLabel === 'Yesterday'">
         <!-- Check if yesterdayItems is empty -->
-        <p v-if="yesterdayItems.length === 0" class="empty-state">Data not available</p>
+        <AppCard v-if="yesterdayItems.length === 0" variant="content" class="trip-empty-card">
+          <AppEmptyState
+            icon="list-sharp"
+            title="No trips recorded yesterday"
+            description="Try another date range to view recorded trips."
+          />
+        </AppCard>
         <div v-for="(item, index) in yesterdayItems" :key="index" class="item" >
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -123,11 +135,11 @@
             <ul>
               <li v-for="(detail, idx) in item.details" :key="idx" class="detail-row"  @click="openSection(detail)">
                 <div class="detail-container">
-                  <span class="detail-time">{{ detail.st_date }}</span>
+                  <span class="detail-time">{{ formatTripTime(detail.st_date) }}</span>
                   <span class="detail-location">{{ detail.st_loc }}</span>
                   <div class="detail-right">
-                    <span class="detail-distance">{{ detail.distance }}</span>
-                    <span class="detail-duration">{{ detail.tot_duration }}</span>
+                    <span class="detail-distance"><span class="trip-value-label">Distance:</span> {{ formatDistance(detail.distance) }}</span>
+                    <span class="detail-duration"><span class="trip-value-label">Duration:</span> {{ formatDuration(detail.tot_duration) }}</span>
                   </div>
                 </div>
                 <ion-item-divider v-if="idx < item.details.length - 1" class="custom-divider"></ion-item-divider>
@@ -140,7 +152,13 @@
       <!-- Display for Week -->
       <div v-else-if="selectedLabel === 'Week'">
         <!-- Check if weekItems is empty -->
-        <p v-if="weekItems.length === 0" class="empty-state">Data not available</p>
+        <AppCard v-if="weekItems.length === 0" variant="content" class="trip-empty-card">
+          <AppEmptyState
+            icon="list-sharp"
+            title="No trips recorded this week"
+            description="Try another date range to view recorded trips."
+          />
+        </AppCard>
         <div v-for="(item, index) in weekItems" :key="index" class="item" >
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -149,11 +167,11 @@
             <ul>
               <li v-for="(detail, idx) in item.details" :key="idx" class="detail-row"  @click="openSection(detail)">
                 <div class="detail-container">
-                  <span class="detail-time">{{ detail.st_date }}</span>
+                  <span class="detail-time">{{ formatTripTime(detail.st_date) }}</span>
                   <span class="detail-location">{{ detail.st_loc }}</span>
                   <div class="detail-right">
-                    <span class="detail-distance">{{ detail.distance }}</span>
-                    <span class="detail-duration">{{ detail.tot_duration }}</span>
+                    <span class="detail-distance"><span class="trip-value-label">Distance:</span> {{ formatDistance(detail.distance) }}</span>
+                    <span class="detail-duration"><span class="trip-value-label">Duration:</span> {{ formatDuration(detail.tot_duration) }}</span>
                   </div>
                 </div>
                 <ion-item-divider v-if="idx < item.details.length - 1" class="custom-divider"></ion-item-divider>
@@ -166,7 +184,13 @@
       <!-- Display for Month -->
       <div v-else-if="selectedLabel === 'Month'">
         <!-- Check if monthItems is empty -->
-        <p v-if="monthItems.length === 0" class="empty-state">Data not available</p>
+        <AppCard v-if="monthItems.length === 0" variant="content" class="trip-empty-card">
+          <AppEmptyState
+            icon="list-sharp"
+            title="No trips recorded this month"
+            description="Try another date range to view recorded trips."
+          />
+        </AppCard>
         <div v-for="(item, index) in monthItems" :key="index" class="item">
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -175,11 +199,11 @@
             <ul>
               <li v-for="(detail, idx) in item.details" :key="idx" class="detail-row"  @click="openSection(detail)">
                 <div class="detail-container">
-                  <span class="detail-time">{{ detail.st_date }}</span>
+                  <span class="detail-time">{{ formatTripTime(detail.st_date) }}</span>
                   <span class="detail-location">{{ detail.st_loc }}</span>
                   <div class="detail-right">
-                    <span class="detail-distance">{{ detail.distance }}</span>
-                    <span class="detail-duration">{{ detail.tot_duration }}</span>
+                    <span class="detail-distance"><span class="trip-value-label">Distance:</span> {{ formatDistance(detail.distance) }}</span>
+                    <span class="detail-duration"><span class="trip-value-label">Duration:</span> {{ formatDuration(detail.tot_duration) }}</span>
                   </div>
                 </div>
                 <ion-item-divider v-if="idx < item.details.length - 1" class="custom-divider"></ion-item-divider>
@@ -199,6 +223,7 @@ import { IonButton, IonItemDivider, IonPage, IonHeader, IonContent, IonToolbar, 
 import { close, closeCircle, playCircle, pauseCircle } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
 import Constants from "@/common/constants";
+import { formatDistance, formatDuration } from '@/common/fuelReport';
 import { fetchData } from "@/services/ApiService";
 import { Network } from '@capacitor/network';
 import { showToast, showToastMessage } from '@/services/toast';
@@ -206,12 +231,21 @@ import { defineComponent, nextTick } from 'vue';
 import { useRouter } from 'vue-router';
 import { loadGoogleMaps } from '@/services/googleMapsLoader';
 import storage from "@/services/storagefile";
+import { getStatusColorPalette, resolveStatusColor } from '@/services/statusColors';
+import AppCard from '@/components/AppCard.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
+import { formatDate, formatTime } from '@/utils/formatters';
 
 addIcons({ close, closeCircle, playCircle, pauseCircle });
+
+// Shared across mounts: show the spinner only for this page's first data
+// request in the current app session, not every time the page is opened.
+let isFirstTimeDataCall = true;
 
 export default defineComponent({
   name: 'DateFilterButtons',
   components: {
+    AppCard, AppEmptyState,
     IonButton, IonItemDivider, IonPage, IonHeader, IonContent, IonToolbar, loadingController, IonIcon, IonRange, IonLabel
   },
   props: {
@@ -220,12 +254,11 @@ export default defineComponent({
     groupname: { type: String },
   },
   setup(props) {
-    let isFirstTimeDataCall = true;
     const router = useRouter();
 
     // ─── Filter/UI state ──────────────────────────────────────────────
     const labels = ['Today', 'Yesterday', 'Week', 'Month'];
-    const selectedLabel = ref('Today');
+    const selectedLabel = ref('Month');
     const showSection = ref(false);
     const closeIcon = close;
     const selectedItems = ref([]);
@@ -270,6 +303,9 @@ export default defineComponent({
       if (selectedLabel.value === 'Month') return monthItems.value.length > 0;
       return false;
     });
+
+    // Trip rows are already grouped by date, so only the time is shown inline.
+    const formatTripTime = (value: any) => formatTime(value) || String(value ?? '');
 
     // ═══ OSRM ROAD ROUTING ════════════════════════════════════════════
     async function fetchOSRMRoute(points: Array<{ lat: number; lon: number }>): Promise<google.maps.LatLng[]> {
@@ -432,18 +468,9 @@ export default defineComponent({
       });
     }
 
-    // Helper: return dot color based on GPS event_type from response
-    // Moving (1)=green, Idle (2)=orange, Stopped (3)=red, NoGPS/NoData=dark gray
-    function getDotColor(eventType: string): string {
-      switch (String(eventType)) {
-        case '1': return '#00C853'; // Moving  → green
-        case '2': return '#FF6D00'; // Idle    → orange
-        case '3': return '#D50000'; // Stopped → red
-        case '5': return '#546E7A'; // IG ON, No GPS → blue-gray
-        case '6': return '#546E7A'; // IG OFF, No GPS → blue-gray
-        case '7': return '#9E9E9E'; // No Data → gray
-        default:  return '#9E9E9E'; // unknown → gray
-      }
+    // Helper: return dot color from the API status palette based on GPS event_type.
+    function getDotColor(eventType: string, palette: Awaited<ReturnType<typeof getStatusColorPalette>>): string {
+      return resolveStatusColor(palette, eventType);
     }
 
     // ═══ CLEANUP ══════════════════════════════════════════════════════
@@ -481,6 +508,7 @@ export default defineComponent({
 
     // ═══ TRIP PATH API ════════════════════════════════════════════════
     const CallTripPath = async (st_date_1: any, ed_date: any, veh_id: any) => {
+      const statusPalette = await getStatusColorPalette();
       let loading: HTMLIonLoadingElement | null = null;
       try {
         loading = await loadingController.create({ message: 'Loading trip...', spinner: 'circles', backdropDismiss: true });
@@ -500,9 +528,27 @@ export default defineComponent({
               label: item.label, stoppage: item.stoppage_dur,
             }));
 
-          if (historyarray.value.length < 2) { showToastMessage('No trip data available'); return; }
+          if (historyarray.value.length === 0) {
+            showToastMessage('No trip data available', 'medium');
+            showSection.value = false;
+            return;
+          }
 
           cleanupAnimation();
+
+          // Single-point response: start and end are the same location, so no trip path.
+          if (historyarray.value.length === 1) {
+            const pt = historyarray.value[0];
+            const pos = { lat: pt.lat, lng: pt.lon };
+            newMap?.setCenter(new google.maps.LatLng(pos.lat, pos.lng));
+            newMap?.setZoom(16);
+            markerId1 = new google.maps.Marker({ position: pos, map: newMap, icon: { url: '/ic_end.png', scaledSize: new google.maps.Size(25, 25) } });
+            markerId2 = new google.maps.Marker({ position: pos, map: newMap, icon: { url: '/ic_st.png', scaledSize: new google.maps.Size(25, 25) } });
+            markersDotsArray.push(createDotMarker(pos, getDotColor(pt.event_type, statusPalette)));
+            canPlay.value = false;
+            showToastMessage('Start and end point are the same. No trip available.', 'medium');
+            return;
+          }
 
           const origin = { lat: historyarray.value[0].lat, lng: historyarray.value[0].lon };
           const destination = { lat: historyarray.value[historyarray.value.length - 1].lat, lng: historyarray.value[historyarray.value.length - 1].lon };
@@ -513,7 +559,7 @@ export default defineComponent({
           markerId1 = new google.maps.Marker({ position: origin, map: newMap, icon: { url: '/ic_end.png', scaledSize: new google.maps.Size(25, 25) } });
           markerId2 = new google.maps.Marker({ position: destination, map: newMap, icon: { url: '/ic_st.png', scaledSize: new google.maps.Size(25, 25) } });
 
-          historyarray.value.forEach((pt: any) => markersDotsArray.push(createDotMarker({ lat: pt.lat, lon: pt.lon }, getDotColor(pt.event_type))));
+          historyarray.value.forEach((pt: any) => markersDotsArray.push(createDotMarker({ lat: pt.lat, lon: pt.lon }, getDotColor(pt.event_type, statusPalette))));
 
           polylinePathsForShowPath = new google.maps.Polyline({ path: [], geodesic: true, strokeColor: '#FF0000', strokeOpacity: 0.8, strokeWeight: 3, map: newMap });
           markerMovingIcon = new google.maps.Marker({ map: newMap, position: origin, icon: { path: google.maps.SymbolPath.FORWARD_CLOSED_ARROW, scale: 3.5, strokeColor: '#FF0000' } });
@@ -537,19 +583,27 @@ export default defineComponent({
           markersDotsArray.length = 0;
           historyarray.value.forEach((pt: any) => {
             const snapped = findNearestPointOnRoute(pt.lat, pt.lon);
-            markersDotsArray.push(createDotMarker({ lat: snapped.lat, lng: snapped.lng }, getDotColor(pt.event_type)));
+            markersDotsArray.push(createDotMarker({ lat: snapped.lat, lng: snapped.lng }, getDotColor(pt.event_type, statusPalette)));
           });
 
           markerMovingIcon?.setPosition(snappedOrigin);
 
           canPlay.value = true;
+        } else if (response.status === 204) {
+          // ApiService already surfaced "No data available." for this response.
+          historyarray.value = [];
+          showSection.value = false;
         } else if (response.status === 401) {
           console.error('Unauthorized:', responsejson.message);
+          showSection.value = false;
         } else {
-          showToastMessage('Failed to load trip path');
+          showToastMessage('Failed to load trip path', 'danger');
+          showSection.value = false;
         }
       } catch (error) {
         console.error('Error in CallTripPath:', error);
+        showToastMessage('Unable to load the trip path. Please try again.', 'danger');
+        showSection.value = false;
       } finally {
         if (loading) await loading.dismiss();
       }
@@ -574,6 +628,7 @@ export default defineComponent({
     };
 
     const openSection = async (itemDetails: any) => {
+      cleanupAnimation();
       showSection.value = true;
       await nextTick();
       if (!mapContainer.value) return;
@@ -589,46 +644,63 @@ export default defineComponent({
     };
 
     // ═══ TRIP LIST API ════════════════════════════════════════════════
-    const CallAPIForData = () => {
-      let loading: HTMLIonLoadingElement | undefined;
+    const CallAPIForData = async () => {
+      let loading: HTMLIonLoadingElement | null = null;
+      let loadingPresented = false;
       let req_period_type = '';
 
-      loadingController.create({ message: 'Loading...', backdropDismiss: true })
-        .then((load) => { loading = load; if (isFirstTimeDataCall) loading.present(); })
-        .then(() => {
-          if (selectedLabel.value === 'Today') req_period_type = '1';
-          else if (selectedLabel.value === 'Yesterday') req_period_type = '2';
-          else if (selectedLabel.value === 'Week') req_period_type = '3';
-          else if (selectedLabel.value === 'Month') req_period_type = '4';
-          return fetchData(Constants.CONT.Mobile_Contro, Constants.CMD.Req_Vehi_trip, { element_id: props.vehicleId, rpt_type: '1', is_smry: '0', req_period: req_period_type });
-        })
-        .then((response: any) => {
-          const responsejson = response.data;
-          if (response.status === 200) {
-            const arrData = responsejson.arr_data;
-            todayItems.value = []; yesterdayItems.value = []; weekItems.value = []; monthItems.value = [];
-            TotalCount.value = 0; TotalDist.value = 0; TotalDur.value = 0; selectedItems.value = [];
-            if (arrData) {
-              arrData.arr_trip.forEach((trip: any) => {
-                Object.keys(trip).forEach(timestamp => {
-                  const details = trip[timestamp];
-                  const date = new Date(+timestamp * 1000);
-                  const opts: any = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
-                  const dateString = date.toLocaleDateString('en-US', opts);
-                  if (req_period_type === '1') { todayItems.value.push({ dateString, details } as never); selectedItems.value = todayItems.value; }
-                  else if (req_period_type === '2') { yesterdayItems.value.push({ dateString, details } as never); selectedItems.value = yesterdayItems.value; }
-                  else if (req_period_type === '3') { weekItems.value.push({ dateString, details } as never); selectedItems.value = weekItems.value; }
-                  else if (req_period_type === '4') { monthItems.value.push({ dateString, details } as never); selectedItems.value = monthItems.value; }
-                });
+      try {
+        loading = await loadingController.create({ message: 'Loading...', backdropDismiss: true });
+        // Only block the screen for the first trip-list load of this session.
+        if (isFirstTimeDataCall) {
+          await loading.present();
+          loadingPresented = true;
+        }
+
+        if (selectedLabel.value === 'Today') req_period_type = '1';
+        else if (selectedLabel.value === 'Yesterday') req_period_type = '2';
+        else if (selectedLabel.value === 'Week') req_period_type = '3';
+        else if (selectedLabel.value === 'Month') req_period_type = '4';
+
+        const response: any = await fetchData(
+          Constants.CONT.Mobile_Contro,
+          Constants.CMD.Req_Vehi_trip,
+          { element_id: props.vehicleId, rpt_type: '1', is_smry: '0', req_period: req_period_type }
+        );
+
+        const responsejson = response.data;
+        if (response.status === 200) {
+          const arrData = responsejson.arr_data;
+          todayItems.value = []; yesterdayItems.value = []; weekItems.value = []; monthItems.value = [];
+          TotalCount.value = 0; TotalDist.value = 0; TotalDur.value = 0; selectedItems.value = [];
+          if (arrData) {
+            arrData.arr_trip.forEach((trip: any) => {
+              Object.keys(trip).forEach(timestamp => {
+                const details = trip[timestamp];
+                const date = new Date(+timestamp * 1000);
+                const dateString = formatDate(date);
+                if (req_period_type === '1') { todayItems.value.push({ dateString, details } as never); selectedItems.value = todayItems.value; }
+                else if (req_period_type === '2') { yesterdayItems.value.push({ dateString, details } as never); selectedItems.value = yesterdayItems.value; }
+                else if (req_period_type === '3') { weekItems.value.push({ dateString, details } as never); selectedItems.value = weekItems.value; }
+                else if (req_period_type === '4') { monthItems.value.push({ dateString, details } as never); selectedItems.value = monthItems.value; }
               });
-              TotalCount.value = arrData.smry.trip_count;
-              TotalDist.value = arrData.smry.smry_dist;
-              TotalDur.value = arrData.smry.smry_dur;
-            }
-          } else { console.error('Error:', responsejson.message); }
-        })
-        .catch((error: any) => { console.error('API Error:', error); })
-        .finally(() => { if (loading && isFirstTimeDataCall) { loading.dismiss(); isFirstTimeDataCall = false; } });
+            });
+            TotalCount.value = arrData.smry.trip_count;
+            TotalDist.value = arrData.smry.smry_dist;
+            TotalDur.value = arrData.smry.smry_dur;
+          }
+        } else {
+          console.error('Error:', responsejson?.message);
+        }
+      } catch (error: any) {
+        console.error('API Error:', error);
+      } finally {
+        // First request is done; later refreshes stay silent.
+        isFirstTimeDataCall = false;
+        if (loadingPresented && loading) {
+          await loading.dismiss();
+        }
+      }
     };
 
     onMounted(async () => {
@@ -643,6 +715,8 @@ export default defineComponent({
       mapContainer, mapRef, historyarray,
       labels, selectedLabel, showSection, closeIcon,
       TotalCount, TotalDist, TotalDur,
+      formatDistance, formatDuration,
+      formatTripTime,
       todayItems, yesterdayItems, weekItems, monthItems,
       selectedItems, selectButton, openSection, closeSection,
       hasDataForSelectedLabel,
@@ -672,13 +746,12 @@ export default defineComponent({
   top: 0;
   z-index: 20;
   margin: 0 0 10px;
-  padding: 4px;
-  padding-top: max(8px, env(safe-area-inset-top));
+  padding: 8px 4px 4px;
   border: 0;
   border-bottom: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
   border-radius: 0 0 16px 16px;
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 5px 16px rgba(20, 54, 38, 0.06);
+  box-shadow: none;
 }
 
 .button-group::before,
@@ -693,12 +766,12 @@ export default defineComponent({
   --background-activated: rgba(var(--ion-color-primary-rgb), 0.12);
   --background-focused: rgba(var(--ion-color-primary-rgb), 0.08);
   --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
-  --border-radius: 11px;
+  --border-radius: var(--app-radius-12);
   --box-shadow: none;
   --color: var(--app-text-muted, var(--ion-color-primary));
   --padding-bottom: 0;
   --padding-top: 0;
-  min-height: 42px;
+  min-height: 44px;
   margin: 0;
   flex: 1;
   font-size: 0.82rem;
@@ -712,7 +785,6 @@ export default defineComponent({
   --background-activated: var(--ion-color-primary-shade);
   --background-focused: var(--ion-color-primary);
   --background-hover: var(--ion-color-primary-shade);
-  --box-shadow: 0 3px 8px rgba(var(--ion-color-primary-rgb), 0.24);
   --color: #ffffff;
 }
 
@@ -736,50 +808,22 @@ export default defineComponent({
 
 .summary-heading > span {
   padding: 5px 9px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: rgba(var(--ion-color-primary-rgb), 0.09);
   color: var(--ion-color-primary);
   font-size: 0.7rem;
   font-weight: 700;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.14));
-  border-radius: 15px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.06));
-}
-
-.trip-period-button {
-  --background: transparent;
-  --background-activated: rgba(var(--ion-color-primary-rgb), 0.12);
-  --background-focused: rgba(var(--ion-color-primary-rgb), 0.08);
-  --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
-  --border-radius: 11px;
-  --box-shadow: none;
-  --color: var(--app-text-muted, var(--ion-color-primary));
-  --padding-bottom: 0;
-  --padding-top: 0;
-  min-height: 42px;
-  margin: 0;
-  flex: 1;
-  font-size: 0.82rem;
-  font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-}
-
-.trip-period-button.selected {
-  --background: var(--ion-color-primary);
-  --background-activated: var(--ion-color-primary-shade);
-  --background-focused: var(--ion-color-primary);
-  --background-hover: var(--ion-color-primary-shade);
-  --box-shadow: 0 3px 8px rgba(var(--ion-color-primary-rgb), 0.24);
-  --color: #ffffff;
 }
 
 .item {
   margin: 12px 14px;
   border: 1px solid var(--app-border, rgba(22, 75, 50, 0.09));
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 5px 18px rgba(20, 54, 38, 0.06);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -845,14 +889,14 @@ export default defineComponent({
   align-items: center;
   min-height: 56px;
   padding: 7px;
-  border-radius: 11px;
+  border-radius: var(--app-radius-12);
   transition: background-color 0.15s ease;
 }
 
 .detail-time {
   flex: 0 0 48px;
   padding: 6px 4px;
-  border-radius: 8px;
+  border-radius: var(--app-radius-8);
   background: rgba(var(--ion-color-primary-rgb), 0.08);
   color: var(--ion-color-primary);
   font-size: 0.76rem;
@@ -879,10 +923,16 @@ export default defineComponent({
 
 .detail-distance {
   padding: 4px 7px;
-  border-radius: 7px;
+  border-radius: var(--app-radius-8);
   background: rgba(var(--ion-color-primary-rgb), 0.08);
   color: var(--ion-color-primary);
   font-weight: 700;
+}
+
+.trip-value-label {
+  margin-right: 4px;
+  color: var(--app-text-muted, #66736b);
+  font-weight: 500;
 }
 
 .grid-container {
@@ -971,15 +1021,14 @@ export default defineComponent({
   z-index: 10;
 }
 
-.empty-state {
-  margin: 28px 14px;
-  padding: 24px 16px;
-  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
-  border-radius: 16px;
-  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.04));
-  color: var(--app-text-muted, #66736b);
-  font-size: 0.9rem;
-  text-align: center;
+.trip-empty-card {
+  margin: 14px;
+}
+
+.trip-empty-card :deep(.app-empty-state) {
+  min-height: 0;
+  margin: 0;
+  padding: 20px 16px;
 }
 
 .Total-Lable {
@@ -1008,9 +1057,9 @@ export default defineComponent({
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
   border-top-width: 3px;
   border-top-color: var(--ion-color-primary);
-  border-radius: 14px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 4px 12px rgba(20, 54, 38, 0.045);
+  box-shadow: none;
   text-align: left;
 }
 

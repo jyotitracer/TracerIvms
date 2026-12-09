@@ -3,11 +3,22 @@
 <ion-content class="safe-bottom" :scroll-y="false">
     <!-- Attach the ref to the map container -->
 
-        <div :style="{ height: mapFabContainerHeight }" class="map-fab-container-full">
+        <div class="map-fab-container-full">
         <div ref="mapContainer" class="map-container">
           <div id="map"></div> 
        </div>
-  
+
+       <!-- Fleet view feedback -->
+       <div v-if="mapLoaded" class="vehicle-count-pill" role="status">
+         {{ visibleVehicleCount }} {{ visibleVehicleCount === 1 ? 'vehicle' : 'vehicles' }}
+       </div>
+
+       <div v-if="mapLoaded && visibleVehicleCount === 0" class="map-empty-state" role="status">
+         <ion-icon :icon="carOutline" aria-hidden="true"></ion-icon>
+         <p>No vehicles in this view</p>
+         <span>Change the vehicle group or clear the search.</span>
+       </div>
+
   
        
         <!-- Display InfoBoxSummaryTrip over the map -->
@@ -31,7 +42,7 @@
     <!-- 🔘 Button to open popup -->
 
         <!-- FAB BUTTON -->
-<ion-fab slot="fixed" vertical="bottom" horizontal="start" style="bottom: 30px;">
+<ion-fab slot="fixed" vertical="bottom" horizontal="start" class="map-tools-fab">
   <ion-fab-button @click="toggleFab">
         <ion-icon :icon="fabIcon" style="color: white;"></ion-icon>
 
@@ -45,6 +56,17 @@
 
     
 <div class="fab-popup" :class="{ open: isFabOpen }">
+
+        <div class="fab-popup-header">
+          <ion-button
+            class="fab-popup-close"
+            fill="clear"
+            aria-label="Close map tools menu"
+            @click="toggleFab"
+          >
+            <ion-icon :icon="closeOutline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
 
         <!-- Show Trip -->
         <div class="menu-item active" @click="navigateToPage('1')">
@@ -186,8 +208,14 @@
         </ion-grid>
       </div>
     </div>
+      <!-- Single point trip: start and end are the same, so no playback controls. -->
+      <div class="single-point-trip-message" v-if="isSinglePointTrip">
+        <ion-icon :icon="informationCircleOutline"></ion-icon>
+        <span>Start and end point are the same. No trip available to play.</span>
+      </div>
+
       <!-- New Play/Pause Section -->
-      <div class="play-pause-section" v-if="isLoadPath" :style="{ height: playPauseSection }">
+      <div class="play-pause-section" v-if="isLoadPath && !isSinglePointTrip">
         <div class="first-div">
         <ion-button
          @click="togglePlayPause"
@@ -289,7 +317,7 @@ ion-fab-button {
   --background: var(--ion-color-primary);
   --background-hover: var(--ion-color-primary-shade);
   --background-activated: var(--ion-color-primary-shade);
-  --box-shadow: 0 8px 22px rgba(var(--ion-color-primary-rgb), 0.3);
+  --box-shadow: none;
 }
 
 .fab-popup {
@@ -302,9 +330,9 @@ ion-fab-button {
   overscroll-behavior: contain;
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 22px;
-  padding: 10px;
-  box-shadow: 0 18px 42px rgba(19, 53, 36, 0.2);
+  border-radius: var(--app-radius-16);
+  padding: 8px 10px;
+  box-shadow: none;
   transform: translateY(20px) scale(0.9);
   opacity: 0;
   pointer-events: none;
@@ -319,6 +347,41 @@ ion-fab-button {
   pointer-events: auto;
 }
 
+/* Close control pinned to the top-right of the floating tools menu. */
+.fab-popup-header {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  justify-content: flex-end;
+  margin: -8px -10px 14px;
+  padding: 2px 6px 0 10px;
+  background: var(--app-surface);
+  border-radius: var(--app-radius-16) var(--app-radius-16) 0 0;
+}
+
+.fab-popup-close {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --color: var(--app-text-muted);
+  --box-shadow: none;
+}
+
+.fab-popup-close ion-icon {
+  font-size: 20px;
+  color: var(--app-text-muted);
+}
+
 
 /* Menu Item */
 .menu-item {
@@ -327,7 +390,7 @@ ion-fab-button {
   gap: 12px;
   min-height: 48px;
   padding: 10px 12px;
-  border-radius: 14px;
+  border-radius: var(--app-radius-16);
   margin-bottom: 3px;
   font-size: 0.88rem;
   font-weight: 600;
@@ -418,16 +481,87 @@ ion-fab-button {
     --padding-top: 0;
 
   }
+
+  /* Make the map and the show-trip panel share the available height so the
+     panel is never pushed below the screen on short/Android viewports. */
+  ion-content.safe-bottom::part(scroll) {
+    display: flex;
+    flex-direction: column;
+    /* Reserve the Android gesture/navigation bar inside the scroll area so
+       the bottom controls are never drawn behind it on edge-to-edge screens. */
+    height: 100%;
+    padding-bottom: env(safe-area-inset-bottom, 0px) !important;
+    margin-bottom: 0 !important;
+    box-sizing: border-box;
+  }
   
   .modelclass{
-     border-radius: 20px 20px 0 0;
+     border-radius: var(--app-radius-24) var(--app-radius-24) 0 0;
       margin: 5px;
-   box-shadow: 0 -4px 16px rgba(0,0,0,0.15);
+   box-shadow: var(--app-card-shadow-raised);
   }
   
   .map-container {
   height: calc(100%); /* adjust 120px for controls */
 }
+
+  /* Fleet count and empty view feedback */
+  .vehicle-count-pill {
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    z-index: 6;
+    padding: 5px 12px;
+    border: 1px solid rgba(var(--ion-color-primary-rgb), 0.16);
+    border-radius: var(--app-radius-pill);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--app-brand-700, #14532d);
+    font-size: 0.75rem;
+    font-weight: 650;
+    pointer-events: none;
+  }
+
+  .map-empty-state {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    width: min(320px, calc(100% - 32px));
+    padding: 18px 20px;
+    transform: translate(-50%, -50%);
+    border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
+    border-radius: var(--app-radius-16, 16px);
+    background: rgba(255, 255, 255, 0.96);
+    box-shadow: var(--app-card-shadow-raised, 0 8px 24px rgba(19, 53, 36, 0.12));
+    color: var(--app-text-muted, #68756f);
+    text-align: center;
+    pointer-events: none;
+  }
+
+  .map-empty-state ion-icon {
+    font-size: 40px;
+    color: var(--ion-color-primary);
+  }
+
+  .map-empty-state p {
+    margin: 0;
+    color: var(--ion-text-color);
+    font-size: 0.95rem;
+    font-weight: 650;
+  }
+
+  .map-empty-state span {
+    font-size: 0.8rem;
+  }
+
+  .map-tools-fab {
+    bottom: calc(84px + env(safe-area-inset-bottom));
+  }
 
   
   
@@ -439,11 +573,16 @@ ion-fab-button {
   .filter-section {
     background: linear-gradient(145deg, #173c2c, #102d21);
     position: relative;
+    /* Never let the panel grow past the viewport; scroll inside if needed. */
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
     z-index: 5;
     margin-top: 5px;
 
     padding: 8px 8px 12px;
-    border-radius: 16px 16px 0 0;
+    border-radius: var(--app-radius-16) var(--app-radius-16) 0 0;
     color: #ffffff;
     box-shadow: 0 -8px 24px rgba(8, 30, 20, 0.2);
   }
@@ -459,7 +598,10 @@ ion-fab-button {
   
   .map-fab-container-full {
     position: relative;
-    height: 100%;
+    flex: 1 1 auto;
+    min-height: 0;
+    /* Override the inline height from mapFabContainerHeight so flex can size it. */
+    height: auto !important;
   }
   
 
@@ -486,7 +628,7 @@ ion-fab-button {
     color: white;
     background-color: rgba(15, 23, 42, 0.85); backdrop-filter: blur(8px);
     padding: 4px 4px 4px 4px;
-    border-radius: 4px;
+    border-radius: var(--app-radius-8);
     white-space: nowrap;       /* Prevent the label from breaking into a new line */
     /* Remove or increase max-width if needed */
     max-width: 300px;          /* Increase max-width to fit longer text */
@@ -499,20 +641,14 @@ ion-fab-button {
   
   ion-icon {
     font-size: 24px;
-    color:#00875A;
+    color: var(--ion-color-primary);
   }
   
-  
-  
-  .gm-ui-hover-effect > img {
-    width: 100% !important;    /* Make sure the image inside the button scales accordingly */
-    height: 100% !important;
-  }
   
   
   .data-section {
     padding: 10px;
-    background-color: #ffffff; border-radius: 16px; margin: 8px 12px; border: 1px solid rgba(226, 232, 240, 0.9); box-shadow: 0 4px 18px rgba(0, 30, 60, 0.04);
+    background-color: var(--app-surface); border-radius: var(--app-radius-16); margin: 8px 12px; border: 1px solid var(--app-border); box-shadow: var(--app-card-shadow-content);
   }
   
   .vehicle-info {
@@ -560,34 +696,65 @@ ion-fab-button {
     padding-bottom: 1px;
   }
   
+  .single-point-trip-message {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    padding: 14px 12px;
+    box-sizing: border-box;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    color: rgba(255, 255, 255, 0.92);
+    font-size: 0.78rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-align: center;
+  }
+
+  .single-point-trip-message ion-icon {
+    flex: 0 0 auto;
+    font-size: 20px;
+    color: #58d49b;
+  }
+
   .play-pause-section {
     display:flex;
     align-items: center;
+    /* Keep Summary and Trip Info beside the sliders; shrink the slider column instead. */
+    flex-wrap: nowrap;
     width: 100%; /* Set width to 100% to ensure it takes full width */
-    gap: 7px;
+    gap: 6px;
     padding: 5px 4px 8px;
     box-sizing: border-box;
     border-top: 1px solid rgba(255, 255, 255, 0.12);
+    /* Let the progress/speed rows grow instead of clipping on small screens. */
+    height: auto !important;
+    min-height: 85px;
   }
   
   .progress-bar,
   .speed-progress-bar {
-    flex-grow: 1; /* This will make the progress bar take the remaining width */
-    margin-left: 10px; /* Add space between the label and progress bar */
+    /* Shrink with the available space instead of pushing Trip Info off-screen. */
+    flex: 1 1 auto;
+    min-width: 0;
+    width: 100%;
+    margin-left: 6px; /* Add space between the label and progress bar */
     --bar-background: rgba(255, 255, 255, 0.25);
     --bar-background-active: #58d49b;
     --bar-height: 4px;
     --knob-background: #58d49b;
     --knob-size: 18px;
-  
+
   }
   .trip-info-section {
     display: flex;
+    flex: 0 0 auto;
     flex-direction: column;
     justify-content: center;
     gap: 4px;
-    margin: 0 3px 0 0;
-    padding-left: 8px;
+    margin: 0 2px 0 0;
+    padding-left: 6px;
     border-left: 1px solid rgba(255, 255, 255, 0.18);
     white-space: nowrap;
   }
@@ -596,12 +763,12 @@ ion-fab-button {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 7px;
-    min-width: 76px;
+    gap: 6px;
+    min-width: 70px;
     min-height: 29px;
-    padding: 3px 6px 3px 8px;
+    padding: 3px 5px 3px 7px;
     border: 1px solid rgba(255, 255, 255, 0.16);
-    border-radius: 9px;
+    border-radius: var(--app-radius-12);
     background: rgba(255, 255, 255, 0.07);
     transition: background-color 0.15s ease, border-color 0.15s ease;
   }
@@ -651,13 +818,13 @@ ion-fab-button {
        padding: 0px;
        --min-height:30px;
        --background: rgba(255, 255, 255, 0.96);
-       --border-radius: 8px;
+       --border-radius: var(--app-radius-8);
        --inner-border-width: 0;
        --highlight-color-focused: #58d49b;
     min-height: 32px;
     margin-top: 3px;
     border: 1px solid rgba(255, 255, 255, 0.2);
-    border-radius: 8px;
+    border-radius: var(--app-radius-8);
     box-shadow: 0 2px 7px rgba(5, 25, 16, 0.12);
   }
   
@@ -673,7 +840,7 @@ ion-fab-button {
      --background-activated:var(--ion-color-primary-shade);
      --background-hover:var(--ion-color-primary-shade);
      --color: #ffffff;
-     --box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.35);
+     --box-shadow: none;
       padding: 0px;
       --padding-top: 0px; 
       --padding-bottom: 0px;
@@ -685,7 +852,7 @@ ion-fab-button {
   }
 
   .playback-label {
-    flex: 0 0 54px;
+    flex: 0 0 48px;
     color: rgba(255, 255, 255, 0.9);
     font-size: 10px;
     font-weight: 600;
@@ -715,9 +882,8 @@ ion-fab-button {
     --background:var(--ion-color-primary);
     --background-activated:var(--ion-color-primary-shade);
     --background-hover:var(--ion-color-primary-shade);
-    --border-radius: 8px;
-    --box-shadow: 0 3px 9px rgba(var(--ion-color-primary-rgb), 0.3);
-
+    --border-radius: var(--app-radius-8);
+    --box-shadow: none;
     text-transform: none;
     width: 100%;
     margin: 3px 0 0;
@@ -738,7 +904,7 @@ ion-fab-button {
     --border-color: rgba(255, 255, 255, 0.56);
     --border-color-checked: #58d49b;
     --checkmark-color: #103321;
-    --border-radius: 5px;
+    --border-radius: var(--app-radius-8);
     --size: 13px;
   }
   
@@ -761,6 +927,7 @@ ion-fab-button {
   .label-and-range {
     display: flex;
     align-items: center;
+    min-width: 0;
   }
   
   .fab-image{
@@ -770,12 +937,14 @@ ion-fab-button {
   
   
   .first-div {
+    flex: 0 0 38px;
     white-space: nowrap; /* Prevent content wrapping, ensuring width is based on content */
     margin-left: 5px;
   }
-  
+
   .second-div {
-    flex-grow: 1; /* Take up the remaining space */
+    flex: 1 1 auto; /* Take the remaining space but allow shrinking */
+    min-width: 0;
     text-align: left; /* Optional: Center text inside the second div */
     margin-right: 5px;
   
@@ -838,6 +1007,7 @@ import {
   searchOutline,
   locationOutline,
   closeOutline,
+  informationCircleOutline,
   add,
   
 } from 'ionicons/icons';
@@ -847,6 +1017,7 @@ import { MapIntervalRefresh, stopInterval1Min } from '@/services/MaprefreshServi
 
 import {
   ref,
+  computed,
   onMounted,
   onUnmounted,
   nextTick,
@@ -856,6 +1027,7 @@ import {
 import Constants from '@/common/constants';
 import { fetchData } from '@/services/ApiService';
 import storage from '@/services/storagefile';
+import { getStatusColorPalette, resolveStatusColor } from '@/services/statusColors';
 
 import { Network } from '@capacitor/network';
 import { useRoute } from 'vue-router';
@@ -870,8 +1042,9 @@ import InfoWindowDorMarker from '@/components/InfoWindowDotMarker.vue';
 
 import { createApp } from 'vue';
 
-import { format, startOfDay, formatISO } from 'date-fns';
+import { startOfDay, formatISO } from 'date-fns';
 import * as tz from "date-fns-tz";
+import { formatDateTime, formatRegistrationNumber } from '@/utils/formatters';
 
 import { selectedPage } from '@/services/userstate';
 import { loadGoogleMaps } from '@/services/googleMapsLoader';
@@ -900,7 +1073,23 @@ let mapControlDiv: HTMLDivElement | null = null;
 let navControlDiv: HTMLDivElement | null = null;
 
 const mapContainer = ref<HTMLElement | null>(null);
-const markersArray = ref<google.maps.Marker[]>([]);
+
+type FleetMarkerItem = {
+  marker: google.maps.Marker;
+  vehicle: any;
+  lat: number;
+  lng: number;
+};
+
+let fleetMarkers: FleetMarkerItem[] = [];
+let clusterMarkers: google.maps.Marker[] = [];
+let clusterInfoWindow: google.maps.InfoWindow | null = null;
+let clusterZoomListener: any = null;
+let clusterIdleListener: any = null;
+let clusterListenersRegistered = false;
+
+const visibleVehicleCount = ref(0);
+const mapLoaded = ref(false);
 let polylineRef: google.maps.Polyline | null = null;
 
 let vehicleLat: string | number | string[];
@@ -913,7 +1102,20 @@ const isSumTripObject = ref(false);
 const markersDotsArray: (never[] | google.maps.Marker)[] = [];
 const showPathOverlays: any[] = [];
 
-let currentInfoWindow = null;
+let currentInfoWindow: google.maps.InfoWindow | null = null;
+
+function hideVehicleWindowControls() {
+  if (mapControlDiv) mapControlDiv.style.display = 'none';
+  if (navControlDiv) navControlDiv.style.display = 'none';
+}
+
+function closeActiveVehicleInfoWindow() {
+  if (currentInfoWindow) {
+    currentInfoWindow.close();
+    currentInfoWindow = null;
+  }
+  hideVehicleWindowControls();
+}
 
 const isMapBusyWithRoute = ref(false);
 
@@ -924,6 +1126,179 @@ let markerMovingIcon: google.maps.Marker | null;
 let markerId1: google.maps.Marker | null;
 let markerId2: google.maps.Marker | null;
 
+/* ===========================
+   FLEET MARKER CLUSTERING
+   Dependency-free pixel clustering: markers within 52px are grouped into a
+   numbered bubble. The individual markers are restored when the user zooms in
+   or when a trip path is displayed.
+=========================== */
+
+const escapeHtml = (value: any) =>
+  String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#039;');
+
+function clearClusterMarkers() {
+  clusterMarkers.forEach((marker) => {
+    if ((window as any).google?.maps) {
+      google.maps.event.clearInstanceListeners(marker);
+    }
+    marker.setMap(null);
+  });
+  clusterMarkers = [];
+
+  if (clusterInfoWindow) {
+    clusterInfoWindow.close();
+    clusterInfoWindow = null;
+  }
+}
+
+function openClusterList(items: FleetMarkerItem[], anchor: google.maps.MVCObject) {
+  if (!newMap || items.length === 0) return;
+
+  if (clusterInfoWindow) clusterInfoWindow.close();
+
+  const content = document.createElement('div');
+  content.className = 'fleet-cluster-list';
+  content.innerHTML = `
+    <strong>${items.length} vehicles</strong>
+    ${items
+      .map(
+        (item, index) => `
+          <button type="button" data-cluster-index="${index}">
+            ${escapeHtml(formatRegistrationNumber(item.vehicle.vehicleName))}
+            <span>${escapeHtml(item.vehicle.vehicleStatus || '')}</span>
+          </button>`,
+      )
+      .join('')}
+  `;
+
+  clusterInfoWindow = new google.maps.InfoWindow({ content });
+  google.maps.event.addListener(clusterInfoWindow, 'domready', () => {
+    content.querySelectorAll<HTMLButtonElement>('button[data-cluster-index]').forEach((button) => {
+      button.addEventListener('click', () => {
+        const item = items[Number(button.dataset.clusterIndex)];
+        if (!item || !newMap) return;
+
+        clusterInfoWindow?.close();
+        newMap.panTo({ lat: item.lat, lng: item.lng });
+        newMap.setZoom(Math.max((newMap.getZoom() ?? 0) + 2, 17));
+        item.marker.setMap(newMap);
+        window.setTimeout(() => google.maps.event.trigger(item.marker, 'click'), 200);
+      });
+    });
+  });
+  clusterInfoWindow.open({ anchor, map: newMap });
+}
+
+function refreshFleetClusters() {
+  const map = newMap;
+  if (!map) return;
+
+  if (fleetMarkers.length === 0) {
+    clearClusterMarkers();
+    return;
+  }
+
+  const projection = map.getProjection();
+  if (!projection) return;
+
+  clearClusterMarkers();
+
+  // While a trip path is visible, keep every vehicle marker visible so the
+  // route and its dots remain readable.
+  if (ishowPath.value) {
+    fleetMarkers.forEach(({ marker }) => marker.setMap(map));
+    return;
+  }
+
+  const zoom = map.getZoom() ?? 0;
+  const scale = Math.pow(2, zoom);
+  const clusterRadiusPx = 52;
+
+  const projected = fleetMarkers.map((item) => {
+    const point = projection.fromLatLngToPoint(new google.maps.LatLng(item.lat, item.lng));
+    return { item, x: point.x * scale, y: point.y * scale };
+  });
+
+  const clusters: { items: FleetMarkerItem[]; x: number; y: number }[] = [];
+  projected
+    .slice()
+    .sort((left, right) => left.x - right.x || left.y - right.y)
+    .forEach((point) => {
+      const cluster = clusters.find(
+        (candidate) => Math.hypot(candidate.x - point.x, candidate.y - point.y) <= clusterRadiusPx,
+      );
+
+      if (cluster) {
+        cluster.items.push(point.item);
+        const count = cluster.items.length;
+        cluster.x = (cluster.x * (count - 1) + point.x) / count;
+        cluster.y = (cluster.y * (count - 1) + point.y) / count;
+      } else {
+        clusters.push({ items: [point.item], x: point.x, y: point.y });
+      }
+    });
+
+  clusters.forEach((cluster) => {
+    if (cluster.items.length === 1) {
+      cluster.items[0].marker.setMap(map);
+      return;
+    }
+
+    cluster.items.forEach(({ marker }) => marker.setMap(null));
+
+    const position = projection.fromPointToLatLng(
+      new google.maps.Point(cluster.x / scale, cluster.y / scale),
+    );
+    const bounds = new google.maps.LatLngBounds();
+    cluster.items.forEach(({ lat, lng }) => bounds.extend({ lat, lng }));
+
+    const northEast = bounds.getNorthEast();
+    const southWest = bounds.getSouthWest();
+    const sameLocation =
+      Math.abs(northEast.lat() - southWest.lat()) < 0.00001 &&
+      Math.abs(northEast.lng() - southWest.lng()) < 0.00001;
+
+    const clusterMarker = new google.maps.Marker({
+      position,
+      map,
+      title: `${cluster.items.length} vehicles`,
+      zIndex: 500,
+      icon: {
+        path: google.maps.SymbolPath.CIRCLE,
+        scale: 13,
+        fillColor: '#0B6B4F',
+        fillOpacity: 0.95,
+        strokeColor: '#FFFFFF',
+        strokeWeight: 2,
+      },
+      label: {
+        text: String(cluster.items.length),
+        color: '#FFFFFF',
+        fontSize: '11px',
+        fontWeight: '700',
+      },
+    });
+
+    clusterMarker.addListener('click', () => {
+      if (zoom >= 18 || sameLocation) {
+        openClusterList(cluster.items, clusterMarker);
+        return;
+      }
+      if (!bounds.isEmpty()) {
+        map.fitBounds(bounds, { top: 90, right: 56, bottom: 120, left: 56 });
+      } else {
+        map.setZoom(Math.min(20, zoom + 2));
+      }
+    });
+
+    clusterMarkers.push(clusterMarker);
+  });
+}
 
 /* ===========================
    INTERVAL / FLAGS
@@ -948,6 +1323,13 @@ const isDateTimeValid = ref(true);
 const ishowPath = ref(false);
 const isMarkerShowPath = ref(false);
 const isLoadPath = ref(false);
+
+// A trip with a single GPS point has the same start and end location, so
+// playback controls make no sense. Keep the point on the map, but show a
+// message instead of the progress/play controls.
+const isSinglePointTrip = computed(
+  () => isLoadPath.value && historyarray.value.length === 1
+);
 
 const fromDateTime = ref('');
 const toDateTime = ref('');
@@ -1043,32 +1425,6 @@ const userTimeZone = ref('Asia/Kolkata');
     IonCheckbox
   },
 
-  computed: {
-    mapFabContainerHeight() {
-      let height = "100%";
-
-      if (isLoadPath.value) {
-        if (isMarkerShowPath.value) {
-          height = `calc(${height} - 160px)`;
-        } else {
-          height = `calc(${height} - 140px)`;
-        }
-      } else if (ishowPath.value && isMarkerShowPath.value) {
-        height = `calc(${height} - 90px)`;
-      }
-
-      return height;
-    },
-
-    playPauseSection() {
-      if (isMarkerShowPath.value) {
-        return `calc(85px)`;
-      } else {
-        return `calc(120px)`;
-      }
-    }
-  },
-
   setup() {
     const route = useRoute();
 
@@ -1136,7 +1492,7 @@ const userTimeZone = ref('Asia/Kolkata');
               });
               await loading.present();
               await processAnimation(2);
-              canPlay.value = true;
+              canPlay.value = historyarray.value.length > 1;
               await loading.dismiss();
             }
           } catch (err) {
@@ -1180,6 +1536,16 @@ const userTimeZone = ref('Asia/Kolkata');
     =========================== */
 
     onUnmounted(() => {
+      clusterZoomListener?.remove?.();
+      clusterIdleListener?.remove?.();
+      clusterZoomListener = null;
+      clusterIdleListener = null;
+      clusterListenersRegistered = false;
+
+      clearClusterMarkers();
+      fleetMarkers.forEach(({ marker }) => marker.setMap(null));
+      fleetMarkers = [];
+
       if (mapRef.value) {
         mapRef.value = null;
       }
@@ -1223,6 +1589,9 @@ const userTimeZone = ref('Asia/Kolkata');
   homeOutline,searchOutline,
   settingsOutline,
   carOutline,locationOutline,
+  informationCircleOutline,
+      visibleVehicleCount,
+      mapLoaded,
       mapContainer,
       navigateToPage,
       closeShowPath,
@@ -1230,6 +1599,7 @@ const userTimeZone = ref('Asia/Kolkata');
       ishowPath,
       isMarkerShowPath,
       isLoadPath,
+      isSinglePointTrip,
 
       moveCameraToLocation,
       MapDisplay,
@@ -1681,10 +2051,10 @@ const saveDateTime = () => {
 
   if (dateType.value === "from") {
     fromDateTime.value = selectedDateTime.value;
-    fromDateTimeFormatted.value = format(new Date(selectedDateTime.value), "dd/MM/yyyy HH:mm");
+    fromDateTimeFormatted.value = formatDateTime(selectedDateTime.value);
   } else {
     toDateTime.value = selectedDateTime.value;
-    toDateTimeFormatted.value = format(new Date(selectedDateTime.value), "dd/MM/yyyy HH:mm");
+    toDateTimeFormatted.value = formatDateTime(selectedDateTime.value);
   }
 
   validateDateTime();
@@ -1771,6 +2141,8 @@ const closeShowPath = (count: number) => {
     markersDotsArray.forEach((marker: google.maps.Marker) => marker?.setMap?.(null));
   }
   markersDotsArray.length = 0;
+
+  refreshFleetClusters();
 };
      
 
@@ -1820,11 +2192,10 @@ async function MapDisplay() {
     await nextTick();
     
  // 🔴 Remove old markers
-if (markersArray.value && markersArray.value.length > 0) {
-  markersArray.value.forEach((marker: google.maps.Marker) => {
-    marker.setMap(null);
-  });
-  markersArray.value = [];
+clearClusterMarkers();
+if (fleetMarkers.length > 0) {
+  fleetMarkers.forEach(({ marker }) => marker.setMap(null));
+  fleetMarkers = [];
 }
 if (!ishowPath.value) {
   showPathOverlays.forEach((overlay: any) => {
@@ -1899,6 +2270,12 @@ if (!ishowPath.value) {
 
         mapRef.value = newMap;
 
+        if (!clusterListenersRegistered && mapRef.value) {
+          clusterZoomListener = mapRef.value.addListener('zoom_changed', () => refreshFleetClusters());
+          clusterIdleListener = mapRef.value.addListener('idle', () => refreshFleetClusters());
+          clusterListenersRegistered = true;
+        }
+
         if (storedMapType) {
           mapRef.value?.setMapTypeId(storedMapType);
         }
@@ -1937,6 +2314,8 @@ if (!ishowPath.value) {
 
       const storedGroupData = await storage.get(Constants.storageValue.Key_GroupAPI);
 
+      selectedItems.value = [];
+
       if (storedGroupData && storedGroupData.length > 0) {
 
         const storedGroups = await storage.get(Constants.storageValue.key_Map_GroupWithStatus);
@@ -1968,17 +2347,34 @@ if (!ishowPath.value) {
         );
       }
 
-      const vehicleStatusColorData = await storage.get('VehicleStatusColor');
+      let vehicleStatusColorData = (await storage.get('VehicleStatusColor')) || [];
+
+      // Older stored status lists do not contain the GPS-offline status (6).
+      // Add it once so vehicles reporting "Offline No Gps" remain on the map.
+      if (!vehicleStatusColorData.some((statusData: any) => String(statusData?.id) === '6')) {
+        vehicleStatusColorData = [
+          ...vehicleStatusColorData,
+          {
+            status: 'Offline No GPS',
+            key: 'OFFLINE_NO_GPS',
+            color: '#a9a9a9',
+            id: '6',
+            isEnabled: true,
+          },
+        ];
+        await storage.set('VehicleStatusColor', vehicleStatusColorData);
+      }
 
       const filteredVehicles = selectedItems.value.filter(item => {
         const matchingStatus = vehicleStatusColorData.find(
           (statusData: { id: any; isEnabled: boolean }) =>
-            statusData.id === item.status && statusData.isEnabled === true
+            String(statusData.id) === String(item.status) && statusData.isEnabled === true
         );
         return matchingStatus !== undefined;
       });
 
       // --- MARKERS ---
+      const fleetBounds = new google.maps.LatLngBounds();
       filteredVehicles.forEach(async (vehicle) => {
 
               isFirstTimeDataCall=false;
@@ -1987,6 +2383,9 @@ if (!ishowPath.value) {
         const Lat = parseFloat(vehicle.lat);
         const Lng = parseFloat(vehicle.lon);
         const initialCenter = { lat: Lat, lng: Lng };
+        if (Number.isFinite(Lat) && Number.isFinite(Lng)) {
+          fleetBounds.extend(initialCenter);
+        }
 
         const markerColor = vehicle.vehicleColor || '#FF0000';
 
@@ -2006,23 +2405,19 @@ if (!ishowPath.value) {
 
        
 
-        markersArray.value.push(markerId);
-
-        const styleElement = document.createElement('style');
-        styleElement.textContent = `
-          .gm-style .gm-style-iw-c{ max-width:100%!important; }
-          .gm-ui-hover-effect{
-            width:30px!important;
-            height:30px!important;
-            right:5px!important;
-            top:5px!important;
-          }
-        `;
-        document.head.appendChild(styleElement);
+        fleetMarkers.push({ marker: markerId, vehicle, lat: Lat, lng: Lng });
 
         const infoWindomarker = new google.maps.InfoWindow();
 
         const infoWindowContainer = document.createElement('div');
+
+        const closeVehicleInfoWindow = () => {
+          infoWindomarker.close();
+          hideVehicleWindowControls();
+          if (currentInfoWindow === infoWindomarker) {
+            currentInfoWindow = null;
+          }
+        };
 
         const app = createApp(InfoWindowMapMarker, {
           vehicleData: vehicle,
@@ -2031,24 +2426,37 @@ if (!ishowPath.value) {
             fromDateTime.value = startOfDay(new Date(vehicleData.rec_dt));
             toDateTime.value = new Date(vehicleData.rec_dt);
 
-            fromDateTimeFormatted.value = format(new Date(fromDateTime.value), 'dd/MM/yyyy HH:mm');
-            toDateTimeFormatted.value = format(new Date(toDateTime.value), 'dd/MM/yyyy HH:mm');
+            fromDateTimeFormatted.value = formatDateTime(fromDateTime.value);
+            toDateTimeFormatted.value = formatDateTime(toDateTime.value);
 
             selectedVehNo.value = vehicleData.vehicleId;
 
             ishowPath.value = true;
             isMarkerShowPath.value = true;
+            refreshFleetClusters();
 
-            infoWindomarker.close();
-          }
+            closeVehicleInfoWindow();
+          },
+          onClose: closeVehicleInfoWindow
         });
 
         app.mount(infoWindowContainer);
         infoWindomarker.setContent(infoWindowContainer);
 
-        let currentInfoWindow: google.maps.InfoWindow | null = null;
-        let currentNavControlDiv: HTMLDivElement | null = null;
-        let currentMapControlDiv: HTMLDivElement | null = null;
+        // Strip the native Google InfoWindow chrome so only the custom card shows.
+        google.maps.event.addListener(infoWindomarker, 'domready', () => {
+          const bubble = infoWindowContainer.closest('.gm-style-iw-c') as HTMLElement | null;
+          if (!bubble) return;
+          bubble.classList.add('vehicle-info-window');
+          bubble.parentElement?.classList.add('vehicle-info-window-host');
+        });
+
+        google.maps.event.addListener(infoWindomarker, 'closeclick', () => {
+          hideVehicleWindowControls();
+          if (currentInfoWindow === infoWindomarker) {
+            currentInfoWindow = null;
+          }
+        });
 
         markerId.addListener('click', () => {
 
@@ -2062,12 +2470,11 @@ if (!ishowPath.value) {
             closeShowPath(1);
           }
 
+          closeActiveVehicleInfoWindow();
+
           if (navControlDiv && mapControlDiv) {
             navControlDiv.style.display = 'block';
             mapControlDiv.style.display = 'block';
-
-            currentNavControlDiv = navControlDiv;
-            currentMapControlDiv = mapControlDiv;
 
             const lat = markerId.getPosition().lat();
             const lng = markerId.getPosition().lng();
@@ -2088,28 +2495,29 @@ if (!ishowPath.value) {
 
           currentInfoWindow = infoWindomarker;
 
-          if (currentInfoWindow && currentInfoWindow !== infoWindomarker) {
-            currentInfoWindow.close();
-          }
-
-          infoWindomarker.addListener('closeclick', () => {
-
-            if (currentNavControlDiv) {
-              currentNavControlDiv.style.display = 'none';
-              currentNavControlDiv = null;
-            }
-
-            if (currentMapControlDiv) {
-              currentMapControlDiv.style.display = 'none';
-              currentMapControlDiv = null;
-            }
-
-            currentInfoWindow = null;
-          });
-
         });
 
       });
+
+      visibleVehicleCount.value = filteredVehicles.length;
+      mapLoaded.value = true;
+      refreshFleetClusters();
+
+      // Fit the fleet on first open so every available vehicle is visible,
+      // but never override an explicit vehicle or landmark target.
+      const hasExplicitTarget =
+        (!isNaN(parseFloat(vehicleLat as any)) && parseFloat(vehicleLat as any) !== 0) ||
+        (!isNaN(parseFloat(vehicleLon as any)) && parseFloat(vehicleLon as any) !== 0);
+
+      if (newMap && !hasExplicitTarget && !fleetBounds.isEmpty()) {
+        if (filteredVehicles.length === 1) {
+          newMap.setCenter(fleetBounds.getCenter());
+          newMap.setZoom(Math.max(13, newMap.getZoom() ?? 0));
+        } else {
+          newMap.fitBounds(fleetBounds, { top: 80, right: 48, bottom: 120, left: 48 });
+        }
+        refreshFleetClusters();
+      }
 
       // If valid lat/lon are passed, move camera to that location
     if (
@@ -2121,6 +2529,7 @@ if (!ishowPath.value) {
       await moveCameraToLocation(vehicleLat, vehicleLon, 16);
       vehicleLat = NaN;
       vehicleLon = NaN;
+      refreshFleetClusters();
     }
 
     // Check if there is a history array to process animation
@@ -2135,7 +2544,7 @@ if (!ishowPath.value) {
 
       await loading.present();
       await processAnimation(2);
-      canPlay.value = true;
+      canPlay.value = historyarray.value.length > 1;
 
       loading.dismiss();
     } else {
@@ -2418,12 +2827,15 @@ async function CallOnlyAPI(): Promise<void> {
   console.log("Called from map");
 
   let loading: HTMLIonLoadingElement | null = null;
+  let loadingPresented = false;
 
   try {
     // Show loading spinner
     loading = await loadingController.create({ backdropDismiss: true });
-    if(isFirstTimeDataCall)
-    await loading.present();
+    if(isFirstTimeDataCall) {
+      await loading.present();
+      loadingPresented = true;
+    }
 
     const params = {}; // API params
     const response = await fetchData(Constants.CONT.Mobile_Contro, Constants.CMD.req_all_veh, params);
@@ -2513,7 +2925,9 @@ async function CallOnlyAPI(): Promise<void> {
   } catch (error) {
     console.error('Error in CallOnlyAPI:', error);
   } finally {
-    if (loading) await loading.dismiss();
+    // The first load is done; later background refreshes must stay silent.
+    isFirstTimeDataCall = false;
+    if (loading && loadingPresented) await loading.dismiss();
   }
 }
 
@@ -2523,9 +2937,12 @@ async function processAnimation(fromwhere: number) {
     isMarkerShowPath.value = true;
   }
 
+  const statusPalette = await getStatusColorPalette();
+
   ishowPath.value = true;
   isLoadPath.value = true;
   isSumTripObject.value = true;
+  refreshFleetClusters();
   isSummaryChecked.value = true;
   isTripInfoChecked.value = true;
 
@@ -2610,7 +3027,7 @@ async function processAnimation(fromwhere: number) {
     // Snap raw GPS point to the nearest point on the OSRM road route
     const s1 = findNearestPointOnRoute(historyarray.value[i].lat, historyarray.value[i].lon);
 
-    // Start marker (A) — do NOT push to markersArray; handled exclusively by markerId1
+    // Start marker (A) — do NOT push to fleetMarkers; handled exclusively by markerId1
     if (i == 0) {
       markerId1 = new google.maps.Marker({
         position: s1,
@@ -2622,7 +3039,7 @@ async function processAnimation(fromwhere: number) {
       newMap?.setZoom(16);
     }
 
-    // End marker (B) — do NOT push to markersArray; handled exclusively by markerId2
+    // End marker (B) — do NOT push to fleetMarkers; handled exclusively by markerId2
     if (i == historyarray.value.length - 1) {
       markerId2 = new google.maps.Marker({
         position: s1,
@@ -2635,7 +3052,7 @@ async function processAnimation(fromwhere: number) {
     // Dot marker based on event type
     let dot_marker: google.maps.Marker;
     const evt = historyarray.value[i].event_type;
-    dot_marker = createDotMarker(s1, getDotColor(evt));
+    dot_marker = createDotMarker(s1, getDotColor(evt, statusPalette));
     showPathOverlays.push(dot_marker);
 
     // Mount InfoWindow Vue component
@@ -2657,18 +3074,9 @@ async function processAnimation(fromwhere: number) {
   }
 }
 
-// Helper: return dot color based on GPS event type
-// Moving (1)=green, Idle (2)=orange, Stopped (3)=red, NoGPS/NoData=dark gray
-function getDotColor(eventType: string): string {
-  switch (eventType) {
-    case Constants.eventType.Event_Type_Moving:      return '#00C853'; // green
-    case Constants.eventType.Event_Type_Idel:        return '#FF6D00'; // orange
-    case Constants.eventType.Event_Type_Stopped:     return '#D50000'; // red
-    case Constants.eventType.Event_Type_IG_ON_NoGPS: return '#546E7A'; // blue-gray
-    case Constants.eventType.Event_Type_IG_OFF_NoGPS:return '#546E7A'; // blue-gray
-    case Constants.eventType.Event_Type_NoData:      return '#9E9E9E'; // gray
-    default:                                         return '#9E9E9E'; // gray
-  }
+// Status colours come from the API palette; event types are mapped to statuses.
+function getDotColor(eventType: string, palette: Awaited<ReturnType<typeof getStatusColorPalette>>): string {
+  return resolveStatusColor(palette, eventType);
 }
 
 // Helper function to create dot markers
@@ -2698,14 +3106,15 @@ async function CallTripPath() {
     loading = await loadingController.create({ backdropDismiss: false });
     await loading.present();
 
-    const fromdateString = fromDateTimeFormatted.value;
-    const todateString = toDateTimeFormatted.value;
+    const fromdateObject = fromDateTime.value ? new Date(fromDateTime.value) : null;
+    const todateObject = toDateTime.value ? new Date(toDateTime.value) : null;
 
-    const [day1, month1, year1, hour1, minute1] = fromdateString.match(/\d+/g)!;
-    const [day2, month2, year2, hour2, minute2] = todateString.match(/\d+/g)!;
-
-    const fromdateObject = new Date(+year1, +month1 - 1, +day1, +hour1, +minute1);
-    const todateObject = new Date(+year2, +month2 - 1, +day2, +hour2, +minute2);
+    if (!fromdateObject || !todateObject
+      || Number.isNaN(fromdateObject.getTime())
+      || Number.isNaN(todateObject.getTime())) {
+      showToastMessage('Select a valid from and to date.', 'danger');
+      return;
+    }
 
     const params = {
       veh_id: selectedVehNo.value,
@@ -2736,16 +3145,35 @@ async function CallTripPath() {
                canPlay.value = true;
 
 
-      } else if (responsejson.arr_data.length == 1) {
-        showToastMessage("Start and end location getting same.");
+      } else if (responsejson.arr_data && responsejson.arr_data.length == 1) {
+        // Single GPS point: start and end are the same location. Keep the
+        // point on the map, but hide the playback controls and show a message.
+        processTripData(responsejson.arr_data);
+
+        if (historyarray.value.length === 0) {
+          showToastMessage("No trip data available for the selected period.", 'medium');
+        } else {
+          closeShowPath(2);
+          canPlay.value = false;
+
+          await processAnimation(1);
+        }
+      } else {
+        showToastMessage("No trip data available for the selected period.", 'medium');
       }
+    } else if (response.status == 204) {
+      // ApiService already surfaced "No data available." for this response.
+      closeShowPath(2);
     } else if (response.status == 401) {
       console.error("Unauthorized:", responsejson.message);
+      showToastMessage("Your session has expired. Please sign in again.", 'danger');
     } else {
       console.error("Empty response data");
+      showToastMessage("Unable to load trip data. Please try again.", 'danger');
     }
   } catch (error) {
     console.error("Error in CallTripPath:", error);
+    showToastMessage("Unable to load the trip path. Please try again.", 'danger');
   } finally {
     if (loading) await loading.dismiss();
   }

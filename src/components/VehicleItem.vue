@@ -9,10 +9,10 @@
            
            <div class="vehicle-details">
               <div class="vehicle-heading">
-                <div class="vehicle-number">{{ vehicle.vehname }}</div>
+                <div class="vehicle-number">{{ displayVehicleNo }}</div>
                 <div class="vehicle-status" :style="{ color: vehicle.vehColor, borderColor: vehicle.vehColor }">
                   <ion-icon :icon="statusIcon" aria-hidden="true" />
-                  <span>{{ vehicle.vehstatus }}</span>
+                  <span>{{ normalizeStatusLabel(vehicle.vehstatus) }}</span>
                 </div>
               </div>
             </div>
@@ -41,6 +41,7 @@
 import { defineComponent } from 'vue';
 import { IonItem, IonGrid, IonRow, IonCol, IonIcon } from '@ionic/vue';
 import { navigateOutline, pauseCircleOutline, stopCircleOutline, ellipseOutline } from 'ionicons/icons';
+import { formatRegistrationNumber, normalizeStatusLabel } from '@/utils/formatters';
 
 export default defineComponent({
   name: 'VehicleItem',
@@ -54,6 +55,12 @@ export default defineComponent({
   },
  
   computed: {
+    normalizeStatusLabel() {
+      return normalizeStatusLabel;
+    },
+    displayVehicleNo() {
+      return formatRegistrationNumber(this.vehicle.vehname || this.vehicle.veh_no || '');
+    },
     statusIcon() {
       switch (String(this.vehicle.status)) {
         case '1':
@@ -90,7 +97,7 @@ export default defineComponent({
   --inner-padding-end: 0;
   margin: 8px 14px;
   border: 1px solid var(--app-border);
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   box-shadow: 0 4px 14px rgba(19, 53, 36, 0.06);
   overflow: hidden;
 }
@@ -156,7 +163,7 @@ export default defineComponent({
   gap: 4px;
   padding: 4px 8px;
   border: 1px solid;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: var(--app-surface);
   font-size: 0.7rem;
   font-weight: 600;

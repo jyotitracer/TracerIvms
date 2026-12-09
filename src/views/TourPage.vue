@@ -56,6 +56,12 @@
   </ion-page>
 </template>
 
+<script lang="ts">
+// Shared across mounts: show the spinner only for this page's first data
+// request in the current app session, not every time the page is opened.
+let isFirstTimeDataCall = true;
+</script>
+
 <script setup lang="ts">
 import { Swiper, SwiperSlide } from 'swiper/vue';
 import { Pagination } from 'swiper/modules';
@@ -116,7 +122,10 @@ const fetchSlidesData = async () => {
 
   loadingController.create({ message: 'Loading...' })
         .then((loading) => {
-         loading.present();
+          // Show the spinner only for the first data request.
+          if (isFirstTimeDataCall) {
+            loading.present();
+          }
      // Show loading spinner
 
           const params = {
@@ -139,8 +148,11 @@ const fetchSlidesData = async () => {
               console.error('Error fetching vehicle status color:', error);
             })
             .finally(() => {
-loading.dismiss();  
-  
+              if (isFirstTimeDataCall) {
+                loading.dismiss();
+                // The first request has finished; later refreshes stay silent.
+                isFirstTimeDataCall = false;
+              }
             });
         })
         .catch((error) => {
@@ -242,7 +254,7 @@ const next = () => {
   width: 100%;
   max-width: 800px;
   height: 300px;
-  border-radius: 8px;
+  border-radius: var(--app-radius-8);
   margin-bottom: 10px;
 }
 

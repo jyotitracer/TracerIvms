@@ -155,8 +155,11 @@ export default defineComponent({
         console.error("Error:", error);  // Handle any errors during API call or storage operations
       })
       .finally(() => {
-         if(isFirstTimeDataCall){
-loading.dismiss();    }  // Dismiss the loading spinner once the operation completes
+        // Dismiss the loading spinner after the first API call only.
+        if (isFirstTimeDataCall) {
+          loading.dismiss();
+          isFirstTimeDataCall = false;
+        }
       });
 
   }).catch((error) => {
@@ -197,8 +200,10 @@ loading.dismiss();    }  // Dismiss the loading spinner once the operation compl
         const storedItems = await storage.get('eventItems');
 
         // Check if the count matches
-        if (storedItems) {
+        if (storedItems && storedItems.length) {
           selectedItems.value = storedItems;
+          // Cached events are already visible, so the refresh can stay silent.
+          isFirstTimeDataCall = false;
         }
         CallAPIForData();
       } else {
@@ -247,8 +252,8 @@ loading.dismiss();    }  // Dismiss the loading spinner once the operation compl
   min-width: 0;
   padding: 0;
   --background: var(--app-surface, #ffffff);
-  --border-radius: 13px;
-  --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.06);
+  --border-radius: var(--app-radius-12);
+  --box-shadow: none;
   --color: var(--ion-text-color);
   --icon-color: var(--ion-color-primary);
   --placeholder-color: var(--app-text-muted, #66736b);
@@ -261,7 +266,7 @@ loading.dismiss();    }  // Dismiss the loading spinner once the operation compl
   gap: 7px;
   padding: 0 9px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
-  border-radius: 12px;
+  border-radius: var(--app-radius-12);
   background: var(--app-surface, #ffffff);
   color: var(--app-text-muted, #66736b);
   font-size: 0.72rem;
@@ -275,16 +280,16 @@ loading.dismiss();    }  // Dismiss the loading spinner once the operation compl
 
 .event-setting-item {
   --background: var(--app-surface, #ffffff);
-  --border-radius: 13px;
+  --border-radius: var(--app-radius-12);
   --inner-padding-end: 12px;
   --padding-start: 13px;
   --min-height: 57px;
   margin: 7px 0;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-  border-radius: 13px;
-  box-shadow: 0 3px 11px rgba(20, 54, 38, 0.045);
+  border-radius: var(--app-radius-12);
+  box-shadow: none;
   color: var(--ion-text-color);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 

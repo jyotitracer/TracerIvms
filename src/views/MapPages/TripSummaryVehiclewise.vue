@@ -60,7 +60,12 @@
       <!-- Display for Today -->
       <div v-if="selectedLabel === 'Today'">
         <!-- Check if todayItems is empty -->
-        <p v-if="todayItems.length === 0" class="empty-state">Data not available</p>
+        <AppEmptyState
+          v-if="todayItems.length === 0"
+          icon="list-sharp"
+          title="No trips recorded today"
+          description="Try another date range to view recorded trips."
+        />
         <div v-for="(item, index) in todayItems" :key="index" class="item" >
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -69,7 +74,7 @@
             <ul>
               <li v-for="(detail, idx) in item.details" :key="idx" class="detail-row"  @click="openSection(detail)">
                 <div class="detail-container">
-                  <span class="detail-time">{{ detail.st_date }}</span>
+                  <span class="detail-time">{{ formatTripTime(detail.st_date) }}</span>
                   <span class="detail-location">{{ detail.st_loc }}</span>
                   <div class="detail-right">
                     <span class="detail-distance">{{ detail.distance }}</span>
@@ -86,7 +91,12 @@
       <!-- Display for Yesterday -->
       <div v-else-if="selectedLabel === 'Yesterday'">
         <!-- Check if yesterdayItems is empty -->
-        <p v-if="yesterdayItems.length === 0" class="empty-state">Data not available</p>
+        <AppEmptyState
+          v-if="yesterdayItems.length === 0"
+          icon="list-sharp"
+          title="No trips recorded yesterday"
+          description="Try another date range to view recorded trips."
+        />
         <div v-for="(item, index) in yesterdayItems" :key="index" class="item">
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -95,7 +105,7 @@
             <ul>
               <li v-for="(detail, idx) in item.details" :key="idx" class="detail-row"  @click="openSection(detail)">
                 <div class="detail-container">
-                  <span class="detail-time">{{ detail.st_date }}</span>
+                  <span class="detail-time">{{ formatTripTime(detail.st_date) }}</span>
                   <span class="detail-location">{{ detail.st_loc }}</span>
                   <div class="detail-right">
                     <span class="detail-distance">{{ detail.distance }}</span>
@@ -112,7 +122,12 @@
       <!-- Display for Week -->
       <div v-else-if="selectedLabel === 'Week'">
         <!-- Check if weekItems is empty -->
-        <p v-if="weekItems.length === 0" class="empty-state">Data not available</p>
+        <AppEmptyState
+          v-if="weekItems.length === 0"
+          icon="list-sharp"
+          title="No trips recorded this week"
+          description="Try another date range to view recorded trips."
+        />
         <div v-for="(item, index) in weekItems" :key="index" class="item">
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -121,7 +136,7 @@
             <ul>
               <li v-for="(detail, idx) in item.details" :key="idx" class="detail-row"  @click="openSection(detail)">
                 <div class="detail-container">
-                  <span class="detail-time">{{ detail.st_date }}</span>
+                  <span class="detail-time">{{ formatTripTime(detail.st_date) }}</span>
                   <span class="detail-location">{{ detail.st_loc }}</span>
                   <div class="detail-right">
                     <span class="detail-distance">{{ detail.distance }}</span>
@@ -138,7 +153,12 @@
       <!-- Display for Month -->
       <div v-else-if="selectedLabel === 'Month'">
         <!-- Check if monthItems is empty -->
-        <p v-if="monthItems.length === 0" class="empty-state">Data not available</p>
+        <AppEmptyState
+          v-if="monthItems.length === 0"
+          icon="list-sharp"
+          title="No trips recorded this month"
+          description="Try another date range to view recorded trips."
+        />
         <div v-for="(item, index) in monthItems" :key="index" class="item">
           <div class="item-header">
             <span>{{ item.dateString }}</span>
@@ -147,7 +167,7 @@
             <ul>
               <li v-for="(detail, idx) in item.details" :key="idx" class="detail-row"  @click="openSection(detail)">
                 <div class="detail-container">
-                  <span class="detail-time">{{ detail.st_date }}</span>
+                  <span class="detail-time">{{ formatTripTime(detail.st_date) }}</span>
                   <span class="detail-location">{{ detail.st_loc }}</span>
                   <div class="detail-right">
                     <span class="detail-distance">{{ detail.distance }}</span>
@@ -180,8 +200,14 @@ import { Network } from '@capacitor/network';
 import { showToast,showToastMessage } from '@/services/toast'; // Import toast utility function
 import router from '@/router/index'; // Assuming your router file is named router.js
     import storage from "@/services/storagefile";
+import AppEmptyState from '@/components/AppEmptyState.vue';
+import { formatDate, formatTime } from '@/utils/formatters';
 
 addIcons({ close });
+
+// Shared across mounts: show the spinner only for this page's first data
+// request in the current app session, not every time the page is opened.
+let isFirstTimeDataCall = true;
 
 export default {
   name: 'DateFilterButtons',
@@ -195,11 +221,11 @@ export default {
     loadingController,
     IonIcon,
     IonButtons,
-    IonBackButton
+    IonBackButton,
+    AppEmptyState
   },
  
    setup(props) {
-    let isFirstTimeDataCall = true;
 
     const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork(); // Use network service
 
@@ -239,6 +265,8 @@ export default {
     return false;
   });
 
+  const formatTripTime = (value) => formatTime(value) || String(value ?? '');
+
     // Method to select button and fetch data
     const selectButton = async (label) => {
       selectedLabel.value = label;
@@ -251,35 +279,33 @@ export default {
     };
 
 
-    const CallTripPath=async(st_date_1, ed_date, veh_id)=>{
-              loadingController.create({
-              
-              backdropDismiss: true // Makes the loading controller cancelable
-            })
-            .then(loading => {
-              // Present the loading spinner
-               if(isFirstTimeDataCall){
-         loading.present();
-    }
+    const CallTripPath = async (st_date_1, ed_date, veh_id) => {
+      // Opening a trip path is a direct user action, so always show its own
+      // spinner and always dismiss it. Tying it to the page's first-load flag
+      // could leave it stuck when that flag changed in the meantime.
+      let loading = null;
+      let loadingPresented = false;
 
+      try {
+        loading = await loadingController.create({
+          backdropDismiss: true // Makes the loading controller cancelable
+        });
+        await loading.present();
+        loadingPresented = true;
 
+        console.log(st_date_1 + " " + ed_date + " " + veh_id);
 
-            console.log(st_date_1+" "+ed_date+" "+veh_id);
+        const params = {
+          veh_id: veh_id,
+          fdate: st_date_1,
+          edate: ed_date,
+        };
 
-              const params = {
-                veh_id: veh_id,
-                fdate: st_date_1,
-                edate: ed_date,
+        // Make the API call
+        const response = await fetchData(Constants.CONT.Mobile_Contro, Constants.CMD.Req_trip_path, params);
+        const responsejson = response.data;
 
-                
-              };
-
-              // Make the API call
-              return fetchData(Constants.CONT.Mobile_Contro, Constants.CMD.Req_trip_path, params)
-                .then((response) => {
-                  const responsejson = response.data;
-
-                  if (response.status === 200) {
+        if (response.status === 200) {
 
                     console.log("displayData",responsejson);
   // Odometer values
@@ -399,25 +425,22 @@ export default {
                     });  
                 
                      
-               } else if (response.status === 401) {
-                    console.error('Unauthorized:', responsejson.message);
-                  } else {
-                    console.error('Empty response data');
-                  }
-                })
-                .catch((error) => {
-                  console.error('Error:', error);
-                })
-                .finally(() => {
-                  // Dismiss the loading spinner after the API call finishes
-                   if(isFirstTimeDataCall){
-loading.dismiss();    }
-                });
-            })
-            .catch(error => {
-              console.error('Error creating loading:', error);
-            });
-        };
+        } else if (response.status === 401) {
+          console.error('Unauthorized:', responsejson.message);
+          showToastMessage('Your session has expired. Please sign in again.', 'danger');
+        } else {
+          console.error('Empty response data');
+          showToastMessage('No trip path available for this trip.', 'medium');
+        }
+      } catch (error) {
+        console.error('Error:', error);
+        showToastMessage('Unable to load the trip path. Please try again.', 'danger');
+      } finally {
+        if (loadingPresented && loading) {
+          await loading.dismiss();
+        }
+      }
+    };
 
         
     const openSection = (itemDetails) => {
@@ -432,30 +455,25 @@ loading.dismiss();    }
 
     // API call logic
     const CallAPIForData = async () => {
-
-
       const storedVehicle = await storage.get('showtripselectpage');
       const vehicle = JSON.parse(storedVehicle);
 
-
-      let loading;
+      let loading = null;
+      let loadingPresented = false;
       let req_period_type = '';
-   
 
-      loadingController.create({
-        message: "Loading...",
-        backdropDismiss: true // Makes the loading controller cancelable
+      try {
+        loading = await loadingController.create({
+          message: "Loading...",
+          backdropDismiss: true // Makes the loading controller cancelable
+        });
 
-      })
-      .then((load) => {
-        loading = load;
-        return;
-        
-        if(isFirstTimeDataCall){
-         loading.present();
-    }
-      })
-      .then(() => {
+        // Only block the screen for the first trip-summary load of the session.
+        if (isFirstTimeDataCall) {
+          await loading.present();
+          loadingPresented = true;
+        }
+
         if (selectedLabel.value === "Today") req_period_type = '1';
         else if (selectedLabel.value === "Yesterday") req_period_type = '2';
         else if (selectedLabel.value === "Week") req_period_type = '3';
@@ -468,9 +486,7 @@ loading.dismiss();    }
           req_period: req_period_type,
         };
 
-        return fetchData(Constants.CONT.Mobile_Contro, Constants.CMD.Req_Vehi_trip, params);
-      })
-      .then((response) => {
+        const response = await fetchData(Constants.CONT.Mobile_Contro, Constants.CMD.Req_Vehi_trip, params);
         const responsejson = response.data;
 
         if (response.status === 200) {
@@ -489,8 +505,7 @@ loading.dismiss();    }
               Object.keys(trip).forEach(timestamp => {
                 const details = trip[timestamp];
                 const date = new Date(timestamp * 1000);
-                const options = { weekday: 'long', day: 'numeric', month: 'short', year: 'numeric' };
-                const dateString = date.toLocaleDateString('en-US', options);
+                const dateString = formatDate(date);
 
                 // Organize items based on selected period
                 if (req_period_type === '1') {
@@ -513,19 +528,33 @@ loading.dismiss();    }
             TotalDist.value = arrData.smry.smry_dist;
             TotalDur.value = arrData.smry.smry_dur;
           }
+        } else if (response.status === 204) {
+          // ApiService already surfaced "No data available." for this response.
+          todayItems.value = [];
+          yesterdayItems.value = [];
+          weekItems.value = [];
+          monthItems.value = [];
+          TotalCount.value = 0;
+          TotalDist.value = 0;
+          TotalDur.value = 0;
+          selectedItems.value = [];
+        } else if (response.status === 401) {
+          console.error('Session expired:', responsejson?.message);
+          await showToastMessage(responsejson?.message || 'Your session has expired. Please sign in again.', 'danger');
         } else {
-          console.error("Error: ", responsejson.message);
+          console.error("Error: ", response.status, responsejson);
+          await showToastMessage('Unable to load trip details. Please try again.', 'danger');
         }
-      })
-      .catch((error) => {
+      } catch (error) {
         console.error("API Error: ", error);
-      })
-      .finally(() => {
-        if (loading) {
-           if(isFirstTimeDataCall){
-loading.dismiss();    }
+        showToastMessage('Unable to load trip details. Please check your connection.', 'danger');
+      } finally {
+        // First request is done; later refreshes stay silent.
+        isFirstTimeDataCall = false;
+        if (loadingPresented && loading) {
+          await loading.dismiss();
         }
-      });
+      }
     };
 
     const goBack = () => {
@@ -562,7 +591,8 @@ loading.dismiss();    }
       selectButton,
       openSection,
       closeSection,
-      hasDataForSelectedLabel
+      hasDataForSelectedLabel,
+      formatTripTime
     };
   },
 
@@ -584,13 +614,12 @@ loading.dismiss();    }
   z-index: 20;
   gap: 4px;
   margin: 0 0 10px;
-  padding: 4px;
-  padding-top: max(8px, env(safe-area-inset-top));
+  padding: 8px 4px 4px;
   border: 0;
   border-bottom: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
   border-radius: 0 0 16px 16px;
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 5px 16px rgba(20, 54, 38, 0.06);
+  box-shadow: none;
 }
 
 .button-group::before,
@@ -605,7 +634,7 @@ loading.dismiss();    }
   --background-activated: rgba(var(--ion-color-primary-rgb), 0.12);
   --background-focused: rgba(var(--ion-color-primary-rgb), 0.08);
   --background-hover: rgba(var(--ion-color-primary-rgb), 0.08);
-  --border-radius: 11px;
+  --border-radius: var(--app-radius-12);
   --box-shadow: none;
   --color: var(--app-text-muted, var(--ion-color-primary));
   --padding-bottom: 0;
@@ -624,7 +653,7 @@ loading.dismiss();    }
   --background-activated: var(--ion-color-primary-shade);
   --background-focused: var(--ion-color-primary);
   --background-hover: var(--ion-color-primary-shade);
-  --box-shadow: 0 3px 8px rgba(var(--ion-color-primary-rgb), 0.24);
+  --box-shadow: none;
   --color: #ffffff;
 }
 
@@ -648,7 +677,7 @@ loading.dismiss();    }
 
 .summary-heading > span {
   padding: 5px 9px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: rgba(var(--ion-color-primary-rgb), 0.09);
   color: var(--ion-color-primary);
   font-size: 0.7rem;
@@ -658,9 +687,9 @@ loading.dismiss();    }
 .item {
   margin: 12px 14px;
   border: 1px solid var(--app-border, rgba(22, 75, 50, 0.09));
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 5px 18px rgba(20, 54, 38, 0.06);
+  box-shadow: none;
   overflow: hidden;
 }
 
@@ -726,14 +755,14 @@ loading.dismiss();    }
   align-items: center;
   min-height: 56px;
   padding: 7px;
-  border-radius: 11px;
+  border-radius: var(--app-radius-12);
   transition: background-color 0.15s ease;
 }
 
 .detail-time {
   flex: 0 0 48px;
   padding: 6px 4px;
-  border-radius: 8px;
+  border-radius: var(--app-radius-8);
   background: rgba(var(--ion-color-primary-rgb), 0.08);
   color: var(--ion-color-primary);
   font-size: 0.76rem;
@@ -760,7 +789,7 @@ loading.dismiss();    }
 
 .detail-distance {
   padding: 4px 7px;
-  border-radius: 7px;
+  border-radius: var(--app-radius-8);
   background: rgba(var(--ion-color-primary-rgb), 0.08);
   color: var(--ion-color-primary);
   font-weight: 700;
@@ -797,22 +826,13 @@ loading.dismiss();    }
   padding: 11px 9px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
   border-top: 3px solid var(--ion-color-primary);
-  border-radius: 14px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 4px 12px rgba(20, 54, 38, 0.045);
+  box-shadow: none;
   text-align: left;
 }
 
-.empty-state {
-  margin: 28px 14px;
-  padding: 24px 16px;
-  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
-  border-radius: 16px;
-  background: var(--app-surface-muted, rgba(var(--ion-color-primary-rgb), 0.04));
-  color: var(--app-text-muted, #66736b);
-  font-size: 0.9rem;
-  text-align: center;
-}
+
 
 
 

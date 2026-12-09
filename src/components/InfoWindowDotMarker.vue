@@ -7,7 +7,7 @@
         <ion-col>
           <ion-icon style="height: 20px; width: 20px; margin-right: 5px;"></ion-icon>
           <ion-label class="label-bold fixed-width-label">Vehicle No</ion-label>
-          <ion-text class="text-small">: {{ vehicleData.vehNo }}</ion-text>
+          <ion-text class="text-small">: {{ vehicleNumber }}</ion-text>
         </ion-col>
       </ion-row>
 
@@ -38,7 +38,7 @@
             <ion-col>
               <ion-icon style="height: 20px; width: 20px; margin-right: 5px;"></ion-icon>
               <ion-label class="label-bold fixed-width-label">Time</ion-label>
-              <ion-text class="text-small">: {{ vehicleData.rtcDate }}  {{ vehicleData.rtcTime }}</ion-text>
+              <ion-text class="text-small">: {{ formattedTime }}</ion-text>
             </ion-col>
           </ion-row>
         </ion-col>
@@ -92,6 +92,7 @@ ion-col{
 <script>
 import { computed } from 'vue';
 import { IonGrid,IonCard,IonRow,IonCol,IonText,IonLabel,IonIcon } from '@ionic/vue';
+import { formatDateTime, formatRegistrationNumber } from '@/utils/formatters';
 export default {
 
 components:{
@@ -126,7 +127,13 @@ components:{
     setup(props) {
 
       // console.log("JyotiDisplau",props.vehicleData);
-
+      const vehicleNumber = computed(() =>
+        formatRegistrationNumber(props.vehicleData?.vehNo || props.vehicleData?.veh_no || ''),
+      );
+      const formattedTime = computed(() =>
+        formatDateTime(`${props.vehicleData?.rtcDate || ''} ${props.vehicleData?.rtcTime || ''}`),
+      );
+      return { vehicleNumber, formattedTime };
     },
 
    

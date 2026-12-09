@@ -27,7 +27,12 @@
           :FromDate="FromDate"
         />
       </div>
-      <p v-else class="empty-chart">Data not available</p>
+      <AppEmptyState
+        v-else
+        icon="speedometer-outline"
+        title="No fuel data"
+        description="Fuel chart data will appear here when readings are available."
+      />
     </ion-content>
   </ion-page>
 </template>
@@ -40,10 +45,16 @@ import { IonButtons, IonBackButton, IonContent, IonHeader, IonPage, IonTitle, Io
 import { defineComponent, ref,onMounted } from 'vue';
 import { useRoute } from 'vue-router';
 import LineChart from '@/components/LineChart.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 import { fetchData } from "@/services/ApiService";
 import Constants from "@/common/constants";
 import { Network } from '@capacitor/network';
 import { showToast } from '@/services/toast'; // Import the toast utility function
+import { formatTime } from '@/utils/formatters';
+
+// Shared across mounts: show the spinner only for this page's first data
+// request in the current app session, not every time the page is opened.
+let isFirstTimeDataCall = true;
 
 
 export default defineComponent({
@@ -56,11 +67,11 @@ export default defineComponent({
     IonButtons,
     IonBackButton,
     LineChart,
+    AppEmptyState,
     loadingController,
   },
 
   setup() {
-    let isFirstTimeDataCall = true;
        const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork(); // Use network service
 
     const route = useRoute();
@@ -78,13 +89,18 @@ export default defineComponent({
 
     
       const CallAPIForData = () => {
+  let loadingPresented = false;
   loadingController.create({
     message: "Loading...",
     backdropDismiss: true // Makes the loading controller cancelable
 
   }).then(loading => {
-         loading.present();
-    
+         // Show the spinner only for the first data request.
+         if (isFirstTimeDataCall) {
+           loading.present();
+           loadingPresented = true;
+         }
+
 
     const params = {
       allPath: "1",
@@ -111,15 +127,7 @@ export default defineComponent({
           jsonObjectfuelunit.value = responsejson.fuel_unit;
 
           listXvalues.forEach((epochTime: string) => {
-            const date = new Date(parseInt(epochTime) * 1000);
-            const formatter = new Intl.DateTimeFormat('en-US', {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: true,
-            });
-            const dateForm = formatter.format(date);
-            console.log("dateForm",dateForm);
-            chartLabels.value.push(dateForm);
+            chartLabels.value.push(formatTime(Number(epochTime)));
           });
         } else {
           console.error("Empty response data");
@@ -130,8 +138,12 @@ export default defineComponent({
     }).catch(error => {
       console.error("Error:", error);
     }).finally(() => {
-loading.dismiss();  
-  
+      if (loadingPresented) {
+        loading.dismiss();
+        loadingPresented = false;
+      }
+      // The first request has finished; later refreshes stay silent.
+      isFirstTimeDataCall = false;
     });
   }).catch(error => {
     console.error("Error creating loading:", error);
@@ -198,18 +210,9 @@ loading.dismiss();
   margin: 14px;
   padding: 14px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
-  border-radius: 17px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 6px 20px rgba(20, 54, 38, 0.06);
+  box-shadow: none;
 }
 
-.empty-chart {
-  margin: 20px 14px;
-  padding: 24px 16px;
-  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
-  border-radius: 15px;
-  background: var(--app-surface, #ffffff);
-  color: var(--app-text-muted, #66736b);
-  text-align: center;
-}
 </style>

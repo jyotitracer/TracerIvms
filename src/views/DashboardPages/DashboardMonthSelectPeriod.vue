@@ -78,6 +78,7 @@ import { ref, nextTick ,onMounted} from 'vue';
 import { useRoute } from 'vue-router';
 import useNetwork from '@/services/networkService'; // Import the network service
 import storage from "@/services/storagefile";
+import { formatMonthName } from '@/utils/formatters';
 
 export default {
   name: 'Periodmonth',
@@ -168,7 +169,7 @@ initNetworkListener();
         let monthDates = this.getDatesInMonth(month, this.currentYear);
         let firstDay = new Date(this.currentYear, month, 1).getDay();
         this.months.push({
-          name: new Date(this.currentYear, month).toLocaleString('default', { month: 'long' }),
+          name: formatMonthName(new Date(this.currentYear, month, 1)),
           blanks: Array(firstDay).fill(null),
           dates: monthDates,
         });
@@ -306,49 +307,60 @@ initNetworkListener();
   font-size: 16px;
 }
 .month h5 {
-  color: #00875A;;
+  color: var(--ion-color-primary);
   font-size: 16px;
   text-align: center;
 }
 .days-row,
 .dates-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
+  align-items: center;
+  row-gap: 4px;
 }
 .day,
-.blank,
-.date {
-  width: calc(100% / 7);
+.blank {
+  width: 100%;
   text-align: center;
-  padding: 10px;
   box-sizing: border-box;
 }
+.day {
+  padding: 6px 0;
+}
+.blank {
+  height: 38px;
+}
 .date {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  padding: 0;
+  aspect-ratio: 1 / 1;
   cursor: pointer;
   border-radius: 50%;
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 40px;
 }
 .start-date,
 .end-date {
-  background-color: #00875A;;
+  background-color: var(--ion-color-primary);
   color: white;
   border-radius: 50%;
 }
 .in-range {
-  background-color: #00875A;;
+  background-color: var(--ion-color-primary);
   color: white;
 }
 .disabled {
-  background-color: #ddd;
-  color: #aaa;
+  background-color: var(--app-surface-muted);
+  color: var(--app-text-secondary);
   pointer-events: none;
 }
 .custom-button {
   --background: var(--ion-color-primary);
-  --border-radius: 12px;
+  --border-radius: var(--app-radius-pill);
   --border-color: transparent;
   --border-width: 0;
   --color: var(--ion-color-primary-contrast);
@@ -358,15 +370,20 @@ initNetworkListener();
   --min-height: 0;
   --padding-top: 0;
   --padding-bottom: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  padding: 0 0 env(safe-area-inset-bottom, 0px);
+  background: white;
 }
 
 .done-toolbar ion-button {
-  margin-top: 0;
-  margin-bottom: 0;
+  display: block;
+  width: 100%;
+  margin: 0;
 }
 
 .network-status-bar {
-  background-color: #00875A;;
+  background-color: var(--ion-color-primary);
   color: white;
   text-align: center;
   padding: 5px;

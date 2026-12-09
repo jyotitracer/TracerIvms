@@ -21,12 +21,19 @@
 
     <div class="metric-card">
       <div class="metric-header">
-        <ion-icon :icon="gitNetworkOutline" style="size: 24px;"></ion-icon>
+        <ion-icon :icon="gitNetworkOutline"></ion-icon>
         <span>Distance</span>
       </div>
-      <div class="metric-value">
-        {{ Distance_tot }} <small>({{ Distance_per }})</small>
-      </div>
+      <dl class="metric-table">
+        <div class="metric-row">
+          <dt>Total</dt>
+          <dd>{{ Distance_tot }}</dd>
+        </div>
+        <div class="metric-row">
+          <dt>Today</dt>
+          <dd>{{ Distance_per }}</dd>
+        </div>
+      </dl>
     </div>
 
     <div class="metric-card">
@@ -34,29 +41,50 @@
         <ion-icon :icon="timeOutline"></ion-icon>
         <span>Moving</span>
       </div>
-      <div class="metric-value">
-        {{ movingDuration1 }} <small>({{ movingDuration2 }})</small>
-      </div>
+      <dl class="metric-table">
+        <div class="metric-row">
+          <dt>Total</dt>
+          <dd>{{ movingDuration1 }}</dd>
+        </div>
+        <div class="metric-row">
+          <dt>Today</dt>
+          <dd>{{ movingDuration2 }}</dd>
+        </div>
+      </dl>
     </div>
 
     <div class="metric-card">
       <div class="metric-header">
-        <ion-icon :icon="warningOutline" class="danger"></ion-icon>
+        <ion-icon :icon="warningOutline" :class="Number(violation1) > 0 ? 'danger' : 'muted'"></ion-icon>
         <span>Violations</span>
       </div>
-      <div class="metric-value danger">
-        {{ violation1 }} <small>({{ violation2 }})</small>
-      </div>
+      <dl class="metric-table" :class="Number(violation1) > 0 ? 'danger' : 'muted'">
+        <div class="metric-row">
+          <dt>Total</dt>
+          <dd>{{ violation1 }}</dd>
+        </div>
+        <div class="metric-row">
+          <dt>Today</dt>
+          <dd>{{ violation2 }}</dd>
+        </div>
+      </dl>
     </div>
 
     <div class="metric-card">
       <div class="metric-header">
         <ion-icon :icon="speedometerOutline"></ion-icon>
-        <span>Fuel</span>
+        <span>Fuel used</span>
       </div>
-      <div class="metric-value">
-        {{ fuelCons1 }} <small>({{ fuelCons2 }})</small>
-      </div>
+      <dl class="metric-table">
+        <div class="metric-row">
+          <dt>Total</dt>
+          <dd>{{ fuelCons1 }}</dd>
+        </div>
+        <div class="metric-row">
+          <dt>Today</dt>
+          <dd>{{ fuelCons2 }}</dd>
+        </div>
+      </dl>
     </div>
 
   </div>
@@ -267,7 +295,7 @@
   background: rgba(var(--ion-color-primary-rgb), 0.09);
   color: var(--ion-color-primary);
   padding: 8px 12px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   display: flex;
   align-items: center;
   gap: 5px;
@@ -309,22 +337,40 @@
   color: var(--ion-color-primary);
   flex: 0 0 auto;
 }
-.metric-value {
-  margin-top: 10px;
-  color: var(--ion-text-color);
-  font-size: 1.12rem;
-  font-weight: 700;
-  overflow-wrap: anywhere;
+.metric-table {
+  display: grid;
+  gap: 4px;
+  margin: 10px 0 0;
 }
 
-.metric-value small {
-  font-size: 0.72rem;
+.metric-row {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.metric-row dt {
   color: var(--app-text-muted);
+  font-size: 0.72rem;
   font-weight: 500;
 }
 
+.metric-row dd {
+  margin: 0;
+  color: inherit;
+  font-size: 0.95rem;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+
 .danger {
-  color: var(--ion-color-danger);
+  color: var(--app-danger);
+}
+.muted {
+  color: var(--app-status-offline);
 }
 
 /* 🔹 CALENDAR */
@@ -394,7 +440,7 @@
 }
 
 .date-box {
-  border-radius: 9px;
+  border-radius: var(--app-radius-12);
   padding: 7px 2px;
   min-width: 0;
   min-height: 48px;
@@ -606,7 +652,11 @@ import { useRouter ,useRoute} from 'vue-router';
 import { Network } from '@capacitor/network';
 import { showToast } from '@/services/toast'; // Import the toast utility function
 import { App } from '@capacitor/app';
+import { formatMonthName } from '@/utils/formatters';
 
+// Shared across mounts: show the spinner only for this page's first data
+// request in the current app session, not every time the page is opened.
+let isFirstTimeDataCall = true;
 
 
 export default defineComponent({
@@ -630,7 +680,6 @@ export default defineComponent({
 
   },
    setup(props) {
-    let isFirstTimeDataCall = true;
 
   // Constants and reactive variables
   const route = useRoute();
@@ -642,9 +691,9 @@ export default defineComponent({
   const year = ref('');
 
   const bars = ref([
-    { color: '#f44336', value: '<20 Kms' },
-    { color: '#ff9800', value: '20-100 Kms' },
-    { color: '#4caf50', value: '>100 Kms' },
+    { color: '#C0392B', value: '<20 Kms' },
+    { color: '#E08A2E', value: '20-100 Kms' },
+    { color: '#2E9E5B', value: '>100 Kms' },
   ]);
 
   // Function to generate the calendar based on API data
@@ -656,7 +705,7 @@ export default defineComponent({
     const monthEnd = new Date(today.getFullYear(), today.getMonth() + 1, 0);
     const numDays = monthEnd.getDate();
 
-    monthName.value = today.toLocaleString('default', { month: 'long' });
+    monthName.value = formatMonthName(today);
     year.value = today.getFullYear();
 
     const calendarDays = [];
@@ -678,22 +727,22 @@ export default defineComponent({
       const isFuture = date > today;
       const isToday = date.toDateString() === today.toDateString();
 
-      let textColor = '#000000'; // Default text color for past dates
+      let textColor = '#1C2B2D'; // Default text color for past dates
       if (isToday) {
-        textColor = '#2eaa0c'; // Green for the current date
+        textColor = '#2E9E5B'; // Brand status green for the current date
       } else if (isFuture) {
-        textColor = '#d3d3d3'; // Gray for future dates
+        textColor = '#9AA5A7'; // Neutral grey for future dates
       }
 
-      let color = '#f44336'; // Default color for distance < 20 Kms
+      let color = '#C0392B'; // Default color for distance < 20 Kms
       if (isFuture) {
-        color = '#d3d3d3'; // Gray for future dates
+        color = '#9AA5A7'; // Neutral grey for future dates
       } else if (dist < 20) {
-        color = '#f44336';
+        color = '#C0392B';
       } else if (dist >= 20 && dist < 100) {
-        color = '#ff9800';
+        color = '#E08A2E';
       } else if (dist > 100) {
-        color = '#4caf50';
+        color = '#2E9E5B';
       }
 
       calendarDays.push({
@@ -709,67 +758,66 @@ export default defineComponent({
   };
 
   // Function to fetch data from the API
-  const CallAPIForData = () => {
-  let loading;
+  const CallAPIForData = async () => {
+    let loading = null;
+    let loadingPresented = false;
 
-  loadingController.create({
-    message: "Loading...",
-    backdropDismiss: true // Makes the loading controller cancelable
+    try {
+      loading = await loadingController.create({
+        message: "Loading...",
+        backdropDismiss: true // Makes the loading controller cancelable
+      });
 
-  })
-  .then((load) => {
-    loading = load;
-    return ; if(isFirstTimeDataCall){
-         loading.present();
-    }
-  })
-  .then(() => {
-    const params = {
-      veh_id: props.vehicleId,
-    };
-    console.log("vehicleId", props.vehicleId);
-
-    return fetchData(
-      Constants.CONT.Mobile_Contro,
-      Constants.CMD.Req_Vehi_info,
-      params
-    );
-  })
-  .then((response) => {
-    const responsejson = response.data;
-
-    if (response.status === 200) {
-      const arrData = responsejson.arr_data;
-
-      if (arrData) {
-        generateCalendar(arrData.dly_dist_arr);
-
-        // Update other details
-        Distance_tot.value = arrData.tot_dist;
-        Distance_per.value = arrData.tday_dist;
-        movingDuration1.value = arrData.tot_drv_dur;
-        movingDuration2.value = arrData.tday_drv_dur;
-        violation1.value = arrData.tot_vio_cnt;
-        violation2.value = arrData.tday_vio_cnt;
-        fuelCons1.value = arrData.tot_flcons;
-        fuelCons2.value = arrData.tday_flcons;
+      // Only block the screen for the first data load of this session.
+      if (isFirstTimeDataCall) {
+        await loading.present();
+        loadingPresented = true;
       }
-    } else if (response.status === 401) {
-      this.toastMessage = responsejson.message;
-    } else {
-      console.error("Empty response data");
+
+      const params = {
+        veh_id: props.vehicleId,
+      };
+      console.log("vehicleId", props.vehicleId);
+
+      const response = await fetchData(
+        Constants.CONT.Mobile_Contro,
+        Constants.CMD.Req_Vehi_info,
+        params
+      );
+
+      const responsejson = response.data;
+
+      if (response.status === 200) {
+        const arrData = responsejson.arr_data;
+
+        if (arrData) {
+          generateCalendar(arrData.dly_dist_arr);
+
+          // Update other details
+          Distance_tot.value = arrData.tot_dist;
+          Distance_per.value = arrData.tday_dist;
+          movingDuration1.value = arrData.tot_drv_dur;
+          movingDuration2.value = arrData.tday_drv_dur;
+          violation1.value = arrData.tot_vio_cnt;
+          violation2.value = arrData.tday_vio_cnt;
+          fuelCons1.value = arrData.tot_flcons;
+          fuelCons2.value = arrData.tday_flcons;
+        }
+      } else if (response.status === 401) {
+        console.error("Unauthorized:", responsejson?.message);
+      } else {
+        console.error("Empty response data");
+      }
+    } catch (error) {
+      console.error("Error:", error);
+    } finally {
+      // The first request has finished, so later refreshes stay silent.
+      isFirstTimeDataCall = false;
+      if (loadingPresented && loading) {
+        await loading.dismiss();
+      }
     }
-  })
-  .catch((error) => {
-    console.error("Error:", error);
-  })
-  .finally(() => {
-    if (loading) {
-       if(isFirstTimeDataCall){
-loading.dismiss();    }
-    }
-  });
-};
+  };
 
 
   // Reactive variables to hold API values

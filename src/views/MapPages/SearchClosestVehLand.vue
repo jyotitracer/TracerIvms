@@ -45,10 +45,12 @@
         </ion-list>
   
         <!-- No Results Found Message -->
-        <div v-else-if="searchQuery.length > 2" class="landmark-empty-state">
-          <strong>No landmarks found</strong>
-          <span>Try a different search.</span>
-        </div>
+        <AppEmptyState
+          v-else-if="searchQuery.length > 2"
+          icon="map-outline"
+          title="No landmarks found"
+          description="Try a different search."
+        />
       </ion-content>
     </ion-page>
   </template>
@@ -59,6 +61,7 @@
   import Constants from '@/common/constants';
   import router from '@/router/index';
 import storage from '@/services/storagefile';
+  import AppEmptyState from '@/components/AppEmptyState.vue';
 
   
   import {
@@ -82,7 +85,8 @@ import storage from '@/services/storagefile';
       IonToolbar,
       IonButtons,
       IonBackButton,
-      IonSearchbar,IonLabel,IonList,IonItem
+      IonSearchbar,IonLabel,IonList,IonItem,
+      AppEmptyState
     },
     setup() {
     let isFirstTimeDataCall = true;     const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork();
@@ -180,8 +184,8 @@ import storage from '@/services/storagefile';
   .landmark-search {
     padding: 12px 14px 8px;
     --background: var(--app-surface, #ffffff);
-    --border-radius: 14px;
-    --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.07);
+    --border-radius: var(--app-radius-16);
+    --box-shadow: none;
     --color: var(--ion-text-color);
     --icon-color: var(--ion-color-primary);
     --placeholder-color: var(--app-text-muted, #66736b);
@@ -195,14 +199,14 @@ import storage from '@/services/storagefile';
 
   .landmark-result {
     --background: var(--app-surface, #ffffff);
-    --border-radius: 14px;
+    --border-radius: var(--app-radius-16);
     --inner-padding-end: 14px;
     --padding-start: 14px;
     --min-height: 72px;
     margin: 8px 0;
     border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-    border-radius: 14px;
-    box-shadow: 0 4px 13px rgba(20, 54, 38, 0.05);
+    border-radius: var(--app-radius-16);
+    box-shadow: none;
   }
 
   .landmark-result h2 {
@@ -217,24 +221,6 @@ import storage from '@/services/storagefile';
     color: var(--app-text-muted, #66736b);
     font-size: 0.75rem;
     line-height: 1.35;
-  }
-
-  .landmark-empty-state {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    margin: 12px 14px;
-    padding: 22px 14px;
-    border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
-    border-radius: 14px;
-    color: var(--app-text-muted, #66736b);
-    font-size: 0.8rem;
-    text-align: center;
-  }
-
-  .landmark-empty-state strong {
-    color: var(--ion-text-color);
-    font-size: 0.9rem;
   }
 
   .network-status-bar {

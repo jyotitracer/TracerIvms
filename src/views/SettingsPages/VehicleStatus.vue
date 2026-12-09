@@ -45,8 +45,7 @@ import useNetwork from '@/services/networkService'; // Import the network servic
 import { defineComponent, ref, onMounted } from 'vue';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonIcon, IonButtons, IonBackButton } from '@ionic/vue';
 import { ellipse } from 'ionicons/icons';
-import Constants from "@/common/constants";
-import storage from "@/services/storagefile";
+import { getStatusColorPalette } from '@/services/statusColors';
 
 export default defineComponent({
   name: 'VehicleStatusColorPage',
@@ -70,31 +69,31 @@ export default defineComponent({
 
 
     const statusList = ref([
-      { status: 'Moving', key: 'MOVING', color: Constants.Veh_color.Key_Active_Color,id:"1" },
-      { status: 'Idle', key: 'IDLE', color: Constants.Veh_color.Key_Idle_Color,id:"2" },
-      { status: 'Stopped', key: 'STOPPED', color: Constants.Veh_color.key_Stopped_Color,id:"3" },
-      { status: 'Towing', key: 'TOWING', color: Constants.Veh_color.Key_Towing_Color,id:"4" },
-      { status: 'Offline', key: 'OFFLINE', color: Constants.Veh_color.Key_Offline_Color,id:"7"  }
+      { status: 'Moving', key: 'MOVING', color: '', id: "1" },
+      { status: 'Idle', key: 'IDLE', color: '', id: "2" },
+      { status: 'Stopped', key: 'STOPPED', color: '', id: "3" },
+      { status: 'Towing', key: 'TOWING', color: '', id: "4" },
+      { status: 'Offline No GPS', key: 'OFFLINE_NO_GPS', color: '#a9a9a9', id: "6" },
+      { status: 'Offline', key: 'OFFLINE', color: '', id: "7" },
     ]);
 
     onMounted(async () => {
       initNetworkListener();
 
-      const storedColors = await storage.get('VehicleStatusColor');
-        console.log("color",storedColors);
+      const palette = await getStatusColorPalette();
+      const colorByStatus: Record<string, string> = {
+        Moving: palette.moving,
+        Idle: palette.idle,
+        Stopped: palette.stopped,
+        Towing: palette.towing,
+        'Offline No GPS': '#a9a9a9',
+        Offline: palette.offline,
+      };
 
-      
-
-      if (storedColors) {
-
-        statusList.value.forEach(statuscolor => {
-          const matchedColor = storedColors.find((item: { status: string; }) => item.status.toUpperCase() === statuscolor.status.toUpperCase());
-
-          if (matchedColor) {
-            statuscolor.color = matchedColor.color; // Set the color from stored data
-          }
-        });
-      }
+      statusList.value = statusList.value.map((item) => ({
+        ...item,
+        color: colorByStatus[item.status] || item.color || palette.offline,
+      }));
     });
 
     return {
@@ -133,9 +132,9 @@ ion-icon {
 .status-card {
   margin: 8px 14px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-  border-radius: 15px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.05);
+  box-shadow: none;
 }
 
 .status-list {

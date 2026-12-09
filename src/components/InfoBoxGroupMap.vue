@@ -1,5 +1,6 @@
 <template>
 <section class="info-box" aria-label="Vehicle map information">
+  <div class="sheet-handle" aria-hidden="true"></div>
   <header class="info-header">
     <div class="vehicle-heading">
       <span v-if="vehicleName" class="vehicle-number">{{ vehicleName }}</span>
@@ -8,9 +9,17 @@
         :style="{ '--vehicle-status-color': statusColor }"
       >
         <span class="status-dot"></span>
-        {{ vehicleData.veh_sts || 'Status unavailable' }}
+        {{ statusLabel }}
       </span>
     </div>
+    <button
+      class="sheet-close"
+      type="button"
+      aria-label="Close vehicle details"
+      @click="$emit('closeInfoBox')"
+    >
+      <ion-icon :icon="closeOutline"></ion-icon>
+    </button>
   </header>
 
   <div class="info-divider"></div>
@@ -39,11 +48,13 @@
   <script lang="ts">
   import { defineComponent, PropType, computed } from 'vue';
   import { IonIcon } from '@ionic/vue';
-  import { locationOutline, timeOutline } from 'ionicons/icons';
+  import { closeOutline, locationOutline, timeOutline } from 'ionicons/icons';
+  import { formatDateTime, formatRegistrationNumber, normalizeStatusLabel } from '@/utils/formatters';
 
   
   export default defineComponent({
     components: { IonIcon },
+    emits: ['closeInfoBox'],
     props: {
       vehicleData: {
         type: Object as PropType<any>, // You can replace `any` with a more specific type
@@ -52,34 +63,20 @@
     },
     setup(props) {
       const statusColor = computed(() => props.vehicleData.sts_colr || 'var(--ion-color-primary)');
+      const statusLabel = computed(() => normalizeStatusLabel(props.vehicleData.veh_sts));
       const vehicleName = computed(() =>
-        props.vehicleData.veh_no || props.vehicleData.vehname || props.vehicleData.vehNo || ''
+        formatRegistrationNumber(
+          props.vehicleData.veh_no || props.vehicleData.vehname || props.vehicleData.vehNo || ''
+        )
       );
 
-      // Format the rec_dt date to "DD/MM/YYYY hh:mm A"
-      const formattedDate = computed(() => {
-        if (!props.vehicleData.rec_dt) return ''; // Handle undefined or null rec_dt
-  
-        const date = new Date(props.vehicleData.rec_dt);
-        if (Number.isNaN(date.getTime())) return '';
-  
-        // Manually format the date as per "DD/MM/YYYY hh:mm AM/PM"
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
-        const year = date.getFullYear();
-  
-        const hours = date.getHours() % 12 || 12; // Convert 24-hour time to 12-hour time
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        const ampm = date.getHours() >= 12 ? 'PM' : 'AM';
-  
-  const finadate=`${day}/${month}/${year} ${hours}:${minutes} ${ampm}`;
-  console.log("display_recDate",finadate+"\n"+date);
-        return finadate;
-      });
+      const formattedDate = computed(() => formatDateTime(props.vehicleData.rec_dt));
   
       return {
         statusColor,
+        statusLabel,
         vehicleName,
+        closeOutline,
         locationOutline,
         timeOutline,
         formattedDate,
@@ -90,23 +87,51 @@
   
   <style scoped>
   .info-box {
-    position: absolute;
-    top: 20px;
-    right: 5px;
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
     z-index: 10;
     box-sizing: border-box;
-    width: 70%;
-    padding: 12px;
+    width: 100%;
+    padding: 8px 16px 14px;
     border: 1px solid rgba(var(--ion-color-primary-rgb), 0.16);
-    border-radius: 15px;
+    border-top: 0;
+    border-radius: 0 0 var(--app-radius-24) var(--app-radius-24);
     background: var(--app-surface, #ffffff);
     box-shadow: 0 8px 24px rgba(20, 54, 38, 0.2);
+  }
+
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 10px;
+    border-radius: 999px;
+    background: var(--app-border, rgba(var(--ion-color-primary-rgb), 0.16));
   }
 
   .info-header {
     display: flex;
     align-items: center;
+    gap: 8px;
     min-width: 0;
+  }
+
+  .sheet-close {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    flex: 0 0 32px;
+    padding: 0;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--app-text-muted, #64736a);
+  }
+
+  .sheet-close ion-icon {
+    font-size: 20px;
   }
 
   .vehicle-heading {
@@ -216,8 +241,7 @@
 
   @media (max-width: 360px) {
     .info-box {
-      width: 78%;
-      padding: 10px;
+      padding: 8px 12px calc(12px + env(safe-area-inset-bottom));
     }
 
     .vehicle-number {

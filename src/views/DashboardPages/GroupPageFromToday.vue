@@ -42,7 +42,10 @@
 
       <div class="custom-legend">
         <div class="legend-item">
-          <span class="legend-box" :style="{ backgroundColor: moving_color }"></span> Active
+          <span class="legend-box" :style="{ backgroundColor: moving_color }"></span> Moving
+        </div>
+        <div class="legend-item">
+          <span class="legend-box" :style="{ backgroundColor: idle_color }"></span> Idle
         </div>
         <div class="legend-item">
           <span class="legend-box" :style="{ backgroundColor: stopped_color }"></span> Stopped
@@ -59,13 +62,20 @@
         </span>
       </div>
 
-      <ion-list>
+      <ion-list v-if="filteredItems.length > 0">
         <custom-item
           v-for="item in filteredItems"
           :key="item.id"
           :item="item"
+          @click="handleItemClick(item)"
         />
       </ion-list>
+      <AppEmptyState
+        v-else
+        icon="star-outline"
+        title="No groups found"
+        description="Try another search or pull to refresh."
+      />
     </ion-content>
   </ion-page>
 </template>
@@ -78,12 +88,14 @@ import {
 import { trailSignOutline, shareSocialOutline, warningOutline, timeOutline, waterOutline } from 'ionicons/icons';
 import { defineComponent, ref, computed, onMounted } from 'vue';
 import CustomItem from '@/components/TodaysGroupCustomItem.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 import { distanceRouteIcon } from '@/common/customIcons';
 import { useRoute } from 'vue-router';
 import { fetchData } from "@/services/ApiService";
 import Constants from "@/common/constants";
-import { checkTimeDifference } from "@/services/dateTimeUtils";
 import storage from "@/services/storagefile";
+import { checkTimeDifference } from "@/services/dateTimeUtils";
+import { getStatusColorPalette } from '@/services/statusColors';
 import { Network } from '@capacitor/network';
 import { showToast } from '@/services/toast';
 import useNetwork from '@/services/networkService'; // Import the network service
@@ -93,28 +105,30 @@ import { Share } from '@capacitor/share';
 import { useIonRouter } from '@ionic/vue';
 
 
+// Show the loading overlay only for the first data request of the session,
+// not every time this page is opened.
+let isFirstTimeDataCall = true;
+
 export default defineComponent({
   name: 'Home',
   data() {
     return {
-      moving_color: Constants.Veh_color.Key_Active_Color,
-      stopped_color: Constants.Veh_color.key_Stopped_Color,
-      offline_color: Constants.Veh_color.Key_Offline_Color,
+      moving_color: '',
+      idle_color: '',
+      stopped_color: '',
+      offline_color: '',
     };
   },
   async created() {
-    const movingStoredColor = await storage.get('movingcolor');
-    const stoppedStoredColor = await storage.get('stoppedcolor');
-    const offlineStoredColor = await storage.get('offlinecolor');
+    const statusColors = await getStatusColorPalette();
 
-    this.moving_color = movingStoredColor || Constants.Veh_color.Key_Active_Color;
-    this.stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-    this.offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
+    this.moving_color = statusColors.moving;
+    this.idle_color = statusColors.idle;
+    this.stopped_color = statusColors.stopped;
+    this.offline_color = statusColors.offline;
   },
   
   setup() {
-    let isFirstTimeDataCall = true;
-
     const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork(); // Use network service
     const router = useIonRouter();
 
@@ -182,6 +196,13 @@ export default defineComponent({
     };
 
 
+    const getIdleValue = (data) => {
+      const raw = data?.t_iv ?? data?.t_idle ?? data?.idle_cnt ?? data?.idle ?? 0;
+      return Math.max(0, Number(raw) || 0);
+    };
+
+    const toCount = (value) => Math.max(0, Number(value) || 0);
+
     // Function to format the date
     const formatDate = (dateString) => {
       const date = new Date(dateString);
@@ -200,10 +221,11 @@ export default defineComponent({
         items.value = arrData.map((data, index) => ({
           id: index + 1, // Unique ID
           group: data.grp_name, // Group name
-          number: parseInt(data.t_v), // Total vehicles
-          moving: parseInt(data.t_av), // Active vehicles
-          stopped: parseInt(data.t_sv), // Offline vehicles
-          offline: parseInt(data.t_ov), // Offline vehicles, adjust if needed
+          number: toCount(data.t_v), // Total vehicles
+          moving: toCount(data.t_av), // Active vehicles
+          idle: getIdleValue(data),
+          stopped: toCount(data.t_sv), // Offline vehicles
+          offline: toCount(data.t_ov), // Offline vehicles, adjust if needed
           distance1: data.t_d, // Total distance
           distance2: data.a_d_pav, // Distance per day
           moving1: data.t_dd, // Moving duration
@@ -261,10 +283,11 @@ export default defineComponent({
               items.value = arrData.map((data, index) => ({
                 id: index + 1,
                 group: data.grp_name,
-                number: parseInt(data.t_v),
-                moving: parseInt(data.t_av),
-                stopped: parseInt(data.t_sv),
-                offline: parseInt(data.t_ov),
+                number: toCount(data.t_v),
+                moving: toCount(data.t_av),
+                idle: getIdleValue(data),
+                stopped: toCount(data.t_sv),
+                offline: toCount(data.t_ov),
                 distance1: data.t_d,
                 distance2: data.a_d_pav,
                 moving1: data.t_dd,
@@ -285,7 +308,10 @@ export default defineComponent({
         })
         .finally(() => {
           if(isFirstTimeDataCall){
-loading.dismiss();    }
+            loading.dismiss();
+            // The first request has finished, so later refreshes stay silent.
+            isFirstTimeDataCall = false;
+          }
           // Dismiss the loading controller after the API call completes
           return ; 
         });
@@ -312,15 +338,15 @@ loading.dismiss();    }
         const status = await Network.getStatus();
 
         if (isMinDoneOrNot && status.connected) {
-          DisplayStoreData();
-          CallAPIForGroupTodayData();
+          await DisplayStoreData();
+          await CallAPIForGroupTodayData();
         } else {
           showToast();
-          DisplayStoreData();
+          await DisplayStoreData();
         }
       } else {
-        DisplayStoreData();
-        CallAPIForGroupTodayData();
+        await DisplayStoreData();
+        await CallAPIForGroupTodayData();
       }
     });
 
@@ -345,13 +371,19 @@ loading.dismiss();    }
   },
 
   components: {
-    IonPage, IonContent, IonList, IonSearchbar, CustomItem, 
+    IonPage, IonContent, IonList, IonSearchbar, CustomItem, AppEmptyState,
     IonButtons, IonBackButton, IonHeader, IonTitle, IonToolbar, IonIcon
   },
 
   methods: {
     goBack() {
       this.$router.back();
+    },
+    handleItemClick(item) {
+      this.$router.push({
+        name: 'DetailVehicle',
+        query: { group: JSON.stringify(item) },
+      });
     }
   }
 });
@@ -431,8 +463,8 @@ loading.dismiss();    }
   text-align: center;
   cursor: pointer;
   font-size: 14px;
-  color:#00875A; /* Text color */
-  background-color: #DFF4FF; /* Background for the text */
+  color: var(--ion-color-primary); /* Text color */
+  background-color: var(--app-brand-50); /* Background for the text */
 }
 
 .tooltip-section:hover {
@@ -453,7 +485,7 @@ loading.dismiss();    }
 .month-below1 {
   align-items: center;
   position: relative;
-  background-color: #f3faff;
+  background-color: var(--app-brand-50);
   text-align: center;
   margin-top: 5px;
 }

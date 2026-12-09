@@ -147,12 +147,13 @@ export default defineComponent({
           console.error("Error:", error);
         })
         .finally(() => {
-          // Dismiss the loading controller after the API call completes
-           if(isFirstTimeDataCall){
-loading.dismiss();  
-  }
-            return;
-
+          // Dismiss the loading controller after the first API call only.
+          // Later refreshes must not block the screen again.
+          if (isFirstTimeDataCall) {
+            loading.dismiss();
+            isFirstTimeDataCall = false;
+          }
+          return;
         });
     })
     .catch(error => {
@@ -240,8 +241,8 @@ loading.dismiss();
   min-width: 0;
   padding: 0;
   --background: var(--app-surface, #ffffff);
-  --border-radius: 13px;
-  --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.06);
+  --border-radius: var(--app-radius-12);
+  --box-shadow: none;
   --color: var(--ion-text-color);
   --icon-color: var(--ion-color-primary);
   --placeholder-color: var(--app-text-muted, #66736b);
@@ -262,20 +263,20 @@ ion-list {
 
 ion-list ion-item {
   --background: var(--app-surface, #ffffff);
-  --border-radius: 13px;
+  --border-radius: var(--app-radius-12);
   --inner-padding-end: 12px;
   --padding-start: 13px;
   --min-height: 57px;
   margin: 7px 0;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-  border-radius: 13px;
-  box-shadow: 0 3px 11px rgba(20, 54, 38, 0.045);
+  border-radius: var(--app-radius-12);
+  box-shadow: none;
 }
 
 ion-list .big-toggle {
   width: 100%;
   color: var(--ion-text-color);
-  font-size: 0.84rem;
+  font-size: 0.8rem;
   font-weight: 600;
   --track-background: rgba(var(--ion-color-primary-rgb), 0.18);
   --track-background-checked: var(--ion-color-primary);

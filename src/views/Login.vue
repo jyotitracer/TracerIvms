@@ -1,92 +1,127 @@
 <template>
   <ion-page>
-<!-- edge-to-edge -->
-       <ion-content class="login-content no-safe-area" :scroll="true" :keyboard-offset="true">
+    <ion-content class="login-content no-safe-area" :scroll="true">
+      <div v-if="!isConnected" class="network-status-bar">
+        No Network Connection
+      </div>
+      <div v-if="isConnected && showReconnectedMessage" class="network-status-bar connected">
+        Connected to Network
+      </div>
 
-          <div v-if="!isConnected" class="network-status-bar">
-          No Network Connection
-        </div>
-        <div v-if="isConnected && showReconnectedMessage" class="network-status-bar connected">
-          Connected to Network
-        </div>
-          <div class="login-wrapper">
+      <div class="login-shell">
+        <form @submit.prevent="login" id="container" class="login-card" novalidate>
+          <div class="login-logo-wrap">
+            <ion-img src="/new_logo.gif" alt="Tracer" class="login-logo"></ion-img>
+          </div>
 
-      <form @submit.prevent="login" text-align="center" id="container" class="login-card">
-      
-        <!-- Logo -->
-        <div class="img-container">
-          <ion-img 
-            src="/new_logo.png" 
-            alt="Image" 
-            style="height: 35%; width: 35%; margin-bottom: 10px;">
-          </ion-img>
-        </div>
+          <!-- Username -->
+          <div class="field-group">
+            <ion-input
+              class="login-field"
+              mode="md"
+              label="Username"
+              label-placement="floating"
+              fill="outline"
+              v-model="usernamefield"
+              type="text"
+              autocomplete="username"
+              autocapitalize="off"
+              autocorrect="off"
+              spellcheck="false"
+              enterkeyhint="next"
+              :class="{ 'ion-invalid ion-touched': usernameError }"
+              @ionInput="clearFieldError()"
+            >
+              <ion-icon slot="start" :icon="personOutline" aria-hidden="true"></ion-icon>
+            </ion-input>
+            <p v-if="usernameError" class="field-error" role="alert">{{ usernameError }}</p>
+          </div>
 
-                <strong style="display: block; text-align: center;">
-          <span style="font-size: 23px; color: var(--ion-color-primary);">
-            Login
-          </span>
-        </strong>
+          <!-- Password -->
+          <div class="field-group">
+            <ion-input
+              class="login-field"
+              mode="md"
+              label="Password"
+              label-placement="floating"
+              fill="outline"
+              v-model="password"
+              :type="showPassword ? 'text' : 'password'"
+              autocomplete="current-password"
+              enterkeyhint="go"
+              @ionInput="clearFieldError()"
+            >
+              <ion-icon slot="start" :icon="lockClosedOutline" aria-hidden="true"></ion-icon>
+              <ion-button
+                slot="end"
+                type="button"
+                fill="clear"
+                class="password-toggle"
+                :aria-label="showPassword ? 'Hide password' : 'Show password'"
+                @click="showPassword = !showPassword"
+              >
+                <ion-icon
+                  :icon="showPassword ? eyeOffOutline : eyeOutline"
+                  aria-hidden="true"
+                ></ion-icon>
+              </ion-button>
+            </ion-input>
+          </div>
 
-        <!-- Username Input -->
-        <ion-input 
-          label="Username" 
-          label-placement="floating" 
-          v-model="usernamefield" 
-          type="text" 
-          required 
-          style="color: #000;">
-        </ion-input>
+          <!-- Login / API message -->
+          <p v-if="loginMessage" class="login-message" role="alert">
+            <ion-icon :icon="alertCircleOutline" aria-hidden="true"></ion-icon>
+            <span>{{ loginMessage }}</span>
+          </p>
 
-        <!-- Password Input -->
-        <ion-input 
-          label="Password" 
-          label-placement="floating" 
-          v-model="password" 
-          type="password" 
-          required 
-          style="margin-bottom: 30px; color: #000; ">
-        </ion-input>
+          <p class="forgot-row">
+            <a href="#" role="button" @click.prevent="showForgotPasswordHelp">Forgot password?</a>
+          </p>
 
-        <!-- Login Button -->
-        <div class="ion-text-center">
-          <ion-button 
-            class="lowercase-button" 
-            type="submit" 
-            style="margin-top: 20px;">
-            Login
-          </ion-button>
-        </div>
+          <p v-if="supportMessage" class="login-message info" role="status">
+            <ion-icon :icon="informationCircleOutline" aria-hidden="true"></ion-icon>
+            <span>{{ supportMessage }}</span>
+          </p>
 
-        <!-- Toast Notification -->
-        <ion-toast 
-          :isOpen="showToast" 
-          :message="toastMessage" />
-        
-      </form>
+          <div class="login-action">
+            <ion-button class="login-submit" type="submit" expand="block">
+              Login
+            </ion-button>
+          </div>
+        </form>
       </div>
     </ion-content>
   </ion-page>
 </template>
 
 <script lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
+import { App } from '@capacitor/app';
 import { Device } from '@capacitor/device';
-import { IonInput, IonContent, IonButton, IonPage, IonImg, IonTitle, IonToast, loadingController } from '@ionic/vue';
+import { IonInput, IonContent, IonButton, IonPage, IonImg, IonIcon, loadingController } from '@ionic/vue';
+import {
+  alertCircleOutline,
+  eyeOffOutline,
+  eyeOutline,
+  informationCircleOutline,
+  lockClosedOutline,
+  personOutline,
+} from 'ionicons/icons';
 import { registerPushNotifications } from '@/services/pushNotifications';
 import storage from '@/services/storagefile';
 import Constants from '@/common/constants';
-import { ReqGetDoaminName,ReqLogin_withoutTok, fetchData } from '@/services/ApiService';
+import { ReqGetDoaminName,ReqLogin_withoutTok, fetchData, getApiStatusMessage } from '@/services/ApiService';
 import { Network } from '@capacitor/network';
-import { showToast,showToastMessage } from '@/services/toast'; 
+import { showToastMessage } from '@/services/toast';
 import router from '@/router/index'; // Assuming your router file is named router.js
 import useNetwork from '@/services/networkService'; // Import the network service
 import { display } from 'html2canvas/dist/types/css/property-descriptors/display';
 import { username, selectedPage,isFuelEnabled } from "@/services/userstate"; // Import the global state
+import { storeStatusColorsFromApi } from '@/services/statusColors';
 
 export default {
   components: {
-    IonInput, IonContent, IonButton, IonPage, IonImg, IonTitle, IonToast
+    IonInput, IonContent, IonButton, IonPage, IonImg, IonIcon
   },
   setup() {
 
@@ -95,6 +130,11 @@ export default {
 
     const usernamefield = ref('');
     const password = ref('');
+    const showPassword = ref(false);
+    const usernameError = ref('');
+    const loginMessage = ref('');
+    const supportMessage = ref('');
+    let backButtonListener: { remove: () => void } | null = null;
    // const showToast = ref(false);
     const toastMessage = ref('');
     const deviceName = ref('');
@@ -138,290 +178,423 @@ export default {
     const RetrieveData = async (keyname) => {
       return await storage.get(keyname);
     };
-   
 
-    const login = async () => {
-       const status = await Network.getStatus();
-      if (status.connected) {
-        loadingController.create({ message: 'Loading...' })
-          .then((loading) => {
-         loading.present();
-    
-    
-
-            const params = {
-              username: usernamefield.value,
-              password: password.value,
-              app_type: '2',
-              mob_platform: devicePlatform.value,
-              mob_sw_ver: '210',
-              cordova: '',
-              mob_uuid: deviceUUID.value,
-              mob_name: deviceName.value,
-              mob_model: deviceModel.value,
-              device_id: firebaseTok.value, // Firebase token value
-            };
-
-
-            return ReqGetDoaminName(params)
-              .then((response) => {
-                const responseJson = response.data;
-
-                if (response.status === 200) {
-                  //toastMessage.value = responseJson.message;
-                  if (response.data?.status == "success") {
-                    return Promise.all([
-                      storeData('Domain_Name', responseJson.data[0].domain+""),
-                      storeData('Link_Name', responseJson.data[0].link_name+""),
-                    ]).then(() => {
-                      return Network.getStatus().then((status_1) => {
-                        if (status_1.connected) {
-                          requestLoginWithDomain(params);
-                        } else {
-                          showToast();
-                        }
-                      });
-                    });  
-                  }
-                  else{
-                    showToastMessage(response.data?.message);
-                  }
-
-                } else if (response.status === 401) {
-                  console.log("displaydata", responseJson.message);
-                  toastMessage.value = responseJson.message;
-                  showToastMessage(toastMessage.value);
-                } else {
-                  console.error('Empty response data');
-                }
-              })
-              .catch((error) => {
-                console.error('Error fetching data:', error);
-              })
-              .finally(() => {
-            loading.dismiss();    // Hide loading
-              });
-
-          })
-          .catch((error_1) => {
-            console.error('Error creating loading spinner:', error_1);
-          });
-
-      }
-      else {
-        showToast();
-      }
-      };
-
-      const requestLoginWithDomain = (params: { username: string; password: string; app_type: string; mob_platform: string; mob_sw_ver: string; cordova: string; mob_uuid: string; mob_name: string; mob_model: string; device_id: string; }) =>{
-        return ReqLogin_withoutTok(params, Constants.CONT.Login_Contro, Constants.CMD.LOGIN)
-            .then((response) => {
-              const responseJson = response.data;
-
-              if (response.status === 200) {
-                toastMessage.value = responseJson.message;
-
-                      if (responseJson.username) {
-                        username.value = responseJson.username;
-                      }
-
-                      
-                        isFuelEnabled.value=responseJson.isFuel;
-                      
-                return Promise.all([
-                  storeData('login_data', responseJson),
-                  storeData('IsLoginAlready', true)
-                ]).then(() => {
-                  return Network.getStatus().then((status) => {
-                    if (status.connected) {
-                      requestVehicleStatusColor();
-                    } else {
-                      showToast();
-                    }
-                  });
-                });
-              } else if (response.status === 401) {
-                console.log("displaydata",responseJson.message);
-                toastMessage.value = responseJson.message;
-                //showToastMessage(toastMessage.value);
-              } else {
-                console.error('Empty response data');
-              }
-            })
-            .catch((error) => {
-              console.error('Error fetching data:', error);
-            })
-            .finally(() => {
-             
-  // Hide loading
-            });
-
-      };
-    const requestVehicleStatusColor = () => {
-      loadingController.create({ message: 'Loading...' })
-        .then((loading) => {
-         loading.present();
-     // Show loading spinner
-
-          fetchData(Constants.CONT.Mobile_Contro, Constants.CMD.Req_Color, {})
-            .then((response) => {
-              if (response.status === 200) {
-                        const updatedData = response.data.arr_data.map(item => ({
-                ...item,  // Spread the original properties
-                isEnabled: true  // Add isEnabled key with value true
-              }));
-
-              // Store the updated data
-              storeData('VehicleStatusColor', updatedData);
-
-              for (let i = 0; i < response.data.arr_data.length; i++) {
-                if (response.data.arr_data[i].status === 'Moving') {
-                  storeData('movingcolor', response.data.arr_data[i].color);
-                } else if (response.data.arr_data[i].status === 'Stopped') {
-                  storeData('stoppedcolor', response.data.arr_data[i].color);
-                } else if (response.data.arr_data[i].status === 'Offline') {
-                  storeData('offlinecolor', response.data.arr_data[i].color);
-                }else if (response.data.arr_data[i].status === 'Idle') {
-                  storeData('idlecolor', response.data.arr_data[i].color);
-                }
-
-              }
-
-
-                router.replace('/today');
-
-                return Promise.all([
-                  storage.set('selectedItem', '/today'),
-                  storage.set('pagename', 'Dashboard Today'),
-                  storage.set('pageid', "1")
-                ]);
-              } else if (response.status === 401) {
-                toastMessage.value = response.data.message;
-              }
-            })
-            .catch((error) => {
-              console.error('Error fetching vehicle status color:', error);
-            })
-            .finally(() => {
-          loading.dismiss();   
- 
-            });
-        })
-        .catch((error) => {
-          console.error('Error creating loading spinner:', error);
-        });
+    const clearFieldError = () => {
+      usernameError.value = '';
+      loginMessage.value = '';
+      supportMessage.value = '';
     };
 
-    onMounted(() => {
+    const showForgotPasswordHelp = () => {
+      supportMessage.value = 'Please contact Tracer support team.';
+    };
 
+    const getResponseMessage = (payload: any, fallback: string) => {
+      if (typeof payload === 'string') {
+        return payload || fallback;
+      }
+
+      return payload?.message || payload?.msg || payload?.error || payload?.data?.message || payload?.data?.msg || fallback;
+    };
+
+    const showLoginError = async (message?: string, status?: number) => {
+      const fallback = 'Login failed. Please try again.';
+      const resolved = status ? getApiStatusMessage(status, { message }) : (message || fallback);
+      loginMessage.value = resolved || fallback;
+      await showToastMessage(loginMessage.value, 'danger');
+    };
+
+    const login = async () => {
+      usernameError.value = '';
+      loginMessage.value = '';
+
+      const trimmedUsername = (usernamefield.value || '').trim();
+      if (!trimmedUsername) {
+        usernameError.value = 'Username is required.';
+      }
+      if (usernameError.value) {
+        return;
+      }
+
+      const networkStatus = await Network.getStatus();
+      if (!networkStatus.connected) {
+        await showLoginError('No internet connection. Please check your connection and try again.');
+        return;
+      }
+
+      let loading: HTMLIonLoadingElement | null = null;
+
+      try {
+        loading = await loadingController.create({ message: 'Loading...' });
+        await loading.present();
+
+        const params = {
+          username: usernamefield.value,
+          password: password.value,
+          app_type: '2',
+          mob_platform: devicePlatform.value,
+          mob_sw_ver: '210',
+          cordova: '',
+          mob_uuid: deviceUUID.value,
+          mob_name: deviceName.value,
+          mob_model: deviceModel.value,
+          device_id: firebaseTok.value,
+        };
+
+        const domainResponse = await ReqGetDoaminName(params, { showErrorToast: false, showEmptyToast: false });
+        const domainJson = domainResponse.data;
+        const domainStatus = String(domainJson?.status || '').toLowerCase();
+
+        if (domainResponse.status !== 200 || (domainStatus && domainStatus !== 'success')) {
+          const domainMessage = getApiStatusMessage(domainResponse.status, domainJson);
+          console.error(`Domain lookup failed with HTTP ${domainResponse.status}: ${domainMessage}`);
+          await showLoginError(domainMessage, domainResponse.status);
+          return;
+        }
+
+        await Promise.all([
+          storeData('Domain_Name', domainJson?.data?.[0]?.domain + ''),
+          storeData('Link_Name', domainJson?.data?.[0]?.link_name + ''),
+        ]);
+
+        const statusAfterDomain = await Network.getStatus();
+        if (!statusAfterDomain.connected) {
+          await showLoginError('No internet connection. Please check your connection and try again.');
+          return;
+        }
+
+        const loginApiResponse = await ReqLogin_withoutTok(
+          params,
+          Constants.CONT.Login_Contro,
+          Constants.CMD.LOGIN,
+          { showErrorToast: false, showEmptyToast: false }
+        );
+        const loginJson = loginApiResponse.data;
+        const loginStatus = String(loginJson?.status || '').toLowerCase();
+        const isLoginSuccessful =
+          loginApiResponse.status === 200 &&
+          (!loginStatus || loginStatus === 'success') &&
+          !!loginJson?.username;
+
+        if (!isLoginSuccessful) {
+          const failureMessage = getApiStatusMessage(loginApiResponse.status, loginJson);
+          console.error(`Login failed with HTTP ${loginApiResponse.status}: ${failureMessage}`);
+
+          // Keep the username so the user can correct only the password.
+          if (loginApiResponse.status === 401 || loginApiResponse.status === 403) {
+            password.value = '';
+          }
+
+          await showLoginError(failureMessage, loginApiResponse.status);
+          return;
+        }
+
+        toastMessage.value = loginJson?.message || 'Login successful.';
+        username.value = loginJson.username;
+        isFuelEnabled.value = loginJson.isFuel;
+
+        // Optional convenience only – username is not sensitive, password is never stored.
+        localStorage.setItem('last_username', loginJson.username || trimmedUsername);
+
+        await Promise.all([
+          storeData('login_data', loginJson),
+          storeData('IsLoginAlready', true),
+        ]);
+
+        await requestVehicleStatusColor();
+      } catch (error: any) {
+        const errorStatus = error?.response?.status;
+        const errorMessage = error?.userMessage || getApiStatusMessage(errorStatus, error?.response?.data);
+        console.error(`Error during login (HTTP ${errorStatus || 'unknown'}): ${errorMessage}`, error);
+        await showLoginError(errorMessage, errorStatus);
+      } finally {
+        if (loading) {
+          await loading.dismiss();
+        }
+      }
+    };
+
+    const requestVehicleStatusColor = async () => {
+      try {
+        const response = await fetchData(Constants.CONT.Mobile_Contro, Constants.CMD.Req_Color, {});
+
+        if (response.status === 200) {
+          await storeStatusColorsFromApi(response.data?.arr_data);
+        } else {
+          console.error('Unable to load vehicle status colors:', response.data?.message);
+        }
+      } catch (error) {
+        console.error('Error fetching vehicle status color:', error);
+      }
+
+      await Promise.all([
+        storage.set('selectedItem', '/today'),
+        storage.set('pagename', 'Dashboard Today'),
+        storage.set('pageid', "1")
+      ]);
+
+      router.replace('/today');
+    };
+
+    onMounted(async () => {
+      const rememberedUsername = localStorage.getItem('last_username');
+      if (rememberedUsername) {
+        usernamefield.value = rememberedUsername;
+      }
 
       getDeviceInfo();
       initNetworkListener();
 
+      // On the login screen Android Back should background the app instead of
+      // restarting the splash/login cycle.
+      try {
+        backButtonListener = await App.addListener('backButton', () => {
+          App.minimizeApp().catch(() => {
+            /* not supported on web */
+          });
+        });
+      } catch (error) {
+        console.warn('Back-button handling unavailable:', error);
+      }
+    });
+
+    onUnmounted(() => {
+      backButtonListener?.remove();
     });
 
     return {
       usernamefield,
       password,
+      showPassword,
+      usernameError,
+      loginMessage,
+      supportMessage,
+      clearFieldError,
+      showForgotPasswordHelp,
       showToastMessage,
-            showToast,
       toastMessage,
       login,
       isConnected,
       initNetworkListener, // Expose the initNetworkListener function
-      showReconnectedMessage
+      showReconnectedMessage,
+      alertCircleOutline,
+      eyeOffOutline,
+      eyeOutline,
+      informationCircleOutline,
+      lockClosedOutline,
+      personOutline
     };
   }
 };
 </script>
 
 <style scoped>
-
-/* .login-content {
-  --background: #fff;
-} */
-
-.login-wrapper {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  min-height: 100%;
-  padding: 24px 16px;
-  background:
-    radial-gradient(ellipse at top, rgba(var(--ion-color-primary-rgb), 0.11), transparent 58%),
-    var(--ion-background-color);
+.login-content {
+  --background: var(--app-canvas);
+  background: var(--app-canvas);
 }
 
-#container {
+.login-content::part(background) {
+  background:
+    radial-gradient(circle at 12% 0%, rgba(var(--ion-color-primary-rgb), 0.12), transparent 42%),
+    radial-gradient(circle at 100% 100%, rgba(224, 32, 32, 0.05), transparent 38%),
+    var(--app-canvas);
+}
+
+.login-shell {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: stretch;
+  box-sizing: border-box;
   width: 100%;
-  max-width: 400px;
-  padding: 30px 24px;
+  max-width: 440px;
+  min-height: 100%;
+  margin: 0 auto;
+  padding: calc(28px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom));
+  gap: 18px;
+}
+
+.login-logo-wrap {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 22px;
+}
+
+.login-logo {
+  display: block;
+  width: 64px;
+  height: 92px;
+  object-fit: contain;
 }
 
 .login-card {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 26px 22px 22px;
   border: 1px solid var(--app-border);
-  border-radius: 24px;
+  border-radius: var(--app-radius-24);
   background: var(--app-surface);
-  box-shadow: var(--app-shadow);
+  box-shadow: 0 18px 40px rgba(11, 93, 59, 0.1);
 }
 
-  ion-button {
-    --background: var(--ion-color-primary);
-    --background-hover: var(--ion-color-primary);
-    --background-activated:  var(--ion-color-primary);
-    --background-focused:  var(--ion-color-primary);
-    --color: #c4c4c4;
-    --border-radius: 16px;
-    --border-color:  var(--ion-color-primary);
-    --border-style: solid;
-    --border-width: 1px;
-      width: 100%;
-      height: 48px;
-      font-size: 16px;
-    --box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.25);
-  }
+.field-group {
+  margin-top: 14px;
+}
 
-  .lowercase-button {
-    text-transform: none;
-    color: #fff;
-  }
+.field-group:first-of-type {
+  margin-top: 0;
+}
 
-  
-  .img-container {
-    display: flex;
-    justify-content: center;
-  }
+.login-field {
+  --background: var(--app-surface);
+  --border-color: var(--app-border);
+  --border-radius: var(--app-radius-12);
+  --border-style: solid;
+  --border-width: 1px;
+  --color: var(--app-text-primary);
+  --highlight-color-focused: var(--ion-color-primary);
+  --label-color: var(--app-text-muted);
+  --label-color-focused: var(--ion-color-primary);
+  --padding-bottom: 6px;
+  --padding-end: 8px;
+  --padding-start: 12px;
+  --padding-top: 6px;
+  min-height: 58px;
+  font-size: 15px;
+}
 
-  ion-input {
-    --background: var(--app-surface-muted);
-    --color: var(--ion-text-color);
-    --placeholder-color: #536159;
-    --placeholder-opacity: 1;
-    --highlight-color-focused: var(--ion-color-primary);
-    --border-radius: 12px;
-    --padding-start: 14px;
-    margin-top: 18px;
-    border: 1px solid var(--app-border);
-    border-radius: 12px;
-  }
+.login-field.ion-invalid.ion-touched {
+  --border-color: var(--app-danger);
+  --highlight-color-focused: var(--app-danger);
+}
 
-  #container strong {
-    text-align: center;
-    font-size: 20px;
-    line-height: 26px;
-  }
+.login-field ion-icon[slot="start"] {
+  margin-right: 10px;
+  color: var(--app-text-muted);
+  font-size: 19px;
+}
 
-  .network-status-bar {
-  background-color: #00875A;;
-  color: white;
+.field-error {
+  margin: 6px 2px 0;
+  color: var(--app-danger);
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.login-message {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 12px 0 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(var(--ion-color-danger-rgb), 0.16);
+  border-radius: var(--app-radius-12);
+  background: rgba(var(--ion-color-danger-rgb), 0.08);
+  color: var(--app-danger);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+.login-message ion-icon {
+  flex: 0 0 auto;
+  margin-top: 1px;
+  font-size: 16px;
+}
+
+.login-message.info {
+  border-color: rgba(var(--ion-color-primary-rgb), 0.18);
+  background: rgba(var(--ion-color-primary-rgb), 0.07);
+  color: var(--ion-color-primary);
+}
+
+.forgot-row {
+  margin: 10px 2px 0;
+  text-align: right;
+}
+
+.forgot-row a {
+  color: var(--ion-color-primary);
+  font-size: 12.5px;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.forgot-row a:active {
+  opacity: 0.7;
+}
+
+.login-action {
+  margin-top: 18px;
+}
+
+.login-submit {
+  --background: var(--ion-color-primary);
+  --background-activated: var(--ion-color-primary-shade);
+  --background-focused: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-tint);
+  --border-radius: 14px;
+  --box-shadow: 0 8px 18px rgba(11, 93, 59, 0.2);
+  --color: var(--ion-color-primary-contrast);
+  height: 50px;
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.password-toggle {
+  --background: transparent;
+  --background-hover: transparent;
+  --color: var(--app-text-muted);
+  --padding-end: 2px;
+  --padding-start: 2px;
+  min-height: 34px;
+  height: 34px;
+  margin: 0;
+}
+
+.password-toggle ion-icon {
+  font-size: 20px;
+}
+
+.network-status-bar {
+  position: fixed;
+  top: 0;
+  right: 0;
+  left: 0;
+  z-index: 30;
+  padding: calc(6px + env(safe-area-inset-top)) 12px 6px;
+  background-color: #00875a;
+  color: #ffffff;
   text-align: center;
-  padding: 5px;
-  font-size: 14px;
+  font-size: 13px;
+  font-weight: 600;
 }
-
 
 .network-status-bar.connected {
-  background-color: green;
+  background-color: var(--ion-color-primary);
 }
 
+@media (max-height: 640px) {
+  .login-shell {
+    justify-content: flex-start;
+    gap: 14px;
+    padding-top: calc(18px + env(safe-area-inset-top));
+  }
+
+  .login-logo-wrap {
+    margin-bottom: 18px;
+  }
+
+  .login-logo {
+    width: 54px;
+    height: 78px;
+  }
+
+  .login-card {
+    padding: 22px 18px 18px;
+  }
+}
 </style>

@@ -124,14 +124,14 @@
 
   .settings-item {
     --background: var(--app-surface, #ffffff);
-    --border-radius: 14px;
+    --border-radius: var(--app-radius-16);
     --inner-padding-end: 14px;
     --padding-start: 14px;
     --min-height: 72px;
     margin: 8px 0;
     border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-    border-radius: 14px;
-    box-shadow: 0 4px 13px rgba(20, 54, 38, 0.05);
+    border-radius: var(--app-radius-16);
+    box-shadow: none;
   }
 
   .settings-item h2 {

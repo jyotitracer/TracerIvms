@@ -2,7 +2,7 @@
 
 
   <!-- 📊 Status Row -->
-  <div class="custom-card-wrapper" @click="handleClick">
+  <AppCard variant="raised" class="custom-card-wrapper" @click="handleClick">
 
   <div class="group-card-header">
     <div class="group-name">{{ item.group }}</div>
@@ -28,24 +28,26 @@
           :style="{ backgroundColor: getStatusColor(status.sts_lbl) }"
         ></span>
         <span class="status-label">{{ status.sts_lbl }}</span>
-        <span class="status-value">{{ status.sts_cnt }}</span>
+        <span class="status-value">{{ status.sts_cnt || 0 }}</span>
       </div>
     </div>
   </div>
 
-</div>
+  <div class="group-card-action">
+    <span>View {{ item.total_count }} vehicles</span>
+    <span class="group-card-action-arrow" aria-hidden="true">→</span>
+  </div>
+
+</AppCard>
 </template>
 
 
 
 <style scoped>
 .custom-card-wrapper {
-  background: var(--app-surface);
-  border-radius: var(--app-radius-card);
   margin: 8px 12px;
   padding: 14px;
-  box-shadow: var(--app-shadow);
-  border: 1px solid var(--app-border);
+  width: auto;
   cursor: pointer;
   transition: transform 0.15s ease;
 }
@@ -84,7 +86,7 @@
   gap: 5px;
   flex: 0 0 auto;
   padding: 6px 10px;
-  border-radius: 12px;
+  border-radius: var(--app-radius-12);
   background: rgba(var(--ion-color-primary-rgb), 0.08);
   color: var(--ion-color-primary);
 }
@@ -108,6 +110,24 @@
   gap: 12px;
 }
 
+.group-card-action {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--app-border);
+  color: var(--ion-color-primary);
+  font-size: 0.78rem;
+  font-weight: 650;
+}
+
+.group-card-action-arrow {
+  font-size: 1rem;
+  line-height: 1;
+}
+
 .status-row {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -123,7 +143,7 @@
   min-height: 32px;
   padding: 5px 7px;
   border: 1px solid var(--app-border);
-  border-radius: 9px;
+  border-radius: var(--app-radius-12);
   background: var(--ion-background-color);
 }
 
@@ -166,8 +186,8 @@
   align-items: center;
   text-align: center;
 
-   border-radius: 16px;
-  border: 1px solid #f5f5f5;
+   border-radius: var(--app-radius-16);
+  border: 1px solid var(--app-border);
   margin: 10px;
 
 }
@@ -208,12 +228,13 @@
 <script>
 import PieChart from '@/components/PieChartViewGroup.vue';
 import { IonItem } from '@ionic/vue';
-import storage from "@/services/storagefile";
-import Constants from "@/common/constants";
+import { getStatusColorPalette, normalizeStatusKey } from '@/services/statusColors';
+import AppCard from '@/components/AppCard.vue';
 
 export default {
   name: 'GroupCustomItem',
   components: {
+    AppCard,
     PieChart,
     IonItem,
   },
@@ -229,17 +250,12 @@ export default {
     };
   },
   async created() {
-    // Fetch color values from storage or use defaults
-    const movingStoredColor = await storage.get('movingcolor');
-    const stoppedStoredColor = await storage.get('stoppedcolor');
-    const idleStoredColor = await storage.get('idlecolor');
-    const offlineStoredColor = await storage.get('offlinecolor');
+    const statusColors = await getStatusColorPalette();
 
-    this.moving_color = movingStoredColor || Constants.Veh_color.Key_Active_Color;
-    this.stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-    this.offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
-    this.idle_color = idleStoredColor || Constants.Veh_color.Key_Idle_Color;
-
+    this.moving_color = statusColors.moving;
+    this.stopped_color = statusColors.stopped;
+    this.offline_color = statusColors.offline;
+    this.idle_color = statusColors.idle;
   },
   computed: {
     // Create a computed property to map sts_arr to a format that can be used in the template
@@ -292,19 +308,13 @@ export default {
     },
 
     getStatusColor(label) {
-    switch (label) {
-      case 'Moving':
-        return this.moving_color;
-      case 'Idle':
-        return this.idle_color;
-      case 'Stopped':
-        return this.stopped_color;
-      case 'Offline':
-        return this.offline_color;
-      default:
-        return 'black'; // Fallback color
-    }
-  },
+      const key = normalizeStatusKey(label);
+      if (key === 'moving') return this.moving_color;
+      if (key === 'idle') return this.idle_color;
+      if (key === 'stopped') return this.stopped_color;
+      if (key === 'offline') return this.offline_color;
+      return this.offline_color;
+    },
 
     handleClick(event) {
       this.$emit('click', event); // Emit the click event

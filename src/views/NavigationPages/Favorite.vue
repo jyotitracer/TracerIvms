@@ -3,28 +3,30 @@
 <template>
 <ion-content fullscreen class="safe-bottom">
     <div class="page-heading">
-      <h1>Favorite vehicles</h1>
       <p>Your fleet shortcuts <span v-if="vehicles.length">· {{ vehicles.length }}</span></p>
     </div>
     <ion-list v-if="vehicles.length > 0">
       <template v-for="(vehicle, index) in vehicles" :key="vehicle.id">
-        <div class="favorite-card">
+        <AppCard variant="raised" class="favorite-card">
           <VehicleItem
             :vehicle="vehicle"
             :isFavorite="isFavorite(vehicle)"
             @click="navigateToPage(vehicle.veh_id, vehicle.veh_no,vehicle)"
+            @favorite="openActionSheet(vehicle, index)"
             v-long-press="() => openActionSheet(vehicle, index)"
           />
-        </div>
+        </AppCard>
       </template>
     </ion-list>
     
     <!-- Display message when the list is empty -->
-    <div v-else class="empty-message">
-      <div class="empty-icon">☆</div>
-      <h2>No favorites yet</h2>
-      <p>Open a group, then long-press a vehicle to add it to your favorite list.</p>
-    </div>
+    <AppEmptyState
+      v-else
+      class="favorite-empty-state"
+      icon="heart-outline"
+      title="No favourites yet"
+      description="Open a group, then long-press a vehicle to add it to your favourites."
+    />
 
     <ion-action-sheet
       v-if="showActionSheet"
@@ -58,6 +60,8 @@ import {
   onIonViewDidEnter
 } from '@ionic/vue';
 import VehicleItem from '@/components/VehicleCustomeItem.vue';
+import AppCard from '@/components/AppCard.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 import router from '@/router/index';
 import storage from '@/services/storagefile';
 import Constants from '@/common/constants';
@@ -73,6 +77,8 @@ export default defineComponent({
     IonTitle,
     IonContent,
     IonList,
+    AppCard,
+    AppEmptyState,
     VehicleItem,
     IonBackButton,
     IonButtons,
@@ -142,21 +148,23 @@ export default defineComponent({
       vehicleToRemove.value = { vehicle, index };
       actionSheetButtons.value = [
         {
-          text: 'Remove from Favorites',
+          text: 'Remove from favourites',
           handler: async () => {
             const alert = await alertController.create({
-              message: 'Do you want to remove this vehicle from favorites?',
+              header: 'Remove from favourites?',
+              message: 'Do you want to remove this vehicle from your favourites?',
               buttons: [
                 {
+                  text: 'No',
+                  role: 'cancel',
+                },
+                {
                   text: 'Yes',
+                  role: 'destructive',
                   handler: async () => {
                     removeVehicle(vehicleToRemove.value.vehicle, vehicleToRemove.value.index);
                     showActionSheet.value = false;
                   }
-                },
-                {
-                  text: 'No',
-                  role: 'cancel',
                 }
               ]
             });
@@ -227,14 +235,6 @@ export default defineComponent({
   padding: 18px 20px 10px;
 }
 
-.page-heading h1 {
-  margin: 0;
-  color: var(--ion-text-color);
-  font-family: 'Manrope', sans-serif;
-  font-size: 1.4rem;
-  font-weight: 700;
-}
-
 .page-heading p {
   margin: 5px 0 0;
   color: var(--app-text-muted);
@@ -250,10 +250,6 @@ ion-list {
   margin: 8px 16px 12px;
   padding: 6px 8px;
   overflow: hidden;
-  border: 1px solid var(--app-border);
-  border-radius: var(--app-radius-card);
-  background: var(--app-surface);
-  box-shadow: var(--app-shadow);
 }
 
 ion-item {
@@ -263,45 +259,8 @@ ion-item {
   --border-color: transparent;
 }
 
-.empty-message {
-  display: flex;
+.favorite-empty-state {
   min-height: 48vh;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  margin: 18px 20px;
-  padding: 28px 24px;
-  border: 1px dashed var(--app-border);
-  border-radius: var(--app-radius-card);
-  background: var(--app-surface);
-  color: var(--app-text-muted);
-  text-align: center;
-}
-
-.empty-icon {
-  display: grid;
-  width: 58px;
-  height: 58px;
-  place-items: center;
-  border-radius: 20px;
-  background: rgba(var(--ion-color-primary-rgb), 0.09);
-  color: var(--ion-color-primary);
-  font-size: 2rem;
-}
-
-.empty-message h2 {
-  margin: 16px 0 6px;
-  color: var(--ion-text-color);
-  font-family: 'Manrope', sans-serif;
-  font-size: 1.1rem;
-  font-weight: 700;
-}
-
-.empty-message p {
-  max-width: 280px;
-  margin: 0;
-  font-size: 0.88rem;
-  line-height: 1.5;
 }
 
 </style>

@@ -76,6 +76,7 @@ import {
 import { ref, onMounted, nextTick } from 'vue';
 import useNetwork from '@/services/networkService';
 import storage from "@/services/storagefile";
+import { formatMonthName } from '@/utils/formatters';
 
 export default {
   name: 'Calendar',
@@ -135,7 +136,7 @@ export default {
         const firstDay = new Date(currentYear, month, 1).getDay();
 
         months.value.push({
-          name: new Date(currentYear, month).toLocaleString('default', { month: 'long' }),
+          name: formatMonthName(new Date(currentYear, month, 1)),
           blanks: Array(firstDay).fill(null),
           dates
         });
@@ -306,9 +307,9 @@ export default {
   margin: 8px 0 16px;
   padding: 12px 10px 10px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.045);
+  box-shadow: none;
 }
 
 .month h5 {
@@ -321,32 +322,37 @@ export default {
 
 .days-row,
 .dates-row {
-  display: flex;
-  flex-wrap: wrap;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  justify-items: center;
   align-items: center;
+  row-gap: 4px;
 }
 
 .day,
-.blank,
-.date {
-  width: 14.2857%;
+.blank {
+  width: 100%;
   text-align: center;
-  padding: 3px;
   box-sizing: border-box;
 }
 
 .day {
+  padding: 6px 0;
   color: var(--app-text-muted, #66736b);
   font-size: 0.68rem;
   font-weight: 700;
 }
 
-.blank,
-.date {
-  height: 40px;
+.blank {
+  height: 38px;
 }
 
 .date {
+  width: 38px;
+  height: 38px;
+  flex: 0 0 38px;
+  padding: 0;
+  aspect-ratio: 1 / 1;
   cursor: pointer;
   border-radius: 50%;
   display: flex;
@@ -384,16 +390,17 @@ export default {
   --padding-bottom: 0;
   background: transparent;
   padding: 0 0 env(safe-area-inset-bottom);
+  padding-inline: 0;
   border-top: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
 }
 
 .custom-button {
   --background: var(--ion-color-primary);
   --background-activated: var(--ion-color-primary-shade);
-  --border-radius: 13px;
+  --border-radius: var(--app-radius-12);
   --border-color: transparent;
   --border-width: 0;
-  --box-shadow: 0 4px 12px rgba(var(--ion-color-primary-rgb), 0.22);
+  --box-shadow: none;
   --color: #ffffff;
   min-height: 46px;
   width: 100%;

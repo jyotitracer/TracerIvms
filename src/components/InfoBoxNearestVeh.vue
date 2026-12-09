@@ -1,37 +1,37 @@
 <template>
   <div v-if="showInfoBox" class="info-box">
+    <div class="sheet-handle" aria-hidden="true"></div>
+    <button
+      type="button"
+      class="close-button"
+      aria-label="Close nearest vehicle information"
+      @click="closeBox"
+    >
+      <ion-icon :icon="closeOutline" aria-hidden="true"></ion-icon>
+    </button>
     <!-- Container for tooltips -->
-    <ion-row >
+    <ion-row>
       <ion-col size="12">
-          <ion-row >
-            <ion-col size="12" class="vehicle-info">
-              <div class="vehicle-id">
-                <img src="\car_distance_panel.png" alt="Vehicle Icon" class="icon" />
+        <ion-row>
+          <ion-col size="12" class="vehicle-info">
+            <div class="vehicle-id">
+              <img src="\car_distance_panel.png" alt="Vehicle Icon" class="icon" />
+              <span class="vehicle-number">{{ displayVehicleNumber }}</span>
+              <span class="driver-info">{{ vehicleData.driverName || "Driver not available" }}</span>
+            </div>
+          </ion-col>
 
-                <span class="vehicle-number">{{ vehicleData.vehname }}</span>
-                <span class="driver-info">{{ vehicleData.driverName || "Driver not available" }}</span>
+          <ion-col size="12">
+            <img src="\location_distance_panel.png" alt="Location Icon" class="icon" />
+            <span class="location">{{ vehicleData.land_add || "Location not available" }}</span>
+          </ion-col>
+        </ion-row>
 
-              </div>
-
-              <div class="close-button" @click="closeBox">
-                <ion-icon name="close-outline"></ion-icon>
-              </div>
-
-            </ion-col>
-
-            <ion-col size="12">
-              <img src="\location_distance_panel.png" alt="Location Icon" class="icon" />
-              <span class="location">{{ vehicleData.land_add || "Location not available" }}</span>
-            </ion-col>
-          </ion-row>
-
-          <ion-row class="distance-time">
-            <ion-col size="12">
-              <span>{{ vehicleData.travelTime }} </span>
-            </ion-col>
-          </ion-row>
-
-        
+        <ion-row class="distance-time">
+          <ion-col size="12">
+            <span>{{ vehicleData.travelTime }} </span>
+          </ion-col>
+        </ion-row>
       </ion-col>
     </ion-row>
   </div>
@@ -39,11 +39,13 @@
   
   <script lang="ts">
   import { defineComponent, PropType, computed,ref } from 'vue';
-  import {  IonRow,IonCol} from '@ionic/vue';
+  import {  IonRow,IonCol,IonIcon} from '@ionic/vue';
+  import { closeOutline } from 'ionicons/icons';
+  import { formatDateTime, formatRegistrationNumber } from '@/utils/formatters';
 
-  
   export default defineComponent({
-    components:{IonRow,IonCol},
+    components:{IonRow,IonCol,IonIcon},
+    emits: ['closeInfoBox'],
     props: {
       vehicleData: {
         type: Object as PropType<any>, // You can replace `any` with a more specific type
@@ -54,27 +56,17 @@
 
       const showInfoBox = ref(true); // State to control visibility of the info box
 
-      // Format the rec_dt date to "DD/MM/YYYY hh:mm A"
-      const formattedDate = computed(() => {
-        if (!props.vehicleData.rec_dt) return ''; // Handle undefined or null rec_dt
-  
-        const date = new Date(props.vehicleData.rec_dt);
-  
-        // Manually format the date as per "DD/MM/YYYY hh:mm AM/PM"
-        const day = String(date.getDate()).padStart(2, '0');
-        const month = String(date.getMonth() + 1).padStart(2, '0'); // Months are 0-based
-        const year = date.getFullYear();
-  
-        const hours = date.getHours() % 12 || 12; // Convert 24-hour time to 12-hour time
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        const ampm = date.getHours() >= 12 ? 'PM' : 'AM';
-  
-        return `${day}/${month}/${year} ${hours}:${minutes} ${ampm}`;
-      });
+      const formattedDate = computed(() => formatDateTime(props.vehicleData.rec_dt));
+
+      const displayVehicleNumber = computed(() =>
+        formatRegistrationNumber(props.vehicleData.vehname || props.vehicleData.veh_no || props.vehicleData.vehNo || '')
+      );
   
       return {
         formattedDate,
+        displayVehicleNumber,
         showInfoBox,
+        closeOutline,
 
       };
     },
@@ -93,15 +85,25 @@
   
   <style scoped>
   .info-box {
-    position: absolute;
-    top: 10px;
-    right: 5px;
-    background-color: #FDC629;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+    position: fixed;
+    left: 0;
+    right: 0;
+    top: 0;
     z-index: 10;
-    width: 90%;
-    padding: 10px;
+    width: 100%;
+    padding: calc(8px + env(safe-area-inset-top)) 16px 14px;
+    box-sizing: border-box;
+    background-color: #FDC629;
+    border-radius: 0 0 var(--app-radius-24) var(--app-radius-24);
+    box-shadow: 0 8px 24px rgba(20, 54, 38, 0.2);
+  }
+
+  .sheet-handle {
+    width: 36px;
+    height: 4px;
+    margin: 0 auto 10px;
+    border-radius: 999px;
+    background: rgba(77, 77, 77, 0.24);
   }
   
   .tooltips-container {
@@ -116,11 +118,14 @@
   .vehicle-info {
     display: flex;
     align-items: center;
+    min-width: 0;
+    padding-right: 44px;
   }
   
   .vehicle-id {
     display: flex;
     align-items: center;
+    min-width: 0;
     font-size: 16px;
     color: #4d4d4d;
   }
@@ -165,10 +170,29 @@
   }
   
   .close-button {
-    font-size: 12px;
+    position: absolute;
+    top: calc(18px + env(safe-area-inset-top));
+    right: 12px;
+    z-index: 20;
+    display: grid;
+    width: 34px;
+    height: 34px;
+    padding: 0;
+    place-items: center;
+    border: 1px solid rgba(77, 77, 77, 0.16);
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.86);
     color: #4d4d4d;
+    box-shadow: 0 1px 4px rgba(20, 54, 38, 0.16);
     cursor: pointer;
-    margin-left: 20px;
+  }
+
+  .close-button:active {
+    background: #ffffff;
+  }
+
+  .close-button ion-icon {
+    font-size: 22px;
   }
   
   .call-icon {

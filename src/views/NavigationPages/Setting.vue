@@ -4,7 +4,6 @@
     <!-- 🔹 Content -->
     <ion-content class="ion-padding settings-content">
       <div class="page-heading">
-        <h1>Settings</h1>
         <p>Personalize your fleet experience</p>
       </div>
 
@@ -63,7 +62,7 @@
               <div class="setting-copy">
                 <ion-card-title>Select Homescreen</ion-card-title>
                 <ion-card-subtitle>
-                 choose default view
+                 Choose the default view
                 </ion-card-subtitle>
               </div>
             </div>
@@ -143,7 +142,6 @@ import {
   chevronForwardOutline,
   informationCircleOutline
 } from 'ionicons/icons'
-import Constants from '@/common/constants'
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonIcon, useBackButton } from '@ionic/vue';
 import router from '@/router/index'; // Assuming your router file is named router.js
 import { onMounted } from 'vue';
@@ -174,14 +172,6 @@ import {  selectedPage } from '@/services/userstate'; // Import the global state
   };
 
 
-const statusColors = {
-  active: Constants.Veh_color.Key_Active_Color,
-  stopped: Constants.Veh_color.key_Stopped_Color,
-  offline: Constants.Veh_color.Key_Offline_Color,
-   idle: Constants.Veh_color.Key_Idle_Color,
-    towing: Constants.Veh_color.Key_Towing_Color
-}
-
   onMounted(()=>{
     useBackButton(9999, async () => {
            const title='';
@@ -206,13 +196,6 @@ const statusColors = {
   padding: 6px 4px 14px;
 }
 
-.page-heading h1 {
-  margin: 0;
-  color: var(--ion-text-color);
-  font-size: 1.45rem;
-  font-weight: 700;
-}
-
 .page-heading p {
   margin: 5px 0 0;
   color: var(--app-text-muted);
@@ -225,9 +208,8 @@ ion-card {
   margin: 10px 0;
   border: 1px solid var(--app-border);
   border-radius: var(--app-radius-card);
-  box-shadow: var(--app-shadow);
   overflow: hidden;
-  transition: border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+  transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
 .settings-content > ion-card:last-of-type {
@@ -241,7 +223,7 @@ ion-card:active {
 
 ion-card-header {
   cursor: pointer;
-  padding: 16px 24px;
+  padding: 0;
 }
 
 .row {
@@ -259,7 +241,9 @@ ion-card-header {
 .row-between {
   display: flex;
   justify-content: space-between;
-  align-items:  center;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
 }
 
 /* Title */
@@ -272,20 +256,17 @@ ion-card-header {
   color: gray;
 }
 
-/* ✅ ICON BACKGROUND FIX */
 .icon-box {
-  width: 42px;
-  height: 42px;
-  background: rgba(var(--ion-color-primary-rgb), 0.1);
-  border-radius: 12px;
-
+  width: 24px;
+  height: 24px;
+  flex: 0 0 24px;
   display: flex;
   align-items: center;
   justify-content: center;
 }
 
 .icon-box ion-icon {
-  font-size: 22px;
+  font-size: 24px;
   color: var(--ion-color-primary);
 }
 
@@ -319,12 +300,6 @@ ion-card:active .forword_icon {
   margin: auto;
 }
 
-
-.add {
-  border: 1px dashed gray;
-  padding: 10px;
-}
-
 /* Chips */
 .chip-container {
   display: flex;
@@ -342,8 +317,8 @@ ion-card:active .forword_icon {
 .home-card {
   min-width: 120px;
   height: 80px;
-  background: #eee;
-  border-radius: 10px;
+  background: var(--app-surface-muted);
+  border-radius: var(--app-radius-12);
   display: flex;
   align-items: center;
   justify-content: center;

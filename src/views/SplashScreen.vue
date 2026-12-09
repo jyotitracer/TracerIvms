@@ -1,23 +1,19 @@
 <template>
   <ion-page class="splash-screen">
-    <ion-img src="/new_logo.png" alt="Image" class="centered-image"></ion-img>
+    <div class="splash-brand">
+      <ion-img src="/new_logo.gif" alt="Tracer - Take Control" class="splash-logo"></ion-img>
+    </div>
 
     <!-- Privacy Policy Alert -->
     <ion-alert
       :is-open="isPrivacyPolicyOpen"
       header="Privacy Policy"
-      message="This app does not collect or share any user data. It will allow the user to initiate a phone call to predefined numbers on click of the call button inside the app. However, the app does not access the phone book or contact list of the mobile."
-      :buttons="[{ text: 'Accept', handler: handlePolicyAccepted }]"
+      message="We respect your privacy. This app does not collect or share your personal data. The call button only dials predefined numbers and never accesses your contacts."
+      :buttons="[
+        { text: 'Accept', handler: handlePolicyAccepted, cssClass: 'privacy-accept-button' }
+      ]"
       :backdrop-dismiss="false"
-    ></ion-alert>
-
-     <!-- Update Alert -->
-    <ion-alert
-      :is-open="isUpdateAlertOpen"
-      :header="updateAlertHeader"
-      :message="updateAlertMessage"
-      :buttons="['OK']"
-      @didDismiss="isUpdateAlertOpen = false"
+      css-class="privacy-alert"
     ></ion-alert>
 
      <!-- NEW: Custom Alert for iOS Updates -->
@@ -52,23 +48,18 @@ import { Capacitor } from '@capacitor/core';
 const router = useRouter();
 const isPrivacyPolicyOpen = ref(false);
 
-const isUpdateAlertOpen = ref(false);
-
 // NEW: Add state for a custom iOS update prompt
 const isIosUpdatePromptOpen = ref(false);
-
-const updateAlertHeader = ref('');
-const updateAlertMessage = ref('');
 
 // --- 1. The Main Entry Point ---
 // This function runs once when the component is mounted.
 onMounted(() => {
   // Uncomment for production on the app store
-   startAppFlow();
+  // startAppFlow();
   
   // Comment out for production
   // This is your testing path that skips the update check
-  // initializeAppLogic();
+   initializeAppLogic();
 });
 
 
@@ -92,11 +83,7 @@ const startAppFlow = async () => {
                   await AppUpdate.performImmediateUpdate();
                   
                 } else if (updateAvailability === AppUpdateAvailability.UPDATE_IN_PROGRESS) {
-                  // Show an info alert, but continue the app logic in the `finally` block.
-                  showUpdateAlert('Update in progress', "An update is already in progress and will be completed shortly.");
-                } else if (updateAvailability === AppUpdateAvailability.UNKNOWN) {
-                  // Show an info alert for failed check, but continue.
-                  showUpdateAlert('Update Check Failed', "Could not check for updates. Please check your internet connection.");
+                  console.info('An app update is already in progress.');
                 }
               }  
               else if (platform === 'ios') {
@@ -112,7 +99,6 @@ const startAppFlow = async () => {
           }catch (error) {
             // If the entire plugin fails, log it and continue.
             console.error('Error checking for updates:', error);
-            showUpdateAlert('Update Error', "An error occurred while checking for app updates.");
           } 
     }
     // *** CRITICAL PART ***
@@ -175,13 +161,6 @@ const handlePolicyAccepted = async () => {
   await checkLoginAndRedirect();
 };
 
-const showUpdateAlert = (header: string, message: string) => {
-  updateAlertHeader.value = header;
-  updateAlertMessage.value = message;
-  isUpdateAlertOpen.value = true;
-};
-
-
 // --- NEW: Handlers for the iOS Update Alert ---
 
 // If the user chooses "Update Now"
@@ -210,16 +189,30 @@ const handleIosUpdateLater = async () => {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 100vh;
-  position: relative;
+  min-height: 100vh;
+  --background: var(--ion-background-color);
+  background: var(--ion-background-color);
 }
 
-.centered-image {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  height: 50%;
-  width: 50%;
+.splash-brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.splash-logo {
+  display: block;
+  width: 140px;
+  height: 140px;
+  object-fit: contain;
+}
+
+.splash-tagline {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
 }
 </style>

@@ -38,8 +38,8 @@ import useNetwork from '@/services/networkService'; // Import the network servic
 
 import { defineComponent, ref, onMounted } from 'vue';
 import { IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonList, IonItem, IonLabel, IonToggle, IonButtons, IonBackButton } from '@ionic/vue';
-import Constants from "@/common/constants";
 import storage from "@/services/storagefile";
+import { getStatusColorPalette } from '@/services/statusColors';
 
 export default defineComponent({
   name: 'VehicleStatusColorPage',
@@ -62,30 +62,44 @@ export default defineComponent({
     const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork(); // Use network service
 
     const statusList = ref([
-      { status: 'Moving', key: 'MOVING', color: Constants.Veh_color.Key_Active_Color,id:"1",isEnabled:true },
-      { status: 'Idle', key: 'IDLE', color: Constants.Veh_color.Key_Idle_Color,id:"2" ,isEnabled:true},
-      { status: 'Stopped', key: 'STOPPED', color: Constants.Veh_color.key_Stopped_Color,id:"3" ,isEnabled:true},
-      { status: 'Towing', key: 'TOWING', color: Constants.Veh_color.Key_Towing_Color,id:"4" ,isEnabled:true},
-      { status: 'Offline', key: 'OFFLINE', color: Constants.Veh_color.Key_Offline_Color,id:"7" ,isEnabled:true }
+      { status: 'Moving', key: 'MOVING', color: '', id: "1", isEnabled: true },
+      { status: 'Idle', key: 'IDLE', color: '', id: "2", isEnabled: true },
+      { status: 'Stopped', key: 'STOPPED', color: '', id: "3", isEnabled: true },
+      { status: 'Towing', key: 'TOWING', color: '', id: "4", isEnabled: true },
+      { status: 'Offline No GPS', key: 'OFFLINE_NO_GPS', color: '#a9a9a9', id: "6", isEnabled: true },
+      { status: 'Offline', key: 'OFFLINE', color: '', id: "7", isEnabled: true },
     ]);
-
-
 
     // Load data from storage when the component is mounted
     onMounted(async () => {
       initNetworkListener();
 
-      const storedColors = await storage.get('VehicleStatusColor');
-      if (storedColors && storedColors) {
-        statusList.value.forEach(statuscolor => {
+      const palette = await getStatusColorPalette();
+      const colorByStatus: Record<string, string> = {
+        Moving: palette.moving,
+        Idle: palette.idle,
+        Stopped: palette.stopped,
+        Towing: palette.towing,
+        'Offline No GPS': '#a9a9a9',
+        Offline: palette.offline,
+      };
 
-          const matchedColor = storedColors.find(item => item.status === statuscolor.status);
-          if (matchedColor) {
-            statuscolor.color = matchedColor.color; // Set the color from stored data
-            statuscolor.isEnabled = matchedColor.isEnabled ; // Set the toggle state from stored data
-          }
-        });
-      }
+      const storedColors = await storage.get('VehicleStatusColor');
+
+      statusList.value = statusList.value.map((item) => {
+        const matched = Array.isArray(storedColors)
+          ? storedColors.find((stored: any) =>
+              String(stored?.id) === item.id ||
+              String(stored?.status || '').toUpperCase() === item.status.toUpperCase()
+            )
+          : null;
+
+        return {
+          ...item,
+          color: colorByStatus[item.status] || item.color || palette.offline,
+          isEnabled: matched && typeof matched.isEnabled === 'boolean' ? matched.isEnabled : item.isEnabled,
+        };
+      });
     });
 
     // Toggle the status and save the state to storage
@@ -129,19 +143,19 @@ export default defineComponent({
 
 .status-item {
   --background: var(--app-surface, #ffffff);
-  --border-radius: 14px;
+  --border-radius: var(--app-radius-16);
   --inner-padding-end: 14px;
   --padding-start: 14px;
   --min-height: 60px;
   margin: 8px 0;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-  border-radius: 14px;
-  box-shadow: 0 4px 13px rgba(20, 54, 38, 0.05);
+  border-radius: var(--app-radius-16);
+  box-shadow: none;
 }
 
 .status-item ion-label {
   color: var(--ion-text-color);
-  font-size: 0.87rem;
+  font-size: 0.8rem;
   font-weight: 650;
 }
 

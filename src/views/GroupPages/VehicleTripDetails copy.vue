@@ -692,7 +692,7 @@ loading.dismiss();    }
 /* 🔹 Default (Deselected) */
 ion-button {
   --background: #e6f6ff;        /* surface-container-low */
-  --border-radius: 9999px;
+  --border-radius: var(--app-radius-pill);
   --box-shadow: none;
   font-size: 12px;
   font-weight: bold;
@@ -714,7 +714,7 @@ ion-button.selected {
 
 .item {
   margin-bottom: 10px;
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   background: white;
   margin: 10px 20px;
   box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
@@ -783,7 +783,7 @@ ion-button.selected {
   justify-items: center; /* Center items horizontally */
   background-color: white; /* Optional: Background color for grid items */
   border: none; /* Optional: Border for grid items */
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   box-shadow: 0px 12px 32px rgba(2, 31, 41, 0.06);
   margin: 10px 20px;
 }

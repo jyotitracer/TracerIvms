@@ -78,6 +78,10 @@ import { showToast,showToastMessage } from '@/services/toast'; // Custom toast u
 import { color } from 'html2canvas/dist/types/css/types/color';
 
 
+// Show the loading overlay only for the first data request of the session,
+// not every time this page is opened.
+let isFirstTimeDataCall = true;
+
 export default defineComponent({
   name: "VehcileMapInfoTripPage",
   
@@ -113,7 +117,6 @@ export default defineComponent({
   },
 
    setup(props) {
-    let isFirstTimeDataCall = true;
 
 
     const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork(); // Use network service
@@ -204,14 +207,14 @@ export default defineComponent({
 /* iOS tab bar container */
 .ios-tab-bar {
   padding-bottom: 0;
-  border-top: 1px solid rgba(226, 232, 240, 0.9);
-  background: #ffffff;
+  border-top: 1px solid var(--app-border);
+  background: var(--app-surface);
 }
 
 /* Default tab style */
 ion-tab-button {
-  --color: #64748b;
-  --color-selected: #006837;
+  --color: var(--app-text-secondary);
+  --color-selected: var(--ion-color-primary);
   font-size: 11px;
 }
 
@@ -229,19 +232,19 @@ ion-tab-button ion-label {
 /* Selected tab */
 .tab-selected ion-icon,
 .tab-selected ion-label {
-  color: #006837 !important;
+  color: var(--ion-color-primary) !important;
   font-weight: 700;
 }
 
 .network-status-bar {
-  background-color: #006837;
-  color: white;
+  background-color: var(--ion-color-primary);
+  color: var(--ion-color-primary-contrast);
   text-align: center;
   padding: 5px;
   font-size: 14px;
 }
 
 .network-status-bar.connected {
-  background-color: #006837;
+  background-color: var(--ion-color-primary-tint);
 }
 </style>

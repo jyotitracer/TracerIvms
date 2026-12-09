@@ -3,6 +3,7 @@
 <template>
 <ion-content fullscreen class="safe-bottom">
     <ion-searchbar placeholder="Search Group" v-model="searchQuery"></ion-searchbar>
+
     <ion-list v-if="filteredItems.length > 0">
       <custom-item
         v-for="item in filteredItems"
@@ -13,9 +14,12 @@
     </ion-list>
 
      <!-- When no data found -->
-    <div v-else class="no-data">
-      No data available
-    </div>
+    <AppEmptyState
+      v-else
+      icon="star-outline"
+      title="No groups found"
+      description="Try another search or pull to refresh."
+    />
   </ion-content>
 </template>
 
@@ -29,6 +33,7 @@ import {
   useBackButton,
 } from '@ionic/vue';
 import CustomItem from '@/components/GroupCustomItem.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 import router from '@/router/index'; // Assuming your router file is named router.js
 import { ref, computed, onMounted, onUnmounted } from 'vue';
 import Constants from '@/common/constants';
@@ -46,9 +51,10 @@ let isFirstTimeDataCall = true;
 
 async function DisplayStoredData() {
   const storedValues = await storage.get(Constants.storageValue.Key_GroupAPI_v1);
-  if (storedValues) {
+  if (storedValues && storedValues.length > 0) {
    // console.log("displaydata");
     items.value = storedValues;
+    // Cached groups are already visible, so the refresh can stay silent.
     isFirstTimeDataCall=false;
   }
 }
@@ -133,11 +139,12 @@ const CallAPIForGroupV1Data = () => {
         console.error('Error:', error);
       })
       .finally(() => {
-        // Dismiss the loading spinner after the API call finishes
-         if(loading.present){
-loading.dismiss(); 
-
-   }
+        // Dismiss the loading spinner after the first API call. Later
+        // background refreshes must not block the UI again.
+        if (isFirstTimeDataCall) {
+          loading.dismiss();
+          isFirstTimeDataCall = false;
+        }
       });
   })
   .catch(error => {
@@ -161,12 +168,12 @@ export const intervalCallback30s = async () => {
           console.log('Group page is visible');
           const status = await Network.getStatus();
           if (status.connected) {
-            DisplayStoredData();
+            await DisplayStoredData();
             console.log("displaydata1");
-            CallAPIForGroupV1Data();
+            await CallAPIForGroupV1Data();
           } else {
             showToast();
-            DisplayStoredData();
+            await DisplayStoredData();
           }
           return 'Group';
         } 
@@ -185,6 +192,7 @@ export default {
     IonList,
     IonSearchbar,
     CustomItem,
+    AppEmptyState,
   },
 
   setup() {
@@ -205,15 +213,14 @@ export default {
         item.group.toLowerCase().includes(searchQuery.value.toLowerCase())
       )
     );
-
     const checkNetwork = async () => {
       const status = await Network.getStatus();
       if (status.connected) {
-        DisplayStoredData();
-        CallAPIForGroupV1Data();
+        await DisplayStoredData();
+        await CallAPIForGroupV1Data();
       } else {
         showToast();
-        DisplayStoredData();
+        await DisplayStoredData();
         console.error('No internet connection');
       }
     };
@@ -254,16 +261,6 @@ export default {
 </script>
 
 <style scoped>
-.no-data {
-  text-align: center;
-  color: var(--ion-color-medium);
-  margin: 36px 20px;
-  padding: 28px 20px;
-  border: 1px dashed var(--app-border);
-  border-radius: 16px;
-  font-size: 16px;
-  background: var(--app-surface);
-}
 
 ion-content {
   --background: var(--ion-background-color);
@@ -281,4 +278,5 @@ ion-list {
   margin: 0;
   padding: 0;
 }
+
 </style>

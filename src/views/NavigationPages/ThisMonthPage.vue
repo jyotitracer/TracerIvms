@@ -22,13 +22,16 @@
         <div class="custom-legend ">
           
         <div class="legend-item">
-          <span class="legend-box" :style="{ backgroundColor: moving_color ,border:moving_color}"></span> Active
+          <span class="legend-box" :style="{ backgroundColor: moving_color ,border:moving_color}"></span> Moving
+        </div>
+        <div class="legend-item">
+          <span class="legend-box" :style="{ backgroundColor: idle_color ,border: idle_color}"></span> Idle
         </div>
         <div class="legend-item">
           <span class="legend-box" :style="{ backgroundColor: stopped_color ,border: stopped_color }"></span> Stopped
         </div>
         <div class="legend-item">
-          <span class="legend-box" :style="{ backgroundColor: offline_color , border: stopped_color }"></span> Offline
+          <span class="legend-box" :style="{ backgroundColor: offline_color , border: offline_color }"></span> Offline
         </div>
       </div>
 
@@ -164,14 +167,16 @@ import {   IonContent,IonIcon,IonCol,IonRow,IonItem,IonList,IonGrid,  loadingCon
   IonCard,IonCardContent,
 } from '@ionic/vue';
 import router from '@/router/index'; // Assuming your router file is named router.js
-import Constants from  '@/common/constants';
 import { fetchData } from "@/services/ApiService";
+import Constants from "@/common/constants";
 import storage from "@/services/storagefile";
+import { getStatusColorPalette } from '@/services/statusColors';
 import zoomPlugin from 'chartjs-plugin-zoom';
 import ChartDataLabels from 'chartjs-plugin-datalabels'; // Import the datalabels plugin
 import { checkTimeDifference } from "@/services/dateTimeUtils"; // Make sure this path is correct
 import { Network } from '@capacitor/network';
 import { showToast } from '@/services/toast'; // Import the toast utility function
+import { formatDate as formatDisplayDate } from '@/utils/formatters';
 import useNetwork from '@/services/networkService';
 import { useBackButton } from '@ionic/vue';
 import {  selectedPage } from '@/services/userstate'; // Import the global state
@@ -182,6 +187,10 @@ let isPeriodChange = false;
 
 
    
+// Show the loading overlay only for the first data request of the session,
+// not every time this page is opened.
+let isFirstTimeDataCall = true;
+
 export default {
   name: 'Dashboard',
   components:{IonContent,IonIcon,IonIcon,IonCol,IonRow,IonItem,IonList,IonGrid,IonCard,IonCardContent},
@@ -194,28 +203,16 @@ export default {
     };
   },
   async created() {
-    // Fetch color values from storage or use defaults
-    const movingStoredColor = await storage.get('movingcolor');
-    const stoppedStoredColor = await storage.get('stoppedcolor');
-    const idleStoredColor = await storage.get('idlecolor');
-    const offlineStoredColor = await storage.get('offlinecolor');
+    const statusColors = await getStatusColorPalette();
 
-    //  const movingStoredColor = '';
-    // const stoppedStoredColor = '';
-    // const idleStoredColor = '';
-    // const offlineStoredColor = '';
-
-
-    this.moving_color = movingStoredColor || Constants.Veh_color.Key_Active_Color;
-    this.stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-    this.offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
-    this.idle_color = idleStoredColor || Constants.Veh_color.Key_Idle_Color;
-
+    this.moving_color = statusColors.moving;
+    this.stopped_color = statusColors.stopped;
+    this.offline_color = statusColors.offline;
+    this.idle_color = statusColors.idle;
   },
    setup() {
 
      const { isConnected } = useNetwork();
-     let isFirstTimeDataCall = true;
  const IsFuelEnable=ref(true);
     
 
@@ -235,8 +232,7 @@ export default {
 
 
   function getFormattedDate(date) {
-    const options = { year: "numeric", month: "short", day: "2-digit" };
-    return new Intl.DateTimeFormat("en-US", options).format(date);
+    return formatDisplayDate(date);
   }
 
   function get_Date_API(date) {
@@ -268,6 +264,7 @@ export default {
   const processData = (arrData) => {
     const labels = [];
     const activeData = [];
+    const idleData = [];
     const stoppedData = [];
     const offlineData = [];
 
@@ -277,18 +274,20 @@ export default {
       labels.push(date.slice(-2));
       // Extract the counts
       activeData.push(Math.max(0, parseInt(counts.act_cnt, 10)));
+      const idleCount = counts.idle_cnt ?? counts.idl_cnt ?? counts.idle ?? counts.iv_cnt ?? 0;
+      idleData.push(Math.max(0, parseInt(idleCount, 10) || 0));
       stoppedData.push(Math.max(0, parseInt(counts.stopped_cnt, 10)));
       offlineData.push(Math.max(0, parseInt(counts.oflne_cnt, 10)));
     }
 
-    return { labels, activeData, stoppedData, offlineData ,isConnected};
+    return { labels, activeData, idleData, stoppedData, offlineData ,isConnected};
   };
 
   async function DisplayStoreData() {
     const arrData = await storage.get(Constants.storageValue.Key_Month);
 
     if (arrData && arrData.length > 0) {
-      const { labels, activeData, stoppedData, offlineData } = processData(arrData[0]);
+      const { labels, activeData, idleData, stoppedData, offlineData } = processData(arrData[0]);
 
       Distance_tot.value = arrData[0].t_d;
       Distance_per.value = arrData[0].a_d_pd;
@@ -299,7 +298,7 @@ export default {
       fuelCons1.value = arrData[0].t_f;
       fuelCons2.value = arrData[0].a_f_pd;
 
-     await createChart(labels, activeData, stoppedData, offlineData);
+     await createChart(labels, activeData, idleData, stoppedData, offlineData);
                    isFirstTimeDataCall=false;
 
     }
@@ -350,7 +349,7 @@ export default {
         if (arrData && arrData.length > 0) {
           return storage.set(Constants.storageValue.Key_Month, arrData)
             .then(() => {
-              const { labels, activeData, stoppedData, offlineData } = processData(arrData[0]);
+              const { labels, activeData, idleData, stoppedData, offlineData } = processData(arrData[0]);
 
               Distance_tot.value = arrData[0].t_d;
               Distance_per.value = arrData[0].a_d_pd;
@@ -361,7 +360,7 @@ export default {
               fuelCons1.value = arrData[0].t_f;
               fuelCons2.value = arrData[0].a_f_pd;
 
-              createChart(labels, activeData, stoppedData, offlineData);
+              createChart(labels, activeData, idleData, stoppedData, offlineData);
             });
         }
       } else if (response.status === 401) {
@@ -378,7 +377,9 @@ export default {
         .finally(() => {
 
            if(isFirstTimeDataCall){
-              loading.dismiss();   
+              loading.dismiss();
+              // The first request has finished, so later refreshes stay silent.
+              isFirstTimeDataCall = false;
              }
              
           // Dismiss the loading controller after the API call completes
@@ -438,25 +439,25 @@ export default {
   };
 
 
- const createChart = async (labels, activeData, stoppedData, offlineData) => {
+ const createChart = async (labels, activeData, idleData, stoppedData, offlineData) => {
 
-  const movingStoredColor = await storage.get('movingcolor');
-  const stoppedStoredColor = await storage.get('stoppedcolor');
-  const offlineStoredColor = await storage.get('offlinecolor');
-
- 
-    
-
-  const moving_color = movingStoredColor || Constants.Veh_color.Key_Active_Color;
-  const stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-  const offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
+  const statusColors = await getStatusColorPalette();
+  const moving_color = statusColors.moving;
+  const idle_color = statusColors.idle;
+  const stopped_color = statusColors.stopped;
+  const offline_color = statusColors.offline;
 
   await nextTick();
 
 const canvas = barChart.value;
+const chartScroll = canvas.parentElement;
+const availableHeight = Math.max(130, Math.floor(chartScroll?.clientHeight || 0) || 160);
+const chartWidth = Math.max(labels.length * 20, 400);
 
-canvas.width = Math.max(labels.length * 20, 400);
-canvas.height = 250;
+canvas.width = chartWidth;
+canvas.height = availableHeight;
+canvas.style.width = chartWidth + 'px';
+canvas.style.height = availableHeight + 'px';
 
 
   if (chartInstance) {
@@ -469,7 +470,7 @@ canvas.height = 250;
       labels: labels,
 datasets: [
   {
-    label: 'Active',
+    label: 'Moving',
     data: activeData,
     backgroundColor: moving_color,
     borderWidth: 1,
@@ -477,6 +478,17 @@ datasets: [
     stack: 'fleet',
 
     barThickness: 8,      // <-- Make bar thinner
+    maxBarThickness: 8
+  },
+  {
+    label: 'Idle',
+    data: idleData,
+    backgroundColor: idle_color,
+    borderWidth: 1,
+    borderColor: '#f3faff',
+    stack: 'fleet',
+
+    barThickness: 8,
     maxBarThickness: 8
   },
   {
@@ -506,14 +518,21 @@ datasets: [
     options: {
       responsive: false,
       maintainAspectRatio: false,
+      layout: {
+        padding: { top: 4, right: 4, bottom: 4, left: 0 }
+      },
 
       scales: {
         x: {
           stacked: true,   // ✅ KEY LINE
           ticks: {
              autoSkip: false,
-                maxRotation: 0,
-                minRotation: 0
+             maxRotation: 0,
+             minRotation: 0,
+             padding: 4
+          },
+          grid: {
+            display: false
           }
         },
         
@@ -608,26 +627,26 @@ datasets: [
       if (isMinDoneOrNot) {
         const status = await Network.getStatus();
         if (status.connected) {
-          DisplayStoreData();
-          CallAPIForTodayData();
+          await DisplayStoreData();
+          await CallAPIForTodayData();
         } else {
           showToast();
-          DisplayStoreData();
+          await DisplayStoreData();
         }
       } else {
         if(isPeriodChange)
       {
-        CallAPIForTodayData();
+        await CallAPIForTodayData();
 
       }else{
-        DisplayStoreData();
+        await DisplayStoreData();
       }
       }
     } else {
       const status = await Network.getStatus();
       if (status.connected) {
-        DisplayStoreData();
-        CallAPIForTodayData();
+        await DisplayStoreData();
+        await CallAPIForTodayData();
       } else {
         showToast();
       }
@@ -698,21 +717,24 @@ datasets: [
 }
 
 .overview-title {
-  font-size: 18px;
+  font-family: 'Manrope', sans-serif;
+  font-size: 1.05rem;
   font-weight: 700;
-  color: #1f2937;
+  color: var(--ion-text-color);
+  letter-spacing: -0.02em;
 }
 
 
 .overview-time {
-  font-size: 12px;
-  color: #6b7280;
+  font-size: 0.76rem;
+  font-weight: 500;
+  color: var(--app-text-muted);
 }
  
 
 .custom-metric-card {
   margin: 0;
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface);
   border: 1px solid var(--app-border);
   box-shadow: 0 4px 14px rgba(19, 53, 36, 0.06);
@@ -744,15 +766,10 @@ datasets: [
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
-  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    145deg,
-    rgba(var(--ion-color-primary-rgb), 0.14),
-    rgba(var(--ion-color-primary-rgb), 0.06)
-  );
+  background: none;
 }
 
 .icon-box ion-icon {
@@ -793,7 +810,7 @@ datasets: [
 .custom-card {
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 20px;
+  border-radius: var(--app-radius-16);
   min-height: 0;
   padding: 9px 15px 10px;
   margin: 4px 18px;
@@ -804,11 +821,11 @@ datasets: [
 }
 
 .custom-item-card {
-  --background: #e6f6ff; /* like your HTML section */
+  --background: var(--app-brand-50);
   --border-width: 0px;   /* remove default line */
   --inner-border-width: 0px;
 
-  border-radius: 8px;
+  border-radius: var(--app-radius-8);
   margin: 10px 20px 20px 20px;
 
   /* soft elevation */
@@ -852,14 +869,16 @@ ion-list {
 
 .chart-wrapper {
     width: 100%;
+    flex: 1 1 0;
+    min-height: 120px;
     overflow-x: auto;
     overflow-y: hidden;
-    border-radius: 12px;
+    border-radius: var(--app-radius-12);
 }
 
 .chart-scroll {
     height: 100%;
-    min-height: 0;
+    min-height: 120px;
 }
 
 .chart-scroll canvas {
@@ -897,45 +916,67 @@ ion-list {
 }
 
 .month-total.date {
+  display: flex;
+  box-sizing: border-box;
   max-width: calc(100% - 88px);
+  height: 34px;
+  min-height: 34px;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
   color: var(--ion-text-color);
   font-size: 0.72rem;
   font-weight: 600;
+  line-height: 1.1;
   text-align: center;
-  white-space: normal;
- padding: 8px 12px;
- border-radius: 999px;
- background: var(--app-surface);
- box-shadow: 0 3px 12px rgba(19, 53, 36, 0.06);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0 12px;
+  border-radius: var(--app-radius-pill);
+  background: var(--app-surface);
+  box-shadow: 0 3px 12px rgba(19, 53, 36, 0.06);
 }
 
 .right-group {
   display: flex;
+  box-sizing: border-box;
+  height: 34px;
+  min-height: 34px;
   align-items: center;
-  color: var(--ion-color-primary);
+  color: var(--ion-text-color);
   flex: 0 0 auto;
-  padding: 8px 10px;
-  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.1;
+  padding: 0 10px;
+  border-radius: var(--app-radius-pill);
   background: rgba(var(--ion-color-primary-rgb), 0.08);
 }
 
+.right-group .month-total {
+  color: var(--ion-text-color);
+  font-size: 0.72rem;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
 .icon-arrow {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   margin-left: 3px;
 
   filter: invert(34%) sepia(91%) saturate(400%) hue-rotate(120deg);
 }
 .month-below {
   display: flex;
-  background-color: #f3faff;
+  background-color: var(--app-brand-50);
   padding: 10px;
   align-content: center;
   flex-direction: inherit;
   justify-content: center;
 }
 .month-total {
-  font-size: 14px;
+  font-size: 1rem;
   text-align: center;
 }
 .today-total {
@@ -978,7 +1019,7 @@ ion-list {
 .text3 {
   margin: 0;
   padding: 2px 6px;
-  border-radius: 999px;
+  border-radius: var(--app-radius-pill);
   background: rgba(var(--ion-color-primary-rgb), 0.09);
   color: var(--ion-color-primary);
   font-size: 0.68rem;
@@ -1072,7 +1113,7 @@ ion-list {
 .month-dashboard .chart-wrapper {
   flex: 1;
   min-height: 0;
-  border-radius: 10px;
+  border-radius: var(--app-radius-12);
 }
 
 .month-dashboard .chart-scroll {

@@ -17,19 +17,21 @@ http://ionicframework.com/docs/theming/ */
   --app-border: #e4ebe6;
   --app-text-muted: #64736a;
   --app-shadow: 0 8px 24px rgba(19, 53, 36, 0.07);
-  --app-radius-card: 18px;
+  --app-card-shadow-content: 0 4px 14px rgba(19, 53, 36, 0.06);
+  --app-card-shadow-raised: 0 8px 24px rgba(19, 53, 36, 0.07);
+  --app-radius-card: var(--app-radius-16);
 
   /** primary **/
-  --ion-color-primary: #087443;
-  --ion-color-primary-rgb: 8, 116, 67;
+  --ion-color-primary: var(--app-brand-700);
+  --ion-color-primary-rgb: 11, 93, 59;
   --ion-color-primary-contrast: #ffffff;
   --ion-color-primary-contrast-rgb: 255, 255, 255;
-  --ion-color-primary-shade: #07663b;
-  --ion-color-primary-tint: #218253;
+  --ion-color-primary-shade: #0A5134;
+  --ion-color-primary-tint: #1C704A;
 
   /** secondary **/
   --ion-color-secondary: #E64A19;
-  --ion-color-secondary-rgb: 61, 194, 255;
+  --ion-color-secondary-rgb: 230, 74, 25;
   --ion-color-secondary-contrast: #ffffff;
   --ion-color-secondary-contrast-rgb: 255, 255, 255;
   --ion-color-secondary-shade: #E64A19;
@@ -101,9 +103,9 @@ http://ionicframework.com/docs/theming/ */
 
   --ion-font-family: 'Inter', sans-serif;
 
-  /* Dark mode styles */
-  --ion-background-color: #F0F6FA;
-  --ion-text-color: #000000;
+  /* Dark mode styles use the same documented canvas as the light theme. */
+  --ion-background-color: var(--app-canvas);
+  --ion-text-color: var(--app-text-primary);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -114,10 +116,8 @@ http://ionicframework.com/docs/theming/ */
     --ion-font-family: 'Inter', sans-serif;
 
 
-    --ion-background-color: #F0F6FA;
-    /* Background color ion-color-purplishGrey */
-    --ion-text-color: #000000;
-    /* Text color  pinkishGrey*/
+    --ion-background-color: var(--app-canvas);
+    --ion-text-color: var(--app-text-primary);
 
   }
 
@@ -128,12 +128,12 @@ http://ionicframework.com/docs/theming/ */
 
   body {
     /** primary **/
-    --ion-color-primary: #006837;
-    --ion-color-primary-rgb: 0, 104, 55;
+    --ion-color-primary: var(--app-brand-700);
+    --ion-color-primary-rgb: 11, 93, 59;
     --ion-color-primary-contrast: #ffffff;
     --ion-color-primary-contrast-rgb: 255, 255, 255;
-    --ion-color-primary-shade: #005c31;
-    --ion-color-primary-tint: #1a774b;
+    --ion-color-primary-shade: #0A5134;
+    --ion-color-primary-tint: #1C704A;
 
     /** secondary **/
     --ion-color-secondary: #E64A19;
@@ -280,7 +280,7 @@ http://ionicframework.com/docs/theming/ */
 
     --ion-card-background: #ffffff;
 
-    --ion-color-selected-tab: #ff5722;
+    --ion-color-selected-tab: var(--ion-color-primary);
     /* Define your custom color for selected tab */
     --ion-tab-bar-background-focused: #313131;
   }
@@ -296,3 +296,69 @@ html {
 /* ion-content.safe-bottom::part(scroll) {
   padding-bottom: calc(env(safe-area-inset-bottom) + 16px) !important;
 }*/
+
+/* ------------------------------------------------------------------
+   Documented design tokens (from the 18 Nov UI review).
+   Declared last so they win over the legacy theme blocks above.
+   ------------------------------------------------------------------ */
+:root {
+  /* Colour */
+  --app-brand-700: #0B5D3B;
+  --app-brand-50: #EAF4EF;
+  --app-canvas: #F2F8F5;
+  --app-surface: #FFFFFF;
+  --app-border: #DCE7E1;
+  --app-text-primary: #1C2B2D;
+  --app-text-secondary: #5A6B6E;
+
+  --app-status-moving: #2E9E5B;
+  --app-status-idle: #E08A2E;
+  --app-status-stopped: #2F7DE1;
+  --app-status-offline: #9AA5A7;
+  --app-danger: #C0392B;
+  --app-event-fuel-drop: #C0392B;
+  --app-event-fuel-fill: #2F7DE1;
+  --app-toggle-off: #D7DEDA;
+  --app-toggle-handle: #FFFFFF;
+
+  /* Radius scale */
+  --app-radius-8: 8px;
+  --app-radius-12: 12px;
+  --app-radius-16: 16px;
+  --app-radius-24: 24px;
+  --app-radius-pill: 999px;
+
+  /* Layout */
+  --app-button-height: 48px;
+  --app-spacing-4: 4px;
+  --app-spacing-8: 8px;
+  --app-spacing-12: 12px;
+  --app-spacing-16: 16px;
+  --app-spacing-24: 24px;
+  --app-spacing-32: 32px;
+
+  /* Elevation: flat cards, one soft shadow reserved for overlays */
+  --app-overlay-shadow: 0 12px 32px rgba(2, 31, 41, 0.16);
+  --app-card-shadow-content: none;
+  --app-card-shadow-raised: var(--app-overlay-shadow);
+
+  /* Ionic aliases so existing screens inherit the documented palette */
+  --ion-background-color: var(--app-canvas);
+  --ion-text-color: var(--app-text-primary);
+  --app-text-muted: var(--app-text-secondary);
+  --app-radius-card: var(--app-radius-16);
+
+  --ion-color-primary: var(--app-brand-700);
+  --ion-color-primary-rgb: 11, 93, 59;
+  --ion-color-primary-contrast: #FFFFFF;
+  --ion-color-primary-contrast-rgb: 255, 255, 255;
+  --ion-color-primary-shade: #0A5134;
+  --ion-color-primary-tint: #1C704A;
+
+  --ion-color-danger: var(--app-danger);
+  --ion-color-danger-rgb: 192, 57, 43;
+  --ion-color-danger-contrast: #FFFFFF;
+  --ion-color-danger-contrast-rgb: 255, 255, 255;
+  --ion-color-danger-shade: #A83125;
+  --ion-color-danger-tint: #C54E42;
+}

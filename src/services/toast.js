@@ -16,34 +16,22 @@ export const showToast = async () => {
     //   toast.present();
 };
 
-export const showToastMessage = async (message) => {
+export const showToastMessage = async (message, color = 'primary', duration = 2000) => {
   const toast = await toastController.create({
-      message: message,
-      duration: 1000,
-      position: 'bottom',
-    color: 'primary' // 🔥 THIS LINE
-      // buttons: [
-      //   {
-      //     text: 'Ok',
-      //     role: 'cancel'
-      //   }
-      // ]
-    });
-    toast.present();
+    message,
+    duration,
+    position: 'bottom',
+    color,
+  });
+  await toast.present();
 };
 
-export const topshowToastMessage = async (message) => {
+export const topshowToastMessage = async (message, color = 'primary', duration = 2000) => {
   const toast = await toastController.create({
-      message: message,
-      duration: 1000,
-      position: 'top',
-    color: 'primary' // 🔥 THIS LINE
-      // buttons: [
-      //   {
-      //     text: 'Ok',
-      //     role: 'cancel'
-      //   }
-      // ]
-    });
-    toast.present();
+    message,
+    duration,
+    position: 'top',
+    color,
+  });
+  await toast.present();
 };

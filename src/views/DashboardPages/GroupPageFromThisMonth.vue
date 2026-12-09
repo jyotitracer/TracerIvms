@@ -46,7 +46,10 @@
       <div class="custom-legend">
           
         <div class="legend-item">
-          <span class="legend-box" :style="{ backgroundColor: moving_color, borderColor: moving_color }"></span> Active
+          <span class="legend-box" :style="{ backgroundColor: moving_color, borderColor: moving_color }"></span> Moving
+        </div>
+        <div class="legend-item">
+          <span class="legend-box" :style="{ backgroundColor: idle_color, borderColor: idle_color }"></span> Idle
         </div>
         <div class="legend-item">
           <span class="legend-box" :style="{ backgroundColor: stopped_color, borderColor: stopped_color }"></span> Stopped
@@ -63,14 +66,21 @@
         </span>
       </div>
 
-      <ion-list>
+      <ion-list v-if="filteredItems.length > 0">
         <custom-item
           v-for="item in filteredItems"
           :key="item.id"
           :item="item"
+          @click="handleItemClick(item)"
         />
         
       </ion-list>
+      <AppEmptyState
+        v-else
+        icon="star-outline"
+        title="No groups found"
+        description="Try another search or pull to refresh."
+      />
     </ion-content>
   </ion-page>
 </template>
@@ -107,8 +117,8 @@
   text-align: center;
   cursor: pointer;
   font-size: 14px;
-  color:#00875A; /* Text color */
-  background-color: #DFF4FF; /* Background for the text */
+  color: var(--ion-color-primary); /* Text color */
+  background-color: var(--app-brand-50); /* Background for the text */
 }
 
 .tooltip-section:hover {
@@ -214,12 +224,14 @@ import useNetwork from '@/services/networkService'; // Import the network servic
 
 import { defineComponent, computed, ref, onMounted, watch } from 'vue';
 import CustomItem from '@/components/MonthGroupCustomItem.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 import router from '@/router/index'; 
 import { useRoute } from 'vue-router';
 import { fetchData } from "@/services/ApiService";
 import Constants from "@/common/constants";
-import { checkTimeDifference } from "@/services/dateTimeUtils";
 import storage from "@/services/storagefile";
+import { checkTimeDifference } from "@/services/dateTimeUtils";
+import { getStatusColorPalette } from '@/services/statusColors';
 import { Network } from '@capacitor/network';
 import { showToast } from '@/services/toast';
 import html2canvas from 'html2canvas';
@@ -229,6 +241,10 @@ import { Share } from '@capacitor/share';
 
 
                  
+// Show the loading overlay only for the first data request of the session,
+// not every time this page is opened.
+let isFirstTimeDataCall = true;
+
 export default defineComponent({
   name: 'groupmonth',
   data() {
@@ -246,21 +262,14 @@ export default defineComponent({
     };
   },
   async created() {
-    // Fetch color values from storage or use defaults
-    const movingStoredColor = await storage.get('movingcolor');
-    const stoppedStoredColor = await storage.get('stoppedcolor');
-    const idleStoredColor = await storage.get('idlecolor');
-    const offlineStoredColor = await storage.get('offlinecolor');
+    const statusColors = await getStatusColorPalette();
 
-    this.moving_color = movingStoredColor || Constants.Veh_color.Key_Active_Color;
-    this.stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-    this.offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
-    this.idle_color = idleStoredColor || Constants.Veh_color.Key_Idle_Color;
-
+    this.moving_color = statusColors.moving;
+    this.stopped_color = statusColors.stopped;
+    this.offline_color = statusColors.offline;
+    this.idle_color = statusColors.idle;
   },
  setup() {
-    let isFirstTimeDataCall = true;
-
     const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork(); // Use network service
 
 
@@ -329,6 +338,13 @@ export default defineComponent({
     };
 
 
+    const getIdleValue = (data: any) => {
+      const raw = data?.t_iv ?? data?.t_idle ?? data?.idle_cnt ?? data?.idle ?? 0;
+      return Math.max(0, Number(raw) || 0);
+    };
+
+    const toCount = (value: any) => Math.max(0, Number(value) || 0);
+
     // Format date function
     const formatDate = (dateString: string) => {
       const date = new Date(dateString);
@@ -349,10 +365,11 @@ export default defineComponent({
         items.value = arrData.map((data, index) => ({
           id: index + 1,
           group: data.grp_name,
-          number: parseInt(data.t_v),
-          moving: parseInt(data.t_av),
-          stopped: parseInt(data.t_sv),
-          offline: parseInt(data.t_ov),
+          number: toCount(data.t_v),
+          moving: toCount(data.t_av),
+          idle: getIdleValue(data),
+          stopped: toCount(data.t_sv),
+          offline: toCount(data.t_ov),
           distance1: data.t_d,
           distance2: data.a_d_pd,
           moving1: data.t_dd,
@@ -363,6 +380,9 @@ export default defineComponent({
           fuel2: data.a_f_pd,
           grphArr: data.grph_arr
         }));
+
+        // Cached groups are already visible, so the refresh can stay silent.
+        isFirstTimeDataCall = false;
       }
 
 
@@ -414,10 +434,11 @@ export default defineComponent({
               items.value = arrData.map((data, index) => ({
                 id: index + 1,
                 group: data.grp_name,
-                number: parseInt(data.t_v),
-                moving: parseInt(data.t_av),
-                stopped: parseInt(data.t_sv),
-                offline: parseInt(data.t_ov),
+                number: toCount(data.t_v),
+                moving: toCount(data.t_av),
+                idle: getIdleValue(data),
+                stopped: toCount(data.t_sv),
+                offline: toCount(data.t_ov),
                 distance1: data.t_d,
                 distance2: data.a_d_pd,
                 moving1: data.t_dd,
@@ -442,7 +463,9 @@ export default defineComponent({
         .finally(() => {
 
            if(isFirstTimeDataCall){
-            loading.dismiss();  
+            loading.dismiss();
+            // The first request has finished, so later refreshes stay silent.
+            isFirstTimeDataCall = false;
               }
 
           // Dismiss the loading controller after the API call completes
@@ -479,20 +502,20 @@ watch(searchQuery, () => {
         if (isMinDoneOrNot) {
           const status = await Network.getStatus();
           if (status.connected) {
-            DisplayStoredData();
-            CallAPIForGroupTodayData();
+            await DisplayStoredData();
+            await CallAPIForGroupTodayData();
           } else {
             showToast();
-            DisplayStoredData();
+            await DisplayStoredData();
           }
         } else {
-          DisplayStoredData();
+          await DisplayStoredData();
         }
       } else {
                 console.log("APICalledDateEmpty");
 
-        DisplayStoredData();
-        CallAPIForGroupTodayData();
+        await DisplayStoredData();
+        await CallAPIForGroupTodayData();
       }
     });
 
@@ -523,13 +546,19 @@ watch(searchQuery, () => {
   },
 
   components: {
-    IonPage, IonContent, IonList, IonSearchbar, CustomItem, 
+    IonPage, IonContent, IonList, IonSearchbar, CustomItem, AppEmptyState,
     IonButtons, IonBackButton, IonHeader, IonTitle, IonToolbar, IonIcon
   },
 
   methods: {
     goBack() {
       this.$router.back();
+    },
+    handleItemClick(item) {
+      this.$router.push({
+        name: 'DetailVehicle',
+        query: { group: JSON.stringify(item) },
+      });
     }
   }
 });

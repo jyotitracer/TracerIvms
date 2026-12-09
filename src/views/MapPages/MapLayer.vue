@@ -108,9 +108,9 @@
   margin: 0;
   padding: 0 15px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.12));
-  border-radius: 14px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 4px 13px rgba(20, 54, 38, 0.045);
+  box-shadow: none;
   color: var(--ion-text-color);
   font-size: 0.86rem;
   font-weight: 650;

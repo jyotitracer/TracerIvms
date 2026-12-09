@@ -43,12 +43,17 @@
           >{{ page.group }}</ion-toggle>
         </ion-item>
       </ion-list>
-      <div v-else class="empty-state">No groups match your search.</div>
+      <AppEmptyState
+        v-else
+        icon="star-outline"
+        title="No groups found"
+        description="Try a different group name."
+      />
     </ion-content>
   </ion-page>
 </template>
 
-<<script lang="ts">
+<script lang="ts">
 import useNetwork from '@/services/networkService';
 import { defineComponent, onMounted, ref, watch, computed } from 'vue';
 import {
@@ -69,6 +74,7 @@ import storage from "@/services/storagefile";
 import Constants from "@/common/constants";
 import router from '@/router/index';
 import { fetchData } from "@/services/ApiService";
+import AppEmptyState from '@/components/AppEmptyState.vue';
 
 export default defineComponent({
   components: {
@@ -83,7 +89,8 @@ export default defineComponent({
     IonList,
     IonToggle,
     IonSearchbar,
-    loadingController
+    loadingController,
+    AppEmptyState
   },
   setup() {
     let isFirstTimeDataCall = true;
@@ -96,7 +103,10 @@ export default defineComponent({
     /** 🔹 Fetch Map Groups from API & Merge with Stored Values */
     const fetchMapGroups = async () => {
       const storedGroups = await storage.get(Constants.storageValue.key_Map_GroupWithStatus) || [];
-      if (storedGroups) isFirstTimeDataCall = false;
+      if (storedGroups.length > 0) {
+        // Cached groups are already visible, so the refresh can stay silent.
+        isFirstTimeDataCall = false;
+      }
 
       // Show loading only if first time
       const loading = await loadingController.create({
@@ -137,6 +147,8 @@ export default defineComponent({
         console.error("API Error fetching map groups:", error);
       } finally {
         if (isFirstTimeDataCall) loading.dismiss();
+        // The first request has finished; later refreshes stay silent.
+        isFirstTimeDataCall = false;
       }
     };
 
@@ -232,8 +244,8 @@ export default defineComponent({
 .group-search {
   padding: 0;
   --background: var(--app-surface, #ffffff);
-  --border-radius: 13px;
-  --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.06);
+  --border-radius: var(--app-radius-12);
+  --box-shadow: none;
   --color: var(--ion-text-color);
   --icon-color: var(--ion-color-primary);
   --placeholder-color: var(--app-text-muted, #66736b);
@@ -248,9 +260,9 @@ export default defineComponent({
   margin: 12px 0 8px;
   padding: 13px 14px;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.14));
-  border-radius: 15px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface, #ffffff);
-  box-shadow: 0 4px 14px rgba(20, 54, 38, 0.05);
+  box-shadow: none;
 }
 
 .select-all-card strong,
@@ -276,15 +288,15 @@ export default defineComponent({
 
 .group-item {
   --background: var(--app-surface, #ffffff);
-  --border-radius: 13px;
+  --border-radius: var(--app-radius-12);
   --inner-padding-end: 12px;
   --padding-start: 14px;
   margin: 7px 0;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-  border-radius: 13px;
-  box-shadow: 0 3px 11px rgba(20, 54, 38, 0.045);
+  border-radius: var(--app-radius-12);
+  box-shadow: none;
   color: var(--ion-text-color);
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   font-weight: 600;
 }
 
@@ -293,15 +305,6 @@ export default defineComponent({
   --track-background: rgba(var(--ion-color-primary-rgb), 0.18);
   --track-background-checked: var(--ion-color-primary);
   --handle-background-checked: #ffffff;
-}
-
-.empty-state {
-  margin: 14px;
-  padding: 22px 14px;
-  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
-  border-radius: 14px;
-  color: var(--app-text-muted, #66736b);
-  text-align: center;
 }
 
 .network-status-bar {

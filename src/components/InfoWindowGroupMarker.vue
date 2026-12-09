@@ -2,7 +2,7 @@
 <template>
     <div class="info-box" style="display: flex; align-items: center; justify-content: space-between;">
       <div style="text-align: left">
-        <p><strong>{{ vehicleData.veh_no }}</strong></p>
+        <p><strong>{{ vehicleNumber }}</strong></p>
         <p>{{ driverName }}</p>
       </div>
       <div style="display: flex; align-items: center; justify-content: center; margin-left:10px">
@@ -15,6 +15,8 @@
   </template>
   
   <script>
+import { formatRegistrationNumber } from '@/utils/formatters';
+
 export default {
   props: {
     vehicleData: {
@@ -24,11 +26,11 @@ export default {
   },
 
   computed: {
+    vehicleNumber() {
+      return formatRegistrationNumber(this.vehicleData?.veh_no || this.vehicleData?.vehname || '');
+    },
     driverName() {
-
-      console.log(this.vehicleData);
-
-      return this.vehicleData?.drv_name || "Driver not available";
+      return this.vehicleData?.drv_name || "No driver assigned";
     }
   }
 };

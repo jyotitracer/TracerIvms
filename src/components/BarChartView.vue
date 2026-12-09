@@ -7,8 +7,7 @@
 <script>
 import { ref, onMounted, nextTick } from 'vue';
 import { Chart, registerables } from 'chart.js';
-import Constants from "@/common/constants";
-import storage from "@/services/storagefile";
+import { getStatusColorPalette } from '@/services/statusColors';
 
 
 // Register Chart.js components
@@ -34,6 +33,7 @@ export default {
 
   const labels = [];
   const activeData = [];
+  const idleData = [];
   const stoppedData = [];
   const offlineData = [];
 
@@ -41,22 +41,22 @@ export default {
   for (const [date, counts] of Object.entries(props.data[0])) {
     labels.push(date.slice(-2)); // Extract the day from the date
     activeData.push(Math.max(0, parseInt(counts.act_cnt, 10)));
+    const idleCount = counts.idle_cnt ?? counts.idl_cnt ?? counts.idle ?? counts.iv_cnt ?? 0;
+    idleData.push(Math.max(0, parseInt(idleCount, 10) || 0));
     stoppedData.push(Math.max(0, parseInt(counts.stopped_cnt, 10)));
     offlineData.push(Math.max(0, parseInt(counts.oflne_cnt, 10)));
   }
 
   // Determine maximum value to configure chart steps
-  const maxValue = Math.max(...activeData, ...stoppedData, ...offlineData);
+  const maxValue = Math.max(...activeData, ...idleData, ...stoppedData, ...offlineData);
   const stepSize = Math.ceil(maxValue / 4.5);
 
 
-  const movingStoredColor = await storage.get('movingcolor');
-  const stoppedStoredColor = await storage.get('stoppedcolor');
-  const offlineStoredColor = await storage.get('offlinecolor');
-
-  const moving_color =  movingStoredColor || Constants.Veh_color.Key_Active_Color;
-  const stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-  const offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
+  const statusColors = await getStatusColorPalette();
+  const moving_color = statusColors.moving;
+  const idle_color = statusColors.idle;
+  const stopped_color = statusColors.stopped;
+  const offline_color = statusColors.offline;
 
   await nextTick();
 
@@ -77,9 +77,14 @@ export default {
         labels: labels,
         datasets: [
           {
-            label: 'Active',
+            label: 'Moving',
             data: activeData,
             backgroundColor: moving_color,
+          },
+          {
+            label: 'Idle',
+            data: idleData,
+            backgroundColor: idle_color,
           },
           {
             label: 'Stopped',

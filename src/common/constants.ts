@@ -59,12 +59,14 @@ class Constants {
     LOGOUT: "logout",
   };
 
+  // Fallback status palette only. The API colours fetched through
+  // req_sts_clr are stored at login and applied by src/services/statusColors.ts.
   public static Veh_color = {
-    Key_Active_Color: '#006b47',
-    key_Stopped_Color: '#b02e00',
-    Key_Offline_Color: '#cbd5db',
-    Key_Idle_Color: '#fe6911',
-    Key_Towing_Color: "#fe6911"
+    Key_Active_Color: '#2E9E5B',
+    key_Stopped_Color: '#2F7DE1',
+    Key_Offline_Color: '#9AA5A7',
+    Key_Idle_Color: '#E08A2E',
+    Key_Towing_Color: '#E08A2E'
   };
 
   public static storageValue = {

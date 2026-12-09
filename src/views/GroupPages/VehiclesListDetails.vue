@@ -9,8 +9,14 @@
 
          <!-- 🔥 RIGHT FILTER BUTTON -->
     <ion-buttons slot="end">
-      <ion-button @click="isFilterOpen = true">
-        <ion-icon :icon="filterOutline" style="color: #006837; height: 24px; width: 24px;"></ion-icon>
+      <ion-button
+        type="button"
+        fill="clear"
+        class="filter-button"
+        aria-label="Filter vehicles by status"
+        @click="openFilter"
+      >
+        <ion-icon :icon="filterOutline" style="color: var(--ion-color-primary); height: 24px; width: 24px;"></ion-icon>
       </ion-button>
     </ion-buttons>
       </ion-toolbar>
@@ -23,51 +29,17 @@
     </div>   
 
 <ion-content fullscreen class="safe-bottom">
- <ion-modal
-  :is-open="isFilterOpen"
-  @didDismiss="isFilterOpen = false"
-  :breakpoints="[0, 0.6]"
-  :initialBreakpoint="0.6"
->
-  <ion-content class="ion-padding">
-
-    <!-- Header -->
-    <div class="filter-header">
-      <h4>Select Status</h4>
-      <ion-icon :icon="closeOutline" @click="isFilterOpen = false" style="font-size: 24px;"></ion-icon>
-    </div>
-
-    <!-- List -->
-    <div class="filter-list">
-      <div 
-        v-for="item in filterOptions" 
-        :key="item"
-        class="filter-item"
-        :class="{ selected: selectedFilter === item }"
-        @click="selectFilter(item)"
-      >
-        <span>{{ item }}</span>
-
-        <ion-icon 
-          v-if="selectedFilter === item"
-          :icon="checkmarkDone"
-          class="check-icon"
-        ></ion-icon>
-      </div>
-    </div>
-
-  </ion-content>
-</ion-modal>
-
       <ion-searchbar 
         placeholder="Search Vehicle"
         v-model="searchQuery"
       ></ion-searchbar>
 
-      <div v-if="filteredItems.length === 0" class="empty-container">
-  <ion-icon name="car-outline" class="empty-icon"></ion-icon>
-  <p class="empty-text">Vehicles not available</p>
-</div>
+      <AppEmptyState
+        v-if="filteredItems.length === 0"
+        icon="car-outline"
+        :title="emptyStateTitle"
+        :description="emptyStateDescription"
+      />
 
     <ion-list v-else>
 
@@ -82,6 +54,7 @@
       :groupname="groupname"
       :isFavorite="isFavorite(vehicle)"
       v-long-press="() => openActionSheet(vehicle)"
+      @favorite="openActionSheet(vehicle)"
     />
 
   </div>
@@ -98,6 +71,48 @@
         @did-dismiss="showActionSheet = false"
       />
     </ion-content>
+
+    <!-- Status filter sheet: always mounted so is-open transitions reliably. -->
+    <ion-modal
+      :is-open="isFilterOpen"
+      @did-dismiss="isFilterOpen = false"
+      :breakpoints="[0, 0.6]"
+      :initialBreakpoint="0.6"
+    >
+      <ion-content class="ion-padding">
+        <div class="filter-header">
+          <h4>Select Status</h4>
+          <ion-button fill="clear" class="filter-close" aria-label="Close filter" @click="isFilterOpen = false">
+            <ion-icon :icon="closeOutline" slot="icon-only"></ion-icon>
+          </ion-button>
+        </div>
+
+        <div class="filter-list">
+          <div
+            v-for="item in filterOptions"
+            :key="item"
+            class="filter-item"
+            :class="{ selected: selectedFilter === item }"
+            @click="selectFilter(item)"
+          >
+            <span class="filter-status">
+              <span
+                v-if="item !== 'All'"
+                class="status-dot"
+                :style="{ background: getFilterStatusColor(item) }"
+                aria-hidden="true"
+              ></span>
+              <span>{{ item }}</span>
+            </span>
+            <ion-icon
+              v-if="selectedFilter === item"
+              :icon="checkmarkDone"
+              class="check-icon"
+            ></ion-icon>
+          </div>
+        </div>
+      </ion-content>
+    </ion-modal>
   </ion-page>
 </template>
 
@@ -114,11 +129,12 @@ import {
   IonButtons,
   IonItemDivider,
   IonSearchbar,
-  IonActionSheet,  loadingController,IonButton,IonIcon,
+  IonActionSheet,  loadingController,IonButton,IonIcon, IonModal,
 
   alertController
 } from '@ionic/vue';
 import VehicleItem from '@/components/VehicleCustomeItem.vue';
+import AppEmptyState from '@/components/AppEmptyState.vue';
 import { useRoute,useRouter } from 'vue-router';
 import storage from '@/services/storagefile';
 import Constants from '@/common/constants';
@@ -128,8 +144,19 @@ import { showToast,showToastMessage } from '@/services/toast'; // Custom toast u
 import { App } from '@capacitor/app';
 import {  onIonViewWillLeave } from '@ionic/vue';
 import { fetchData } from '@/services/ApiService';
+import { formatDateTime, formatRegistrationNumber, getVehicleStatusLabel } from '@/utils/formatters';
+import {
+  getStatusColorPalette,
+  getStatusColorsFromRows,
+  resolveStatusColor,
+  type StatusColorPalette,
+} from '@/services/statusColors';
 import { useBackButton } from '@ionic/vue';
 import { filterOutline, closeOutline, checkmarkOutline, checkmarkDone, checkmarkCircleSharp } from 'ionicons/icons';
+
+// Show the loading overlay only for the first data request of the session,
+// not every time this page is opened.
+let isFirstTimeDataCall = true;
 
 export default defineComponent({
   name: 'DetailVehicle',
@@ -146,13 +173,13 @@ export default defineComponent({
     IonItemDivider,
     IonSearchbar,
     IonActionSheet,
-    alertController,IonButton,IonIcon,
+    alertController,IonButton,IonIcon,IonModal,
+    AppEmptyState,
   },
 
   
   setup() {
    
-    let isFirstTimeDataCall = true;
 let hasMounted = false;
 
     const { isConnected, showReconnectedMessage, initNetworkListener } = useNetwork(); // Use network service
@@ -178,26 +205,101 @@ let hasMounted = false;
 //   return ['All', ...uniqueStatuses];
 // });
 
-const filterOptions = computed(() => {
-  return [
-    'All',
-    'Moving',
-    'IDLE',
-    'Stopped',
-    'Offline',
+// Status colours advertised by the req_sts_clr (reqcolor) API, loaded from the
+// cache written by storeStatusColorsFromApi. Only the colours are used here;
+// the filter options themselves come from the vehicles currently in the list.
+const apiStatusColors = ref<Record<string, string>>({});
+const statusPalette = ref<StatusColorPalette | null>(null);
 
-  ];
+const loadStatusOptions = async () => {
+  statusPalette.value = await getStatusColorPalette();
+  const rows = await storage.get('VehicleStatusColor');
+  apiStatusColors.value = getStatusColorsFromRows(rows);
+};
+
+// Canonical order for the fixed set of base statuses the app understands.
+const STATUS_ORDER = ['Moving', 'Idle', 'Stopped', 'Towing', 'Offline'];
+
+const filterOptions = computed(() => {
+  // Build the filter from the statuses actually reported by the vehicles in
+  // this list. Every status is reduced to its base label ("Moving at 104
+  // Km/h" -> "Moving", "IGN ON No GPS" -> "Offline"), so telemetry or
+  // ignition text never appears as a filter option. Because the list is the
+  // source of truth, API-only statuses that no vehicle currently has (for
+  // example the ignition/no-GPS variants) are not listed.
+  const seen = new Set<string>();
+  const statuses: string[] = [];
+
+  for (const item of items.value as any[]) {
+    const label = getVehicleStatusLabel(item);
+    if (!label || label === 'Status unavailable') continue;
+
+    const key = label.toLowerCase();
+    if (seen.has(key)) continue;
+
+    seen.add(key);
+    statuses.push(label);
+  }
+
+  statuses.sort((a, b) => {
+    const aIndex = STATUS_ORDER.indexOf(a);
+    const bIndex = STATUS_ORDER.indexOf(b);
+    if (aIndex === -1 && bIndex === -1) return a.localeCompare(b);
+    if (aIndex === -1) return 1;
+    if (bIndex === -1) return -1;
+    return aIndex - bIndex;
+  });
+
+  return ['All', ...statuses];
 });
 
-const selectedFilter = ref('All') // 🔥 default
+const getFilterStatusColor = (label: string): string => {
+  const apiColor = apiStatusColors.value[label];
+  if (apiColor) return apiColor;
+  if (!statusPalette.value) return 'var(--app-text-muted)';
+  return resolveStatusColor(statusPalette.value, label);
+};
+
+const selectedFilter = ref('All');
+
+const hasVehiclesForFilter = (label: string): boolean => {
+  if (label === 'All') return true;
+  return items.value.some(
+    (item: any) => getVehicleStatusLabel(item).toLowerCase() === label.toLowerCase(),
+  );
+};
+
+const emptyStateTitle = computed(() =>
+  selectedFilter.value === 'All'
+    ? 'Vehicles not available'
+    : `No ${selectedFilter.value} vehicles`,
+);
+
+const emptyStateDescription = computed(() => {
+  if (selectedFilter.value === 'All') {
+    return 'Try another search or change the status filter.';
+  }
+  return `There are no vehicles with status "${selectedFilter.value}" right now.`;
+});
 
 const selectFilter = (item: string) => {
-  selectedFilter.value = item
-  isFilterOpen.value = false
-}
+  selectedFilter.value = item;
+  isFilterOpen.value = false;
+
+  // Friendly feedback when the API exposes a status but no vehicle is in it.
+  if (!hasVehiclesForFilter(item)) {
+    showToastMessage(`No vehicles available for "${item}"`, 'medium');
+  }
+};
+
+const openFilter = () => {
+  isFilterOpen.value = true;
+};
+
 watch(filterOptions, (newVal) => {
-  if (newVal.length > 1) {
-    selectedFilter.value = newVal[0]; // first real status
+  if (newVal.length === 0) return;
+  if (!newVal.includes(selectedFilter.value)) {
+    selectedFilter.value = 'All';
   }
 });
 
@@ -224,7 +326,7 @@ const intervalId = ref<number | null>(null);
 
     if (isAlreadyFavorite) {
       const alert = await alertController.create({
-        message: 'This vehicle is already in your favorites.',
+        message: 'This vehicle is already in your favourites.',
         buttons: ['OK']
       });
       await alert.present();
@@ -250,7 +352,7 @@ const intervalId = ref<number | null>(null);
 
       //console.log('Added to Favorites', newItem);
       const alert = await alertController.create({
-        message: 'Added to Favorites',
+        message: 'Added to favourites',
         buttons: ['OK']
       });
       await alert.present();
@@ -273,10 +375,15 @@ async function DisplayStoredData() {
   
           const storedValues = await storage.get(Constants.storageValue.key_VehicleDetails_v1);
           console.log("storagefile",storedValues);
-          if (storedValues && storedValues.id===groupid.value) {
+          // Group ids can arrive as either strings or numbers depending on the
+          // route/API payload, so compare them as strings.
+          if (
+            storedValues &&
+            String(storedValues.id) === String(groupid.value)
+          ) {
             console.log("displaydata");
-            items.value = storedValues.veh_arr;
-                    isFirstTimeDataCall=false;
+            items.value = storedValues.veh_arr || [];
+            isFirstTimeDataCall=false;
 
           }
         
@@ -284,85 +391,83 @@ async function DisplayStoredData() {
 
 
 
-  const CallAPIForVehicleDetails = () =>
-   {
+  const CallAPIForVehicleDetails = async () => {
   const params = {
     gp_id: groupid.value,
   };
 
-  // Show loading controller
-  loadingController.create({
-    message: 'Loading ...',
-    backdropDismiss: true, // Makes the loading controller cancelable
-  })
-  .then(async (loading) => {
-    // Present the loading spinner only if first time
+  let loading: any = null;
+  let loadingPresented = false;
+
+  try {
+    loading = await loadingController.create({
+      message: 'Loading ...',
+      backdropDismiss: true, // Makes the loading controller cancelable
+    });
+
+    // Show the spinner only while the screen is still blank. Once cached data
+    // (or the first API response) has filled the list, background refreshes
+    // stay silent.
     if (isFirstTimeDataCall) {
       await loading.present();
+      loadingPresented = true;
     }
 
-    try {
-      // Make the API call
-      const response = await fetchData(Constants.CONT.Mobile_Contro, 
-      Constants.CMD.req_group_vehicle, params);
-      const responsejson = response.data;
+    const response = await fetchData(
+      Constants.CONT.Mobile_Contro,
+      Constants.CMD.req_group_vehicle,
+      params
+    );
+    const responsejson = response.data;
 
-      if (response.status === 200) {
-        items.value = [];
-        
-        if(groupid.value=="all")
-        {
+    if (response.status === 200) {
+      items.value = [];
 
+      if (groupid.value == "all") {
         const allVehicles = responsejson.arr_data.flatMap(obj => obj.veh_arr);
 
-          const saveData = {
-            id: "all",
-            name: "All Group",
-            total_count: allVehicles.length,
-            veh_arr: allVehicles
-          };
+        const saveData = {
+          id: "all",
+          name: "All Group",
+          total_count: allVehicles.length,
+          veh_arr: allVehicles
+        };
 
-          items.value = allVehicles;
+        items.value = allVehicles;
 
-
-          await storage.set(
-            Constants.storageValue.key_VehicleDetails_v1,
-            saveData
-          );
-
-        }else {
-
+        await storage.set(
+          Constants.storageValue.key_VehicleDetails_v1,
+          saveData
+        );
+      } else {
         const arrData = responsejson.arr_data[0];
-          const dataValue = arrData.veh_arr.map(v => ({ ...v }));
-          items.value = dataValue;
-         console.log("DisplayResponse",dataValue);
+        const dataValue = arrData.veh_arr.map(v => ({ ...v }));
+        items.value = dataValue;
+        console.log("DisplayResponse", dataValue);
 
         // ⭐ Save vehicle data to storage
-
-          await storage.set(
-            Constants.storageValue.key_VehicleDetails_v1,
-            arrData
-          );
-        }
-
-      } else if (response.status === 401) {
-        console.error('Unauthorized:', responsejson.message);
-      } else {
-        console.error('Empty response data');
+        await storage.set(
+          Constants.storageValue.key_VehicleDetails_v1,
+          arrData
+        );
       }
 
-    } catch (error) {
-      console.error('Error:', error);
-    } finally {
-      // Dismiss loading if it was shown
-      if ( loading) {
-        loading.dismiss();
-      }
+    } else if (response.status === 401) {
+      console.error('Unauthorized:', responsejson.message);
+    } else {
+      console.error('Empty response data');
     }
-  })
-  .catch((err) => {
-    console.error('Error creating loading controller:', err);
-  });
+  } catch (error) {
+    console.error('Error:', error);
+  } finally {
+    // The very first attempt is done, so later automatic refreshes must never
+    // bring the blocking spinner back.
+    isFirstTimeDataCall = false;
+
+    if (loadingPresented && loading) {
+      await loading.dismiss();
+    }
+  }
 };
   
 // const filteredItems = computed(() => {
@@ -387,21 +492,18 @@ async function DisplayStoredData() {
 
 const filteredItems = computed(() => {
 
-  return items.value.filter((item) => {
-
-    //console.log("item.sts_str", item.sts_str);
+  return items.value.filter((item: any) => {
 
     // 🔍 Search
-    const matchesSearch = item.veh_no
+    const matchesSearch = String(item?.veh_no ?? '')
       .toLowerCase()
       .includes(searchQuery.value.toLowerCase());
 
-    // 🎯 Status Filter (includes instead of exact match)
+    // 🎯 Status Filter – compare canonical labels so "Moving" also matches
+    // "Active", "Running" and numeric status 1, regardless of telemetry text.
     const matchesStatus =
       selectedFilter.value === 'All' ||
-      item.sts_str?.toLowerCase().includes(
-        selectedFilter.value.toLowerCase()
-      );
+      getVehicleStatusLabel(item).toLowerCase() === selectedFilter.value.toLowerCase();
 
     return matchesSearch && matchesStatus;
   });
@@ -424,21 +526,23 @@ groupVehCount.value=groupData.total_count;
 
 
       initNetworkListener();
+
+      await loadStatusOptions();
       
       await loadFavorites(1); // Load favorites when the component is mounted
       // First load
    
 
-if (isFirstTimeDataCall) {
-  await DisplayStoredData();  // load UI from storage first
+      // Load any cached vehicles first (so the spinner can stay hidden when the
+      // list already has content), then refresh once and continue polling in
+      // the background without blocking the UI.
+      await DisplayStoredData();
+      await CallAPIForVehicleDetails();
 
-  await CallAPIForVehicleDetails();  // run once
-
-  const intervalTime = (groupid.value === 'all' ||
-   Number(groupVehCount.value) > 80) ? 60000 : 30000;
-   
-  intervalId.value = setInterval(CallAPIForVehicleDetails, intervalTime);
-}
+      const intervalTime = (groupid.value === 'all' ||
+       Number(groupVehCount.value) > 80) ? 60000 : 30000;
+       
+      intervalId.value = setInterval(CallAPIForVehicleDetails, intervalTime);
 
 
 
@@ -502,11 +606,19 @@ onIonViewWillLeave(async () => {
     const openActionSheet = (vehicle) => {
       actionSheetButtons.value = [
         {
-          text: 'Add to Favorites',
+          text: 'Add to favourites',
           handler: async () => {
             const alert = await alertController.create({
-              message: 'Do you want to add vehicle to favorites?',
+              header: 'Add to favourites?',
+              message: 'Do you want to add this vehicle to your favourites?',
               buttons: [
+                {
+                  text: 'No',
+                  role: 'cancel',
+                  handler: () => {
+                    // console.log('Cancelled');
+                  }
+                },
                 {
                   text: 'Yes',
                   handler: async () => {
@@ -514,13 +626,6 @@ onIonViewWillLeave(async () => {
                     console.log('Add to Favorites', groupname+" "+vehicle);
                     loadFavorites(); // Reload favorites after adding
                     console.log("Favorites Array", favorites.value);
-                  }
-                },
-                {
-                  text: 'No',
-                  role: 'cancel',
-                  handler: () => {
-                    // console.log('Cancelled');
                   }
                 }
               ]
@@ -533,9 +638,9 @@ onIonViewWillLeave(async () => {
           handler: async () => {
             console.log('Share Location', vehicle);
             const uri = `http://maps.google.com/maps?q=${vehicle.lat},${vehicle.lon}`;
-            const vehicle_no = `Vehicle Number: ${vehicle.veh_no}`;
+            const vehicle_no = `Vehicle Number: ${formatRegistrationNumber(vehicle.veh_no)}`;
             const current_sts = `Vehicle Current Status: ${vehicle.sts_str}`;
-            const vehicle_date_time = `Date and Time: ${vehicle.rec_dt}`;
+            const vehicle_date_time = `Date and Time: ${formatDateTime(vehicle.rec_dt)}`;
             const subj = `\n${vehicle_no}\n${current_sts}\n${vehicle_date_time}`;
             const finalUri = uri + subj;
 
@@ -579,9 +684,13 @@ onIonViewWillLeave(async () => {
         loadFavorites,
     // 🔥 ADD THESE
     isFilterOpen,
+    openFilter,
     filterOptions,
     selectedFilter,
     selectFilter,filterOutline,closeOutline, checkmarkOutline,checkmarkDone,checkmarkCircleSharp,
+    getFilterStatusColor,
+    emptyStateTitle,
+    emptyStateDescription,
       isConnected, showReconnectedMessage, initNetworkListener,intervalId,
 
     };
@@ -591,31 +700,12 @@ onIonViewWillLeave(async () => {
 
 <style scoped>
 
-.empty-container {
-  height: 70vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  color: var(--app-text-muted);
-}
-
-.empty-icon {
-  font-size: 60px;
-  margin-bottom: 10px;
-  color: rgba(var(--ion-color-primary-rgb), 0.55);
-}
-
-.empty-text {
-  font-size: 16px;
-  font-weight: 500;
-}
 ion-content {
   --background: var(--ion-background-color);
 }
 
 .custom-item {
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface);
   margin: 10px 16px;
   padding: 5px 8px;
@@ -676,6 +766,37 @@ ion-list {
   font-size: 1.1rem;
 }
 
+.filter-button {
+  width: 44px;
+  min-width: 44px;
+  height: 44px;
+  min-height: 44px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --box-shadow: none;
+}
+
+.filter-close {
+  width: 32px;
+  min-width: 32px;
+  height: 32px;
+  min-height: 32px;
+  margin: 0;
+  --padding-start: 0;
+  --padding-end: 0;
+  --padding-top: 0;
+  --padding-bottom: 0;
+  --background: transparent;
+  --background-hover: transparent;
+  --background-activated: transparent;
+  --color: var(--app-text-muted);
+  --box-shadow: none;
+  font-size: 20px;
+}
+
 .filter-list {
   display: flex;
   flex-direction: column;
@@ -688,7 +809,7 @@ ion-list {
   align-items: center;
   padding: 14px 12px;
   border: 1px solid var(--app-border);
-  border-radius: 14px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface-muted);
   color: var(--ion-text-color);
   font-weight: 500;
@@ -696,6 +817,21 @@ ion-list {
 
 .filter-item:active {
   background: rgba(var(--ion-color-primary-rgb), 0.12);
+}
+
+.filter-status {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.status-dot {
+  width: 12px;
+  height: 12px;
+  flex: 0 0 12px;
+  border-radius: 50%;
+  background: var(--app-text-muted);
+  box-shadow: 0 0 0 2px rgba(0, 0, 0, 0.06);
 }
 
 .filter-item.selected {

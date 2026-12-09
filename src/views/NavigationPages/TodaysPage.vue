@@ -48,7 +48,14 @@
       <div class="dot active"></div>
      
       <span class="status-value">{{ chartData.moving }}</span>
-       <span class="status-label">Active</span>
+       <span class="status-label">Moving</span>
+    </div>
+
+    <div class="status-box">
+      <div class="dot idle"></div>
+
+      <span class="status-value">{{ chartData.idle }}</span>
+       <span class="status-label">Idle</span>
     </div>
 
     <div class="status-box">
@@ -214,7 +221,7 @@
 
 .custom-metric-card {
   margin: 0;
-  border-radius: 16px;
+  border-radius: var(--app-radius-16);
   background: var(--app-surface);
   border: 1px solid var(--app-border);
   box-shadow: 0 4px 14px rgba(19, 53, 36, 0.06);
@@ -242,15 +249,10 @@
   width: 40px;
   height: 40px;
   flex: 0 0 40px;
-  border-radius: 13px;
   display: flex;
   align-items: center;
   justify-content: center;
-  background: linear-gradient(
-    145deg,
-    rgba(var(--ion-color-primary-rgb), 0.14),
-    rgba(var(--ion-color-primary-rgb), 0.06)
-  );
+  background: none;
 }
 
 .icon-box ion-icon {
@@ -323,7 +325,7 @@
 .custom-card {
   background: var(--app-surface);
   border: 1px solid var(--app-border);
-  border-radius: 20px;
+  border-radius: var(--app-radius-16);
   padding: 9px 15px 10px;
   margin: 4px 18px;
   box-shadow: 0 6px 20px rgba(19, 53, 36, 0.07);
@@ -411,6 +413,10 @@
   background: v-bind(moving_color);
 }
 
+.dot.idle {
+  background: v-bind(idle_color);
+}
+
 .dot.stopped {
   background: v-bind(stopped_color);
 }
@@ -429,7 +435,7 @@
   white-space: nowrap;
   color: var(--app-text-muted);
 }
-.dot.active, .dot.offline , .dot.stopped{
+.dot.active, .dot.idle, .dot.offline , .dot.stopped{
       width: 8px;
     height: 8px;
     border-radius: 50%;
@@ -478,7 +484,7 @@
  align-items: center;
  justify-content: space-between; /* Add this to space the label and value */
  margin-bottom: 15px;
- border-radius: 15px;
+ border-radius: var(--app-radius-16);
  padding: 5px 10px;
  font-size: 0.9em;
  background-color: white; /* White background for all status items */
@@ -551,7 +557,7 @@
 .text3 {
  margin: 0;
  padding: 2px 6px;
- border-radius: 999px;
+ border-radius: var(--app-radius-pill);
  background: rgba(var(--ion-color-primary-rgb), 0.09);
  color: var(--ion-color-primary);
  font-size: 0.68rem;
@@ -572,35 +578,54 @@
 }
 
 .month-total.date {
+ display: flex;
+ box-sizing: border-box;
  max-width: calc(100% - 88px);
+ height: 34px;
+ min-height: 34px;
+ align-items: center;
+ justify-content: center;
+ overflow: hidden;
  color: var(--ion-text-color);
- font-size: 0.78rem;
- font-weight: 650;
+ font-size: 0.72rem;
+ font-weight: 600;
+ line-height: 1.1;
  text-align: center;
- white-space: normal;
- padding: 8px 13px;
- border-radius: 999px;
+ text-overflow: ellipsis;
+ white-space: nowrap;
+ padding: 0 13px;
+ border-radius: var(--app-radius-pill);
  background: var(--app-surface);
  box-shadow: 0 3px 12px rgba(19, 53, 36, 0.07);
-
 }
 
 .right-group {
  display: flex;
+ box-sizing: border-box;
+ height: 34px;
+ min-height: 34px;
  align-items: center;
- color: var(--ion-color-primary);
+ color: var(--ion-text-color);
 
  flex: 0 0 auto;
- font-size: 0.875rem;
+ font-size: 0.72rem;
  font-weight: 600;
- padding: 8px 11px;
- border-radius: 999px;
+ line-height: 1.1;
+ padding: 0 11px;
+ border-radius: var(--app-radius-pill);
  background: rgba(var(--ion-color-primary-rgb), 0.08);
 }
 
+.right-group .month-total {
+ color: var(--ion-text-color);
+ font-size: 0.72rem;
+ font-weight: 600;
+ line-height: 1.1;
+}
+
 .icon-arrow {
-  width: 16px;
-  height: 16px;
+  width: 14px;
+  height: 14px;
   margin-left: 3px;
 
   filter: invert(34%) sepia(91%) saturate(400%) hue-rotate(120deg);
@@ -618,11 +643,11 @@
  background-color: green;
 }
 .custom-item-card {
-  --background: #e6f6ff; /* like your HTML section */
+  --background: var(--app-brand-50);
   --border-width: 0px;   /* remove default line */
   --inner-border-width: 0px;
 
-  border-radius: 8px;
+  border-radius: var(--app-radius-8);
   margin: 10px 20px 20px 20px;
 
   /* soft elevation */
@@ -761,11 +786,13 @@ import { Chart, registerables } from "chart.js";
 import { timeOutline, warningOutline, waterOutline, checkboxSharp } from "ionicons/icons";
 import { distanceRouteIcon } from "@/common/customIcons";
 import router from "@/router/index"; // Assuming your router file is named router.js
-import Constants from "@/common/constants";
 import { fetchData } from "@/services/ApiService";
+import Constants from "@/common/constants";
 import storage from "@/services/storagefile";
+import { getStatusColorPalette } from '@/services/statusColors';
 import { Network } from '@capacitor/network';
 import { showToast } from '@/services/toast'; // Import the toast utility function
+import { formatDate as formatDisplayDate, formatTime } from '@/utils/formatters';
 import { onIonViewWillEnter } from '@ionic/vue';
 import { useBackButton } from '@ionic/vue';
 import { showToastMessage } from '@/services/toast'; 
@@ -792,19 +819,12 @@ export default defineComponent({
     };
   },
   async created() {
-    // Fetch color values from storage or use defaults
-    const movingStoredColor = await storage.get('movingcolor');
-    const stoppedStoredColor = await storage.get('stoppedcolor');
-    const idleStoredColor = await storage.get('idlecolor');
-    const offlineStoredColor = await storage.get('offlinecolor');
+    const statusColors = await getStatusColorPalette();
 
-      
-
-    this.moving_color = movingStoredColor || Constants.Veh_color.Key_Active_Color;
-    this.stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-    this.offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
-    this.idle_color = idleStoredColor || Constants.Veh_color.Key_Idle_Color;
-
+    this.moving_color = statusColors.moving;
+    this.stopped_color = statusColors.stopped;
+    this.offline_color = statusColors.offline;
+    this.idle_color = statusColors.idle;
   },
  setup() {
 
@@ -821,12 +841,7 @@ export default defineComponent({
 const lastUpdatedTime = ref('');
 const lastUpdatedText = ref("Just now");
 
-   const formatUpdatedTime = (date) => {
-  return date.toLocaleTimeString([], {
-    hour: '2-digit',
-    minute: '2-digit'
-  });
-};
+   const formatUpdatedTime = (date) => formatTime(date);
 
 
 const updateLastUpdatedText = (apiDate) => {
@@ -847,6 +862,13 @@ const updateLastUpdatedText = (apiDate) => {
   }
 };
 
+const getIdleValue = (item) => {
+  const raw = item?.t_iv ?? item?.t_idle ?? item?.idle_cnt ?? item?.idle ?? 0;
+  return Math.max(0, Number(raw) || 0);
+};
+
+const toCount = (value) => Math.max(0, Number(value) || 0);
+
 
 const checkNetworkStatus = async () => {
  const status = await Network.getStatus();
@@ -856,6 +878,7 @@ const checkNetworkStatus = async () => {
 
 const totalCount = computed(() => {
   return Number(chartData.value.moving || 0) +
+         Number(chartData.value.idle || 0) +
          Number(chartData.value.stopped || 0) +
          Number(chartData.value.offline || 0);
 });
@@ -879,8 +902,7 @@ const listenToNetworkChanges = () => {
 
 
          function getFormattedDate(date) {
-               const options = { year: "numeric", month: "short", day: "2-digit" };
-               return new Intl.DateTimeFormat("en-US", options).format(date);
+               return formatDisplayDate(date);
          }
 
 // Function to get the date in "day-mm-yyyy" format (e.g., "14-08-2024")
@@ -919,11 +941,12 @@ const listenToNetworkChanges = () => {
 
                        if (arrData && arrData.length > 0) {
                          // Access t_av from the first item
-                         todaysData.value.t_av = arrData[0].t_av;
+                         todaysData.value.t_av = toCount(arrData[0].t_av);
+                         todaysData.value.t_iv = getIdleValue(arrData[0]);
 
                          // Assign other values if needed
-                         todaysData.value.t_sv = arrData[0].t_sv; // Replace with actual key
-                         todaysData.value.t_ov = arrData[0].t_ov; // Replace with actual key
+                         todaysData.value.t_sv = toCount(arrData[0].t_sv); // Replace with actual key
+                         todaysData.value.t_ov = toCount(arrData[0].t_ov); // Replace with actual key
 
                          Distance_tot.value = arrData[0].t_d;
                          Distance_per.value = arrData[0].a_d_pav;
@@ -989,9 +1012,10 @@ const listenToNetworkChanges = () => {
                              // Store today's data and update UI values
                              return await storage.set(Constants.storageValue.Key_Todays, arrData)
                                .then(() => {
-                                 todaysData.value.t_av = arrData[0].t_av;
-                                 todaysData.value.t_sv = arrData[0].t_sv;
-                                 todaysData.value.t_ov = arrData[0].t_ov;
+                                 todaysData.value.t_av = toCount(arrData[0].t_av);
+                                 todaysData.value.t_iv = getIdleValue(arrData[0]);
+                                 todaysData.value.t_sv = toCount(arrData[0].t_sv);
+                                 todaysData.value.t_ov = toCount(arrData[0].t_ov);
 
                                  Distance_tot.value = arrData[0].t_d;
                                  Distance_per.value = arrData[0].a_d_pav;
@@ -1013,8 +1037,6 @@ const listenToNetworkChanges = () => {
                            console.error("Empty response data");
                            return Promise.reject(new Error("Empty response data"));
                          }
-
-                          loading.dismiss();   
 
                        })
                        .catch(error => {
@@ -1041,6 +1063,7 @@ const listenToNetworkChanges = () => {
 
                const todaysData = ref({
                  t_av: 0,
+                 t_iv: 0,
                  t_sv: 0,
                  t_ov: 0,
                  total_dis: 0,
@@ -1089,9 +1112,10 @@ const listenToNetworkChanges = () => {
 
                  const updateChartData = () => {
 
-                       chartData.value.moving = todaysData.value.t_av;
-                       chartData.value.stopped = todaysData.value.t_sv;
-                       chartData.value.offline = todaysData.value.t_ov;
+                       chartData.value.moving = toCount(todaysData.value.t_av);
+                       chartData.value.idle = toCount(todaysData.value.t_iv);
+                       chartData.value.stopped = toCount(todaysData.value.t_sv);
+                       chartData.value.offline = toCount(todaysData.value.t_ov);
 
                        // Recreate chart with new data
                        if (chartInstance) {
@@ -1103,6 +1127,7 @@ const listenToNetworkChanges = () => {
 
                  const chartData = ref({
                    moving: 0,
+                   idle: 0,
                    stopped: 0,
                    offline: 0,
                  });
@@ -1113,19 +1138,16 @@ const listenToNetworkChanges = () => {
                       await nextTick();
 
                  
-                  const movingStoredColor = await storage.get('movingcolor');
-              const stoppedStoredColor = await storage.get('stoppedcolor');
-              const idleStoredColor = await storage.get('idlecolor');
-              const offlineStoredColor = await storage.get('offlinecolor');
+              const statusColors = await getStatusColorPalette();
 
 
             
 
 
-              const moving_color = movingStoredColor || Constants.Veh_color.Key_Active_Color;
-              const stopped_color = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-              const offline_color = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
-              const idle_color = idleStoredColor || Constants.Veh_color.Key_Idle_Color;
+              const moving_color = statusColors.moving;
+              const stopped_color = statusColors.stopped;
+              const offline_color = statusColors.offline;
+              const idle_color = statusColors.idle;
 
               if (chartInstance) {
                      chartInstance.destroy();
@@ -1133,16 +1155,16 @@ const listenToNetworkChanges = () => {
               
                    if (pieChartRef.value) {
                    const ctx = pieChartRef.value.getContext("2d");
-                   const total = Number(chartData.value.moving) + Number(chartData.value.stopped) + Number(chartData.value.offline);
+                   const total = Number(chartData.value.moving) + Number(chartData.value.idle) + Number(chartData.value.stopped) + Number(chartData.value.offline);
                    chartInstance = new Chart(ctx, {
                      type: "doughnut",
                      data: {
                        datasets: [
                          {
                            label: "Today Status",
-                           data: [chartData.value.moving, chartData.value.stopped, chartData.value.offline],
+                           data: [chartData.value.moving, chartData.value.idle, chartData.value.stopped, chartData.value.offline],
 
-                           backgroundColor: [moving_color, stopped_color, offline_color],
+                           backgroundColor: [moving_color, idle_color, stopped_color, offline_color],
                            borderWidth: 0, // Remove white space by setting borderWidth to 0
 
                          },
@@ -1306,26 +1328,26 @@ const listenToNetworkChanges = () => {
                          {
                            const status = await Network.getStatus();
                            if (status.connected) {
-                             DisplayStoredData();
-                           CallAPIForTodayData();
+                             await DisplayStoredData();
+                             await CallAPIForTodayData();
                            }else{
                                showToast();
-                               DisplayStoredData();
+                               await DisplayStoredData();
                            }
                          }else {
                              if(isPeriodChange)
                              {
-                               CallAPIForTodayData();
+                               await CallAPIForTodayData();
 
                              }else{
-                           DisplayStoredData();
+                               await DisplayStoredData();
                              }
                          }
                      }else{
                        const status = await Network.getStatus();
                        if (status.connected) {
-                         DisplayStoredData();
-                       CallAPIForTodayData();
+                         await DisplayStoredData();
+                         await CallAPIForTodayData();
                        }else{
                          showToast();
                        }

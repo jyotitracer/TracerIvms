@@ -7,7 +7,7 @@ import { registerPushNotifications,createNotificationChannel } from '@/services/
 import { IonicVue,loadingController } from '@ionic/vue';
 
 import { addIcons } from 'ionicons';
-import { checkmarkCircle, checkmarkDoneCircle, shareOutline, shareSocialOutline ,searchOutline, closeOutline, location, chevronUp, locationOutline, chevronDown, arrowBackCircle } from 'ionicons/icons';
+import { checkmarkCircle, checkmarkDoneCircle, shareOutline, shareSocialOutline ,searchOutline, closeOutline, location, chevronUp, locationOutline, chevronDown, arrowBackCircle, starOutline, heartOutline, analyticsOutline, listSharp, carOutline, speedometerOutline, notificationsOutline, mapOutline } from 'ionicons/icons';
 import longPress from './directives/long-press';
 import { Capacitor } from '@capacitor/core';
 /* Core CSS required for Ionic components to work properly */
@@ -78,7 +78,15 @@ addIcons({
   'location':locationOutline,
   'chevron-up':chevronUp,
 'chevron-down':chevronDown,
-'arrow-back-outline': arrowBackCircle
+'arrow-back-outline': arrowBackCircle,
+ 'star-outline': starOutline,
+ 'heart-outline': heartOutline,
+ 'analytics-outline': analyticsOutline,
+ 'list-sharp': listSharp,
+ 'car-outline': carOutline,
+ 'speedometer-outline': speedometerOutline,
+ 'notifications-outline': notificationsOutline,
+ 'map-outline': mapOutline
 });
 
 

@@ -7,15 +7,23 @@
         <ion-col size="12" class="header">
          
           <div class="vehicle-id">
-            <img 
-              :src="isFavorite ? '/ic_star_enable.png' : '/ic_star_disable.png'" 
-              alt="star icon" 
-              class="icon-img-star" 
-            />
+            <button
+              type="button"
+              class="favorite-star"
+              :aria-label="isFavorite ? 'Remove from favourites' : 'Add to favourites'"
+              @click.stop="$emit('favorite', vehicle)"
+            >
+              <img
+                :src="isFavorite ? '/ic_star_enable.png' : '/ic_star_disable.png'"
+                alt=""
+                aria-hidden="true"
+                class="icon-img-star"
+              />
+            </button>
             
             <div class="vehicle-details">
               <div class="vehicle-title-row">
-                <div class="vehicle-number">{{ vehicle.veh_no }}</div>
+                <div class="vehicle-number">{{ displayVehicleNo }}</div>
                 <div class="driver-name">
                   <img :src="driverIconSrc" alt="driver icon" class="icon-img-people" />
                   <span>{{ vehicle.drv_name ? vehicle.drv_name : 'Driver not available' }}</span>
@@ -24,7 +32,7 @@
               <div class="status-item">
                 <div class="dot_color" :style="{ background: vehicle.sts_colr }"></div>
                 <div class="label" :style="{ color: vehicle.sts_colr }">
-                  {{ vehicle.veh_sts }}
+                  {{ vehicleStatusLabel }}
                 </div>
               </div>
             </div>
@@ -37,42 +45,46 @@
       <ion-row>
         <ion-col size="12" class="location">
           <!-- <img :src="getLocation" alt="location icon" class="icon-img" /> -->
-            <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: #4CAF50; margin-right: 8px;"></ion-icon>
+            <ion-icon :icon="locationSharp" style="font-size: 24px; min-width: 24px; flex-shrink: 0; color: var(--app-status-moving); margin-right: 8px;"></ion-icon>
 
           <span>{{ vehicle.loc_str }}</span>
         </ion-col>
       </ion-row>
       
       <!-- Third Row: Fuel and Status Update -->
-      <ion-row>
-        <ion-col size="6" class="fuel" v-if="vehicle.fuel_flag === 1">
-          <img :src="getFuel" alt="fuel icon" class="icon-img" />
-          <span>{{ fuelDisplay }}</span>
+      <ion-row
+        class="status-icons-row"
+        :class="{ 'no-fuel': vehicle.fuel_flag !== 1 }"
+      >
+        <ion-col class="fuel" v-if="vehicle.fuel_flag === 1">
+          <img :src="getFuel" alt="" aria-hidden="true" class="icon-img" />
+          <span class="fuel-value">{{ fuelAmount }}</span>
+          <span class="fuel-caption">Tank {{ fuelTank }}</span>
         </ion-col>
-        <ion-col size="6" class="status-update">
+        <ion-col class="status-update">
           <ion-row class="icons-row">
-            <ion-col size="3" class="icon">
-              <img :src="getEventSrc" alt="event icon" class="icon-img" />
+            <ion-col class="icon" title="Event status">
+              <img :src="getEventSrc" alt="" aria-hidden="true" class="icon-img" />
               <span>Event</span>
             </ion-col>
-            <ion-col size="3" class="icon">
-              <img :src="getBatterySrc" alt="battery icon" class="icon-img" />
+            <ion-col class="icon" title="Battery type">
+              <img :src="getBatterySrc" alt="" aria-hidden="true" class="icon-img" />
               <span>{{ getBattery }}</span>
             </ion-col>
-            <ion-col size="3" class="icon">
-              <img :src="getInput1" alt="input 1 icon" class="icon-img" />
-              <span>{{ vehicle.ip1_obj.ip_name }}</span>
+            <ion-col class="icon" :title="vehicle.ip1_obj?.ip_name || 'Input 1'">
+              <img :src="getInput1" alt="" aria-hidden="true" class="icon-img" />
+              <span>{{ vehicle.ip1_obj?.ip_name || 'Input 1' }}</span>
             </ion-col>
-            <ion-col size="3" class="icon">
-              <img :src="getInput2" alt="input 2 icon" class="icon-img" />
-              <span>{{ vehicle.ip2_obj.ip_name }}</span>
+            <ion-col class="icon" :title="vehicle.ip2_obj?.ip_name || 'Input 2'">
+              <img :src="getInput2" alt="" aria-hidden="true" class="icon-img" />
+              <span>{{ vehicle.ip2_obj?.ip_name || 'Input 2' }}</span>
             </ion-col>
           </ion-row>
         </ion-col>
       </ion-row>
 
 <ion-row class="btn-row">
-  <ion-button class="track-btn" size="small"  @click="navigateToPage(vehicle,vehicle.veh_id, vehicle.veh_no,groupname)"
+  <ion-button class="track-btn" @click="navigateToPage(vehicle,vehicle.veh_id, vehicle.veh_no,groupname)"
 >
     Track Details
   </ion-button>
@@ -95,11 +107,13 @@ import { ref ,watch} from 'vue';
 import { locationSharp } from 'ionicons/icons';
 import Constants from '@/common/constants';
 import { useRouter } from 'vue-router';
+import { formatRegistrationNumber, formatRelativeStatus, getVehicleStatusLabel } from '@/utils/formatters';
 
 
 export default defineComponent({
   name: 'VehicleItem',
   components: { IonItem, IonGrid, IonRow, IonCol ,IonButton,IonIcon},
+  emits: ['favorite'],
   props: {
     vehicle: {
       type: Object,
@@ -138,84 +152,11 @@ export default defineComponent({
 
 
 
-    // Function to get the formatted "Last Status Update"
-    const formatDateToString = (date, timezone) => {
-      return new Date(
-        new Intl.DateTimeFormat('en-US', {
-          timeZone: timezone,
-          year: 'numeric',
-          month: '2-digit',
-          day: '2-digit',
-          hour: '2-digit',
-          minute: '2-digit',
-          second: '2-digit',
-          hour12: false,
-        }).format(date)
-      );
-    };
-
-    const getYesterday = () => {
-      const date = new Date();
-      date.setDate(date.getDate() - 1);
-      date.setHours(0, 0, 0, 0);
-      return date;
-    };
-
+    // "Last Status Update" uses the same date/time formatter as the rest of the app.
     const getLastStatusUpdate = async (inputDate) => {
-
-
       try {
         const login_data = await storage.get('login_data');
-        const deviceTimezone = login_data.tz_idfier;
-
-        const deviceDate = new Date();
-        const deviceDateAfterTimeZoneConvert = formatDateToString(deviceDate, deviceTimezone);
-
-        const serverDate = new Date(inputDate);
-        const dateLocal = new Date(deviceDateAfterTimeZoneConvert);
-        dateLocal.setHours(0, 0, 0, 0);
-
-        const serverDateWithoutTime = new Date(inputDate);
-        serverDateWithoutTime.setHours(0, 0, 0, 0);
-
-        const dateYesterday = getYesterday();
-
-        if (dateLocal.getTime() === serverDateWithoutTime.getTime()) {
-          const timeDiff = deviceDateAfterTimeZoneConvert.getTime() - serverDate.getTime();
-          const hours = Math.floor(timeDiff / (1000 * 60 * 60));
-          const minutes = Math.floor((timeDiff / (1000 * 60)) % 60);
-
-          if (hours > 6 && hours <= 24) {
-            const timeString = new Intl.DateTimeFormat('en-US', {
-              hour: '2-digit',
-              minute: '2-digit',
-              hour12: true,
-            }).format(serverDate);
-            return `Today at ${timeString}`;
-          } else if (hours >= 1 && hours <= 6) {
-            return `${hours} hours ${minutes > 0 ? `${minutes} minutes` : ''} ago`;
-          } else if (minutes >= 1) {
-            return `${minutes} minutes ago`;
-          } else {
-            return 'Just Now';
-          }
-        } else if (dateYesterday.getTime() === serverDateWithoutTime.getTime()) {
-          const timeString = new Intl.DateTimeFormat('en-GB', {
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true,
-          }).format(serverDate);
-          return `Yesterday at ${timeString}`;
-        } else {
-          return new Intl.DateTimeFormat('en-GB', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric',
-            hour: '2-digit',
-            minute: '2-digit',
-            hour12: true,
-          }).format(serverDate);
-        }
+        return formatRelativeStatus(inputDate, login_data?.tz_idfier);
       } catch (error) {
         console.error('Error:', error);
         return 'Error retrieving date';
@@ -237,147 +178,75 @@ export default defineComponent({
     };
   },
   computed: {
+    vehicleStatusLabel() {
+      return getVehicleStatusLabel(this.vehicle);
+    },
+    displayVehicleNo() {
+      return formatRegistrationNumber(this.vehicle.veh_no);
+    },
+    fuelAmount() {
+      const fuelVal = this.vehicle.fuel_obj?.fuel_val ?? 0;
+      const fuelPercent = this.vehicle.fuel_obj?.fuel_lvl_percent ?? 0;
+      const fuelUnit = this.vehicle.fuel_obj?.fuel_unit || '';
+      return `${fuelVal} ${fuelUnit}`.trim() + ` (${fuelPercent}%)`;
+    },
+    fuelTank() {
+      const tank = this.vehicle.fuel_obj?.fuel_tank_vol ?? 0;
+      const unit = this.vehicle.fuel_obj?.fuel_unit || '';
+      return `${tank} ${unit}`.trim();
+    },
     driverIconSrc() {
       return this.vehicle.gpssts === 0 ? '/ic_driver_disabled.png' : (this.vehicle.drv_name ? '/ic_driver.png' : '/ic_driver_disabled.png');
     },
     getBatterySrc() {
+      const battSts = this.vehicle.batt_obj?.batt_sts ?? 3;
       return this.vehicle.gpssts === 0
-        ? `/ic_batt_${this.vehicle.batt_obj.batt_sts}_disabled.png`
-        : `/ic_batt_${this.vehicle.batt_obj.batt_sts}.png`;
+        ? `/ic_batt_${battSts}_disabled.png`
+        : `/ic_batt_${battSts}.png`;
     },
     getBattery() {
       return this.getBatterySrc.includes('ic_batt_0') ? 'Ext.Batt' : 'Int.Batt';
     },
     getEventSrc() {
-      return this.vehicle.gpssts === 0 || this.vehicle.event_obj.event_sts === 0 ? '/ic_alarm_disabled.png' : '/ic_alarm.png';
+      const eventSts = this.vehicle.event_obj?.event_sts ?? 1;
+      return this.vehicle.gpssts === 0 || eventSts === 0 ? '/ic_alarm_disabled.png' : '/ic_alarm.png';
     },
     getLocation() {
       return this.vehicle.gpssts === 0 ? '/ic_gps_disabled.png' : '/ic_gps.png';
     },
     getInput1() {
+      const typeId = this.vehicle.ip1_obj?.ip_type_id ?? 1;
+      const ipSts = this.vehicle.ip1_obj?.ip_sts ?? 3;
       return this.vehicle.gpssts === 0
-        ? `/ic_ip_${this.vehicle.ip1_obj.ip_type_id}_3.png`
-        : `/ic_ip_${this.vehicle.ip1_obj.ip_type_id}_${this.vehicle.ip1_obj.ip_sts}.png`;
+        ? `/ic_ip_${typeId}_3.png`
+        : `/ic_ip_${typeId}_${ipSts}.png`;
     },
     getInput2() {
+      const typeId = this.vehicle.ip2_obj?.ip_type_id ?? 1;
+      const ipSts = this.vehicle.ip2_obj?.ip_sts ?? 3;
       return this.vehicle.gpssts === 0
-        ? `/ic_ip_${this.vehicle.ip2_obj.ip_type_id}_3.png`
-        : `/ic_ip_${this.vehicle.ip2_obj.ip_type_id}_${this.vehicle.ip2_obj.ip_sts}.png`;
+        ? `/ic_ip_${typeId}_3.png`
+        : `/ic_ip_${typeId}_${ipSts}.png`;
     },
     getFuel() {
+      const fuelLvl = this.vehicle.fuel_obj?.fuel_lvl ?? 0;
       const fueldata= this.vehicle.gpssts === 0
-        ? `/ic_fuel_${this.vehicle.fuel_obj.fuel_lvl}_disabled.png`
-        : `/ic_fuel_${this.vehicle.fuel_obj.fuel_lvl}.png`;
+        ? `/ic_fuel_${fuelLvl}_disabled.png`
+        : `/ic_fuel_${fuelLvl}.png`;
         console.log("gpsstus - fuelvalue:",this.vehicle.gpssts+" - "+fueldata);
         return fueldata;
     },
     fuelDisplay() {
-      const { fuel_val, fuel_lvl_percent, fuel_tank_vol, fuel_unit } = this.vehicle.fuel_obj;
+      const {
+        fuel_val = 0,
+        fuel_lvl_percent = 0,
+        fuel_tank_vol = 0,
+        fuel_unit = '',
+      } = this.vehicle.fuel_obj || {};
       return `${fuel_val} (${fuel_lvl_percent}%) / ${fuel_tank_vol} ${fuel_unit}`;
     },
   },
   methods: {
-
-    // Function to format date to a specific timezone
- formatDateToString(date, timezone) {
- // console.log("timezone",timezone);
-  // return new Date(date.toLocaleString("en-US"));
-  return new Date(
-    new Intl.DateTimeFormat('en-US', {
-      timeZone: timezone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      second: '2-digit',
-      hour12: false,
-    }).format(date)
-  );
- },
-
-
-
-// Utility to get yesterday's date
-getYesterday() {
-  const date = new Date();
-
-  date.setDate(date.getDate() - 1);
-  date.setHours(0, 0, 0, 0);
-  return date;
-},
-
- 
-async getLastStatusUpdate(inputDate) {
-  const dateStatus = ref('');
-
-  try {
-    const login_data = await storage.get('login_data');
-    const deviceTimezone = login_data.tz_idfier;
-
-
-    const deviceDate = new Date();
-    const deviceDateAfterTimeZoneConvert = this.formatDateToString(deviceDate, deviceTimezone);
-
-    const serverDate = new Date(inputDate);
-    const dateLocal = new Date(deviceDateAfterTimeZoneConvert);
-    dateLocal.setHours(0, 0, 0, 0);
-
-    const serverDateWithoutTime = new Date(inputDate);
-    serverDateWithoutTime.setHours(0, 0, 0, 0);
-
-
-
-    const dateYesterday = this.getYesterday();
-
-    if (dateLocal.getTime() === serverDateWithoutTime.getTime()) {
-      const timeDiff = deviceDateAfterTimeZoneConvert.getTime() - serverDate.getTime();
-      const hours = Math.floor(timeDiff / (1000 * 60 * 60));
-      const minutes = Math.floor((timeDiff / (1000 * 60)) % 60);
-
-    
-     // console.log("checkmytime", hours+" "+minutes);
-      if (hours > 6 && hours <= 24) { 
-        const timeString = new Intl.DateTimeFormat('en-US', {
-          hour: '2-digit',
-          minute: '2-digit',
-          hour12: true,
-        }).format(serverDate);
-        dateStatus.value = `Today at ${timeString}`;
-      } else if (hours >= 1 && hours <= 6) {
-        dateStatus.value = `${hours} hours ${minutes > 0 ? `${minutes} minutes` : ''} ago`;
-      } else if (minutes >= 1) {
-        dateStatus.value = `${minutes} minutes ago`;
-      } else {
-        dateStatus.value = 'Just Now';
-      }
-    } 
-    else if (dateYesterday.getTime() === serverDateWithoutTime.getTime()) {
-      const timeString = new Intl.DateTimeFormat('en-GB', {
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-
-      }).format(serverDate);
-      dateStatus.value = `Yesterday at ${timeString}`;
-    } else {
-
-      dateStatus.value = new Intl.DateTimeFormat('en-GB', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric',
-        hour: '2-digit',
-        minute: '2-digit',
-        hour12: true,
-
-      }).format(serverDate);
-    }
-
-  } catch (error) {
-    console.error('Error:', error);
-  }
-  return dateStatus.value;
-},    
   },
   
 });
@@ -431,9 +300,27 @@ async getLastStatusUpdate(inputDate) {
   color: gray;
 }
 
+.favorite-star {
+  display: grid;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  margin: -14px 0 -14px -14px;
+  padding: 0;
+  place-items: center;
+  border: 0;
+  background: transparent;
+}
+
+.favorite-star:active {
+  border-radius: 50%;
+  background: rgba(var(--ion-color-primary-rgb), 0.08);
+}
+
 .vehicle-id .icon-img-star {
-  margin-right: 5px;
-  height: 16px;
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
 }
 
 .vehicle-details {
@@ -539,36 +426,100 @@ async getLastStatusUpdate(inputDate) {
     color: var(--ion-color-primary);
 
 }
-.fuel {
+/* One shared surface for the fuel value and all status icons/values.
+   A single gap variable keeps fuel->event and event->battery evenly spaced. */
+.status-icons-row {
+  --vehicle-icon-gap: 4px;
   display: flex;
   align-items: center;
-  justify-content: center;
-  color: gray;
-  flex-direction: column;
-  font-size: 12px;
-  gap: 2px;
+  gap: var(--vehicle-icon-gap);
+  width: fit-content;
+  padding: 6px 12px;
+  margin-left: 12px;
   background: rgba(var(--ion-color-primary-rgb), 0.045);
-  border-radius: 10px;
+  border-radius: var(--app-radius-12);
+}
+
+/* Without fuel, the same content-sized surface sits on the right. */
+.status-icons-row.no-fuel {
+  margin-left: auto;
+  margin-right: 12px;
+  justify-content: flex-end;
+}
+
+.status-icons-row.no-fuel .icons-row {
+  justify-content: flex-end;
+}
+
+.status-icons-row.no-fuel .icon {
+  flex: 0 0 auto;
+  width: auto;
+  max-width: none;
+}
+
+.fuel {
+  display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0 2px;
+  align-items: center;
+  justify-content: center;
+  color: var(--app-text-muted, #68756f);
+  flex-direction: column;
+  font-size: 10px;
+  font-weight: 500;
+  gap: 2px;
 }
 
 .fuel .icon-img {
+  /* Keep the full fuel artwork (pump + level dots); only cap its height
+     to match the 24px battery/event/input icons. Width stays auto. */
   width: auto;
   height: 24px;
+  max-height: 24px;
   object-fit: contain;
+  flex-shrink: 0;
+}
+
+.fuel-label {
+  color: var(--app-text-muted, #66736b);
+  font-size: 10px;
+  font-weight: 500;
+}
+
+.fuel-value {
+  color: var(--ion-text-color);
+  font-size: 10px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.fuel-caption {
+  color: var(--app-text-muted, #68756f);
+  font-size: 9px;
+  font-weight: 500;
+  white-space: nowrap;
 }
 
 .icon .icon-img {
   width: 24px;
   height: 24px;
+  max-height: 24px;
   object-fit: contain;
 }
 
-.fuel span {
+.fuel span,
+.icon span {
+  font-size: 10px;
+  font-weight: 500;
   text-align: center;
 }
 
 .status-update {
-  text-align: right;
+  flex: 0 0 auto;
+  width: auto;
+  padding: 0;
+  text-align: left;
   color: gray;
 }
 
@@ -597,19 +548,25 @@ async getLastStatusUpdate(inputDate) {
 
 
 .icons-row {
+  display: flex;
+  align-items: center;
+  gap: var(--vehicle-icon-gap);
   margin-top: 0;
+  padding: 0;
   font-size: 10px;
 }
 
 .icon {
   display: flex;
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 28px;
+  padding: 0;
   flex-direction: column;
   align-items: center;
   font-size: 10px;
   color: var(--app-text-muted, #68756f);
-  font-weight: bold;
-  background: rgba(var(--ion-color-primary-rgb), 0.045);
-  border-radius: 10px;
+  font-weight: 500;
 }
 
 .custom-grid {
@@ -618,22 +575,20 @@ async getLastStatusUpdate(inputDate) {
   margin: 0;
 }
 .track-btn {
-  --background: var(--ion-background-color);        /* emerald-50 */
-  --color: var(--ion-color-primary);             /* emerald-800 */
-  --border-radius: 9999px;      /* full rounded */
-  --box-shadow: 0 3px 10px rgba(var(--ion-color-primary-rgb), 0.12);
-  transition: box-shadow 0.18s ease, --background 0.18s ease;
-
-  text-transform: uppercase;
+  width: auto;
+  min-height: 30px;
+  margin: 12px 0 0 0;
+  padding: 0;
+  --padding-start: 10px;
+  --padding-end: 10px;
+  --background: var(--ion-color-primary);
+  --background-hover: var(--ion-color-primary-shade);
+  --border-radius: var(--app-radius-12);
+  --color: var(--ion-color-primary-contrast);
+  --box-shadow: none;
+  font-size: 0.78rem;
   font-weight: 700;
-  letter-spacing: 0.5px;
-  padding: 0px 5px 0px 5px;
-}
-
-/* Hover effect */
-.track-btn:hover {
-  --background: #d1fae5;        /* emerald-100 */
-  --box-shadow: 0 4px 14px rgba(var(--ion-color-primary-rgb), 0.2);
+  text-transform: none;
 }
 
 </style>

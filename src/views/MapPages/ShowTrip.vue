@@ -42,10 +42,10 @@
             aria-hidden="true"
           ></div>
           <ion-label class="vehicle-label">
-            <span class="vehicle-name">{{ page.vehicleName }}</span>
+            <span class="vehicle-name">{{ formatRegistrationNumber(page.vehicleName) }}</span>
             <span class="vehicle-meta">
               <span class="status-indicator" :style="{ backgroundColor: page.vehicleColor || 'var(--ion-color-primary)' }"></span>
-              <span class="vehicle-status">{{ page.sts_str || 'Status unavailable' }}</span>
+              <span class="vehicle-status">{{ normalizeStatusLabel(page.sts_str) }}</span>
             </span>
             <span v-if="page.loc_str" class="vehicle-location">
               <ion-icon :icon="locationOutline" aria-hidden="true"></ion-icon>
@@ -55,13 +55,12 @@
           <ion-icon :icon="chevronForwardOutline" class="vehicle-chevron" aria-hidden="true"></ion-icon>
         </ion-item>
       </ion-list>
-      <div v-else class="empty-state">
-        <div class="empty-icon" aria-hidden="true">
-          <ion-icon :icon="searchOutline"></ion-icon>
-        </div>
-        <h2>{{ searchQuery ? 'No vehicles found' : 'No vehicles available' }}</h2>
-        <p>{{ searchQuery ? 'Try another vehicle number.' : 'Vehicles will appear here when available.' }}</p>
-      </div>
+      <AppEmptyState
+        v-else
+        icon="map-outline"
+        :title="searchQuery ? 'No vehicles found' : 'No vehicles available'"
+        :description="searchQuery ? 'Try another vehicle number.' : 'Vehicles will appear here when available.'"
+      />
     </ion-content>
   </ion-page>
 </template>
@@ -84,9 +83,11 @@ import {
   IonLabel,
   IonIcon
 } from '@ionic/vue';
-import { chevronForwardOutline, locationOutline, searchOutline } from 'ionicons/icons';
+import { chevronForwardOutline, locationOutline } from 'ionicons/icons';
 import storage from "@/services/storagefile";
 import Constants from "@/common/constants";
+import AppEmptyState from '@/components/AppEmptyState.vue';
+import { formatRegistrationNumber, normalizeStatusLabel } from '@/utils/formatters';
 import router from '@/router/index'; // Assuming your router file is named router.js
 
 
@@ -103,7 +104,8 @@ export default defineComponent({
     IonList,
     IonSearchbar,
     IonLabel,
-    IonIcon
+    IonIcon,
+    AppEmptyState
   },
 
   setup() {
@@ -171,9 +173,10 @@ export default defineComponent({
       filteredItems,
       chevronForwardOutline,
       locationOutline,
-      searchOutline,
       selectVehicle,
       goBack,
+      formatRegistrationNumber,
+      normalizeStatusLabel,
       isConnected, showReconnectedMessage, initNetworkListener
 
     };
@@ -183,24 +186,18 @@ export default defineComponent({
 
 <style scoped>
 .search-toggle-container {
-  padding: 18px 16px 8px;
-}
-
-.empty-icon {
-  display: grid;
-  flex: 0 0 48px;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  border-radius: 15px;
-  background: rgba(var(--ion-color-primary-rgb), 0.1);
-  color: var(--ion-color-primary);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px 6px;
 }
 
 .vehicle-search {
+  flex: 1;
+  min-width: 0;
   --background: var(--app-surface, #ffffff);
-  --border-radius: 14px;
-  --box-shadow: 0 4px 14px rgba(20, 54, 38, 0.07);
+  --border-radius: var(--app-radius-12);
+  --box-shadow: none;
   --color: var(--ion-text-color);
   --icon-color: var(--ion-color-primary);
   --placeholder-color: var(--app-text-muted, #66736b);
@@ -215,21 +212,21 @@ export default defineComponent({
 
 .vehicle-item {
   --background: var(--app-surface, #ffffff);
-  --border-radius: 15px;
+  --border-radius: var(--app-radius-16);
   --inner-padding-end: 12px;
   --padding-start: 0;
   --min-height: 74px;
   margin: 8px 0;
   border: 1px solid var(--app-border, rgba(var(--ion-color-primary-rgb), 0.1));
-  border-radius: 15px;
-  box-shadow: 0 4px 13px rgba(20, 54, 38, 0.055);
+  border-radius: var(--app-radius-16);
+  box-shadow: none;
   overflow: hidden;
   transition: transform 0.15s ease, box-shadow 0.15s ease;
 }
 
 .vehicle-item:active {
   transform: scale(0.99);
-  box-shadow: 0 2px 7px rgba(20, 54, 38, 0.08);
+  box-shadow: none;
 }
 
 .vehicle-item ion-label {
@@ -301,42 +298,6 @@ export default defineComponent({
   width: 4px;
   flex: 0 0 4px;
   border-radius: 0 3px 3px 0;
-}
-
-.empty-state {
-  display: flex;
-  align-items: center;
-  flex-direction: column;
-  margin: 18px 16px;
-  padding: 28px 20px;
-  border: 1px dashed var(--app-border, rgba(var(--ion-color-primary-rgb), 0.2));
-  border-radius: 18px;
-  background: var(--app-surface, #ffffff);
-  text-align: center;
-}
-
-.empty-icon {
-  flex-basis: 44px;
-  width: 44px;
-  height: 44px;
-  border-radius: 14px;
-}
-
-.empty-icon ion-icon {
-  font-size: 21px;
-}
-
-.empty-state h2 {
-  margin: 13px 0 0;
-  color: var(--ion-text-color);
-  font-size: 0.95rem;
-  font-weight: 700;
-}
-
-.empty-state p {
-  margin: 5px 0 0;
-  color: var(--app-text-muted, #66736b);
-  font-size: 0.8rem;
 }
 
 .network-status-bar {

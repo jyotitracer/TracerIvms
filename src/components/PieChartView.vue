@@ -7,8 +7,7 @@
 <script>
 import { defineComponent, ref, onMounted, watch, onBeforeUnmount, nextTick } from 'vue';
 import { Chart, registerables } from 'chart.js';
-import Constants from "@/common/constants"; // Ensure this path is correct
-import storage from "@/services/storagefile";
+import { getStatusColorPalette } from '@/services/statusColors';
 
 
 // Register all the necessary Chart.js components
@@ -33,15 +32,11 @@ export default defineComponent({
      // Set the colors from constants or directly in your code
     const createChart = async () => {
 
-      const movingStoredColor = await storage.get('movingcolor');
-                const stoppedStoredColor = await storage.get('stoppedcolor');
-                const offlineStoredColor = await storage.get('offlinecolor');
-
-       
-                 const movingColor =  movingStoredColor || Constants.Veh_color.Key_Active_Color;
-                 const stoppedColor = stoppedStoredColor || Constants.Veh_color.key_Stopped_Color;
-                 const offlineColor = offlineStoredColor || Constants.Veh_color.Key_Offline_Color;
-
+      const statusColors = await getStatusColorPalette();
+      const movingColor = statusColors.moving;
+      const idleColor = statusColors.idle;
+      const stoppedColor = statusColors.stopped;
+      const offlineColor = statusColors.offline;
 
       if (pieChartRef.value) {
         const ctx = pieChartRef.value.getContext('2d');
@@ -52,16 +47,16 @@ export default defineComponent({
         }
 
         // Calculate the total values for the chart center
-        const total = (props.data.moving || 0) + (props.data.stopped || 0) + (props.data.offline || 0);
+        const total = (props.data.moving || 0) + (props.data.idle || 0) + (props.data.stopped || 0) + (props.data.offline || 0);
 
         // Create a new Chart.js instance
         chartInstance = new Chart(ctx, {
           type: 'doughnut',
           data: {
-            labels: ['Active', 'Stopped', 'Offline'],
+            labels: ['Moving', 'Idle', 'Stopped', 'Offline'],
             datasets: [{
-              backgroundColor: [movingColor, stoppedColor, offlineColor],
-              data: [props.data.moving, props.data.stopped, props.data.offline],
+              backgroundColor: [movingColor, idleColor, stoppedColor, offlineColor],
+              data: [props.data.moving, props.data.idle || 0, props.data.stopped, props.data.offline],
               borderWidth: 0, // Remove white space by setting borderWidth to 0
 
             }],
