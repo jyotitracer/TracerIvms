@@ -27,7 +27,7 @@
           :vehicleData="historyarray[currentIndex]"  
           :isSummaryChecked="isSummaryChecked"
           :isTripInfoChecked="isTripInfoChecked"
-         
+          @close="closeShowPath(1)"
           />
         </div>
   
@@ -1491,9 +1491,12 @@ const userTimeZone = ref('Asia/Kolkata');
                 spinner: 'circles',
               });
               await loading.present();
-              await processAnimation(2);
-              canPlay.value = historyarray.value.length > 1;
-              await loading.dismiss();
+              try {
+                await processAnimation(2);
+                canPlay.value = historyarray.value.length > 1;
+              } finally {
+                await loading.dismiss();
+              }
             }
           } catch (err) {
             console.error("Error parsing arrayData from route:", err);
@@ -2543,10 +2546,12 @@ if (!ishowPath.value) {
       });
 
       await loading.present();
-      await processAnimation(2);
-      canPlay.value = historyarray.value.length > 1;
-
-      loading.dismiss();
+      try {
+        await processAnimation(2);
+        canPlay.value = historyarray.value.length > 1;
+      } finally {
+        loading.dismiss();
+      }
     } else {
       isMapBusyWithRoute.value = false;
       // console.log('History Array is empty or not available.');

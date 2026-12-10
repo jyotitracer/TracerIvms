@@ -85,13 +85,12 @@
   
   <style scoped>
   .info-box {
-    position: fixed;
+    position: relative;
     left: 0;
     right: 0;
-    top: 0;
     z-index: 10;
     width: 100%;
-    padding: calc(8px + env(safe-area-inset-top)) 16px 14px;
+    padding: 12px 16px 14px;
     box-sizing: border-box;
     background-color: #FDC629;
     border-radius: 0 0 var(--app-radius-24) var(--app-radius-24);
@@ -171,7 +170,7 @@
   
   .close-button {
     position: absolute;
-    top: calc(18px + env(safe-area-inset-top));
+    top: 10px;
     right: 12px;
     z-index: 20;
     display: grid;

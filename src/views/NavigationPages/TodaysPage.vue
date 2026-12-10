@@ -970,6 +970,7 @@ const listenToNetworkChanges = () => {
            async function CallAPIForTodayData() {
             console.log("calledAPi");
                      const DateTime = dateAPI.value;
+                     let loadingPresented = false;
 
                      const params = {
                        req_period: "5",
@@ -984,10 +985,11 @@ const listenToNetworkChanges = () => {
                                            message: "Loading...",
                                            backdropDismiss: true // Makes the loading controller cancelable
 
-                                         }).then(loading => {
+                                         }).then(async loading => {
                                             if(isFirstTimeDataCall)
                                             {
-                                            loading.present();
+                                            await loading.present();
+                                            loadingPresented = true;
                                                 }
 
 
@@ -1043,12 +1045,12 @@ const listenToNetworkChanges = () => {
          console.error("Error:", error);
        })
        .finally(async () => {
-        if(isFirstTimeDataCall){
+        if(loadingPresented){
             await loading.dismiss();   
-                         isFirstTimeDataCall=false;
-
+            loadingPresented = false;
  }
-         // Dismiss the loading controller after the API call completes
+        // The first request has finished; later refreshes stay silent.
+        isFirstTimeDataCall = false;
          return ; 
        });
    })

@@ -73,6 +73,7 @@ import {
   IonAlert
 } from '@ionic/vue';
 import storage from "@/services/storagefile";
+import { notifyReportFiltersChanged } from '@/services/reportFilterSync';
 import { formatMonthName } from '@/utils/formatters';
 
 export default {
@@ -251,6 +252,7 @@ export default {
 
       await storage.set('savedEventReportFromDate', this.fromDate);
       await storage.set('savedEventReportToDate', this.toDate);
+      notifyReportFiltersChanged();
 
       this.$router.back();
     },

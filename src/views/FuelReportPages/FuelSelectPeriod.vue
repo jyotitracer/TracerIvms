@@ -76,6 +76,7 @@ import {
 import { ref, onMounted, nextTick } from 'vue';
 import useNetwork from '@/services/networkService';
 import storage from "@/services/storagefile";
+import { notifyReportFiltersChanged } from '@/services/reportFilterSync';
 import { formatMonthName } from '@/utils/formatters';
 
 export default {
@@ -238,6 +239,7 @@ export default {
 
       await storage.set('savedFuelReportFromDate', fromDate.value);
       await storage.set('savedFuelReportToDate', toDate.value);
+      notifyReportFiltersChanged();
 
       history.back();
     };

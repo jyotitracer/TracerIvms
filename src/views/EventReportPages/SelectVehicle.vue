@@ -57,6 +57,7 @@ import {
 import storage from "@/services/storagefile";
 import Constants from "@/common/constants";
 import { loadVehicleDirectory } from '@/services/vehicleDirectory';
+import { notifyReportFiltersChanged } from '@/services/reportFilterSync';
 import { formatRegistrationNumber } from '@/utils/formatters';
 
 export default defineComponent({
@@ -125,9 +126,15 @@ export default defineComponent({
       return [allVehiclesItem, ...items];
     });
 
-    const selectVehicle = (vehicle) => {
-      // Store the selected vehicle details in localStorage
-      storage.set('selectedVehicle', JSON.stringify(vehicle));
+    const selectVehicle = async (vehicle) => {
+      // Persist the choice before navigating back so the report page reads the
+      // new vehicle when it re-enters.
+      try {
+        await storage.set('selectedVehicle', JSON.stringify(vehicle));
+        notifyReportFiltersChanged();
+      } catch (error) {
+        console.error('Could not save the selected vehicle:', error);
+      }
       console.log('Selected vehicle saved:', vehicle);
       goBack();
     };

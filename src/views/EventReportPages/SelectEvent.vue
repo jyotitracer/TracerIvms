@@ -53,6 +53,7 @@ import {
   loadingController 
 } from '@ionic/vue';
 import { fetchData } from "@/services/ApiService";
+import { notifyReportFiltersChanged } from '@/services/reportFilterSync';
 import storage from "@/services/storagefile";
 import Constants from "@/common/constants";
 import { Network } from '@capacitor/network';
@@ -90,9 +91,11 @@ export default defineComponent({
     message: "Loading...",
     backdropDismiss: true // Makes the loading controller cancelable
 
-  }).then(loading => {
+  }).then(async loading => {
+     let loadingPresented = false;
      if(isFirstTimeDataCall){
-         loading.present();
+         await loading.present();
+         loadingPresented = true;
     }
 
   // Fetch data using the fetchData function
@@ -133,6 +136,7 @@ export default defineComponent({
                 }
 
                 await storage.set('eventItems', selectedItems.value);
+                notifyReportFiltersChanged();
                 checkAllToggled();
 
 
@@ -146,13 +150,14 @@ export default defineComponent({
     .catch(error => {
           console.error("Error:", error);
         })
-        .finally(() => {
+        .finally(async () => {
           // Dismiss the loading controller after the first API call only.
           // Later refreshes must not block the screen again.
-          if (isFirstTimeDataCall) {
-            loading.dismiss();
-            isFirstTimeDataCall = false;
+          if (loadingPresented) {
+            await loading.dismiss();
+            loadingPresented = false;
           }
+          isFirstTimeDataCall = false;
           return;
         });
     })
@@ -173,6 +178,7 @@ export default defineComponent({
       if (index !== -1) {
         selectedItems.value[index].checked = page.checked;
         await storage.set('eventItems', selectedItems.value);
+        notifyReportFiltersChanged();
         checkAllToggled();
       }
     };
@@ -219,6 +225,7 @@ export default defineComponent({
         item.checked = isChecked;
       });
       await storage.set('eventItems', this.selectedItems);
+      notifyReportFiltersChanged();
     },
 
     goBack() {

@@ -55,7 +55,7 @@
                  
                  <ion-row class="event-status-row">
                   <div class="circle" :style="{ backgroundColor: vehicle.circle_color }">
-                        <span class="circle-text">{{vehicle.label}}</span>
+                        <span class="circle-text" :style="{ color: getCircleTextColor(vehicle.circle_color) }">{{vehicle.label}}</span>
                       </div>
                   <span class="text-item custom_back">{{vehicle.lastStatusUpdate}}</span>
 
@@ -128,13 +128,15 @@ import {
   IonCol,
   IonGrid,
   loadingController,
+  onIonViewWillEnter,
   useBackButton,
 } from '@ionic/vue';
 
 import { calendarOutline, close, locationSharp } from 'ionicons/icons';
 import { addIcons } from 'ionicons';
-import { onMounted, onUnmounted, ref } from 'vue';
+import { onMounted, onUnmounted, ref, watch } from 'vue';
 import router from '@/router/index'; // Assuming your router file is named router.js
+import { reportFiltersRevision } from '@/services/reportFilterSync';
 import storage from '@/services/storagefile';
 import Constants from '@/common/constants';
 import { fetchData } from '@/services/ApiService';
@@ -215,6 +217,7 @@ const selectedVehicleId = ref('all');
     // API call logic
     const CallAPIForData = () => {
   let loading;
+  let loadingPresented = false;
 
   loadingController.create({
     message: 'Loading...',
@@ -223,6 +226,7 @@ const selectedVehicleId = ref('all');
   }).then((createdLoading) => {
     loading = createdLoading;
     if (isFirstTimeDataCall) {
+      loadingPresented = true;
       return loading.present();
     }
   }).then(() => {
@@ -314,13 +318,24 @@ const selectedVehicleId = ref('all');
     console.error('Error:', error);
     showToastMessage('Unable to load the event report. Please check your connection.', 'danger');
   }).finally(() => {
-     if(isFirstTimeDataCall){
+     if (loadingPresented && loading) {
        loading.dismiss();
-       // The first report request has finished; later requests stay silent.
-       isFirstTimeDataCall = false;
+       loadingPresented = false;
      }
+     // The first report request has finished; later requests stay silent.
+     isFirstTimeDataCall = false;
   });
 };
+
+    // Builds the text shown on a filter button from the selected names:
+    // a single selection shows its name, a full selection shows "All ...",
+    // and a partial multi-selection shows the first name plus the remainder.
+    const buildSelectionLabel = (selectedNames, totalCount, allLabel, emptyLabel = allLabel) => {
+      if (!selectedNames.length) return emptyLabel;
+      if (totalCount > 0 && selectedNames.length >= totalCount) return allLabel;
+      if (selectedNames.length === 1) return selectedNames[0];
+      return `${selectedNames[0]} +${selectedNames.length - 1}`;
+    };
 
     // Storage check and label setup
     const checkStorageAndSetLabels = async () => {
@@ -381,17 +396,28 @@ const selectedVehicleId = ref('all');
       if (storedGroups && storedGroups.length > 0) {
         const selectedGroups = storedGroups.filter((group) => group.checked);
         selectedGroupIds.value = selectedGroups.map((group) => group.groupId);
-        selectGroupLabel.value =
-          selectedGroups.length === storedGroups.length
-            ? 'All Groups'
-            : `${selectedGroups[0].group} +${selectedGroups.length - 1}`;
+        selectGroupLabel.value = buildSelectionLabel(
+          selectedGroups.map((group) => group.group),
+          storedGroups.length,
+          'All Groups',
+          'Select Group'
+        );
+      } else {
+        selectedGroupIds.value = 'all';
+        selectGroupLabel.value = 'All Groups';
       }
 
       // Set vehicle label
       if (selectedVehicle) {
-        const vehicle = JSON.parse(selectedVehicle);
-        selectedVehicleId.value = vehicle.vehicleId;
-        selectVehicleLabel.value = vehicle.vehicleName;
+        // The selector stores a JSON string; accept an object too in case the
+        // value shape changes.
+        const vehicle = typeof selectedVehicle === 'string'
+          ? JSON.parse(selectedVehicle)
+          : selectedVehicle;
+        selectedVehicleId.value = vehicle?.vehicleId ?? 'all';
+        selectVehicleLabel.value = vehicle?.vehicleName
+          ? formatRegistrationNumber(vehicle.vehicleName)
+          : 'All Vehicles';
 
         console.log("selectedVehicle");
 
@@ -413,11 +439,12 @@ let selectedEvents;
 
                 selectedEventIds.value = selectedEvents.map((item) => item.eventid);
 
-
-        selectEventLabel.value =
-          selectedEvents.length === storedEventItems.length
-            ? 'All Events'
-            : `${selectedEvents[0].eventname} +${selectedEvents.length - 1}`;
+        selectEventLabel.value = buildSelectionLabel(
+          selectedEvents.map((item) => item.eventname),
+          storedEventItems?.length ?? 0,
+          'All Events',
+          'Select Event'
+        );
       }else{
         selectedEventIds.value ='all';
         selectEventLabel.value='All Events';
@@ -434,6 +461,11 @@ let selectedEvents;
 
     // Handle submit logic
     const handleSubmit = async () => {
+      // The selector screens open on top of this cached page, so onMounted
+      // does not run again when the user comes back. Refresh the saved
+      // filters so the request uses the latest selection.
+      await checkStorageAndSetLabels();
+
       if (selectedEventIds.value.length === 0) {
         alertMessage.value = 'Please select at least one event';
         showAlert.value = true;
@@ -475,7 +507,20 @@ let selectedEvents;
 
             router.replace('/today');
             });
-            
+
+      // This page can be recreated when returning from a top-level selector
+      // route, so restore the cached report rows on mount.
+      const eventData = await storage.get('eventReport');
+      if (eventData) {
+        items.value = eventData;
+        isFirstTimeDataCall = false;
+      }
+    });
+
+    // Runs on every entry, including when the user returns from the event,
+    // period, group or vehicle selector screens (this page stays cached in the
+    // router outlet while those screens are open).
+    onIonViewWillEnter(async () => {
       await checkStorageAndSetLabels();
       const eventData= await storage.get('eventReport');
       if(eventData)
@@ -486,6 +531,73 @@ let selectedEvents;
          isFirstTimeDataCall=false;
        }
     });
+
+    // The report lives inside a cached menu page, so returning from a selector
+    // can happen without onMounted firing. Refresh the filter labels whenever
+    // this route becomes active again.
+    watch(
+      () => router.currentRoute.value.path,
+      async (path) => {
+        if (path === '/eventreport') {
+          await checkStorageAndSetLabels();
+        }
+      },
+      { immediate: true }
+    );
+
+    // Selector screens are separate top-level routes, so this page can be
+    // recreated instead of re-entered. React to the shared selection change
+    // signal as well: it fires as soon as a selector saves a choice and also
+    // refreshes the labels on the very first mount.
+    watch(
+      reportFiltersRevision,
+      async () => {
+        await checkStorageAndSetLabels();
+      },
+      { immediate: true }
+    );
+
+    // Event status circles are drawn with the API-supplied colour. Gray
+    // circles need dark text; every other colour keeps white text.
+    const getCircleTextColor = (color) => {
+      if (!color || typeof color !== 'string') return 'white';
+
+      const value = color.trim().toLowerCase();
+      const namedGrays = [
+        'gray', 'grey', 'darkgray', 'darkgrey', 'dimgray', 'dimgrey',
+        'lightgray', 'lightgrey', 'silver', 'gainsboro',
+      ];
+      if (namedGrays.includes(value)) return '#000';
+
+      let r;
+      let g;
+      let b;
+
+      if (value.startsWith('#') || /^[0-9a-f]{6,8}$/.test(value)) {
+        let hex = value.startsWith('#') ? value.slice(1) : value;
+        if (hex.length === 3) hex = hex.split('').map((c) => c + c).join('');
+        hex = hex.slice(0, 6);
+        if (hex.length !== 6 || /[^0-9a-f]/.test(hex)) return 'white';
+        r = parseInt(hex.slice(0, 2), 16);
+        g = parseInt(hex.slice(2, 4), 16);
+        b = parseInt(hex.slice(4, 6), 16);
+      } else {
+        const match = value.match(/^rgba?\(([^)]+)\)$/);
+        if (!match) return 'white';
+        const parts = match[1].split(',').map((part) => parseFloat(part.trim()));
+        [r, g, b] = parts;
+      }
+
+      if ([r, g, b].some((channel) => Number.isNaN(channel))) return 'white';
+
+      // Low channel spread means the colour is a shade of gray.
+      const spread = Math.max(r, g, b) - Math.min(r, g, b);
+      if (spread > 24) return 'white';
+
+      // Very dark grays still need white text to stay readable.
+      const brightness = (r + g + b) / 3;
+      return brightness >= 120 ? '#000' : 'white';
+    };
 
     return {
       navigationPage,
@@ -505,6 +617,7 @@ let selectedEvents;
       locationSharp,
       formatDuration,
       formatRegistrationNumber,
+      getCircleTextColor,
     };
   },
 };

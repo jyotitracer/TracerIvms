@@ -399,82 +399,74 @@ export default defineComponent({
     tdate: formattedToDate.value
   };
 
-  loadingController.create({
-    message: "Loading...",
-    backdropDismiss: true // Makes the loading controller cancelable
+  let loading = null;
+  let loadingPresented = false;
 
-  }).then(loading => {
-     if(isFirstTimeDataCall){
-         loading.present();
+  try {
+    loading = await loadingController.create({
+      message: "Loading...",
+      backdropDismiss: true // Makes the loading controller cancelable
+    });
+
+    // Present only for the first data request, and await it so a fast API
+    // response can't dismiss the overlay before it has even appeared.
+    if (isFirstTimeDataCall) {
+      await loading.present();
+      loadingPresented = true;
     }
 
+    const response = await fetchData(
+      Constants.CONT.Mobile_Contro,
+      Constants.CMD.Req_Dash_All,
+      params
+    );
+    const responsejson = response.data;
 
+    if (response.status === 200) {
+      const arrData = responsejson.arr_data;
 
+      if (arrData && arrData.length > 0) {
+        const currentDateTime = new Date();
+        storage.set('APIcalledMonthGroupDate', currentDateTime);
 
-  // Return a promise to handle API request
-  return fetchData(
-    Constants.CONT.Mobile_Contro,
-    Constants.CMD.Req_Dash_All,
-    params
-  )
-    .then((response) => {
-      const responsejson = response.data;
+        // Store data in storage and map it to items
+        await storage.set(Constants.storageValue.Key_MonthGroup, arrData);
 
-      if (response.status === 200) {
-        const arrData = responsejson.arr_data;
-
-        if (arrData && arrData.length > 0) {
-                    const currentDateTime = new Date();
-
-                  storage.set('APIcalledMonthGroupDate', currentDateTime);
-
-          // Store data in storage and map it to items
-          return storage.set(Constants.storageValue.Key_MonthGroup, arrData)
-            .then(() => {
-              items.value = arrData.map((data, index) => ({
-                id: index + 1,
-                group: data.grp_name,
-                number: toCount(data.t_v),
-                moving: toCount(data.t_av),
-                idle: getIdleValue(data),
-                stopped: toCount(data.t_sv),
-                offline: toCount(data.t_ov),
-                distance1: data.t_d,
-                distance2: data.a_d_pd,
-                moving1: data.t_dd,
-                moving2: data.a_dd_pd,
-                vio1: data.t_vc,
-                vio2: data.a_vc_pd,
-                fuel1: data.t_f,
-                fuel2: data.a_f_pd,
-                grphArr: data.grph_arr
-              }));
-            });
-        }
-      } else if (response.status === 401) {
-        console.error("Unauthorized:", responsejson.message);
-      } else {
-        console.error("Empty response data");
+        items.value = arrData.map((data, index) => ({
+          id: index + 1,
+          group: data.grp_name,
+          number: toCount(data.t_v),
+          moving: toCount(data.t_av),
+          idle: getIdleValue(data),
+          stopped: toCount(data.t_sv),
+          offline: toCount(data.t_ov),
+          distance1: data.t_d,
+          distance2: data.a_d_pd,
+          moving1: data.t_dd,
+          moving2: data.a_dd_pd,
+          vio1: data.t_vc,
+          vio2: data.a_vc_pd,
+          fuel1: data.t_f,
+          fuel2: data.a_f_pd,
+          grphArr: data.grph_arr
+        }));
       }
-    })
-    .catch(error => {
-          console.error("Error:", error);
-        })
-        .finally(() => {
-
-           if(isFirstTimeDataCall){
-            loading.dismiss();
-            // The first request has finished, so later refreshes stay silent.
-            isFirstTimeDataCall = false;
-              }
-
-          // Dismiss the loading controller after the API call completes
-          return ;
-        });
-    })
-    .catch(error => {
-      console.error("Error creating loading:", error);
-    });
+    } else if (response.status === 401) {
+      console.error("Unauthorized:", responsejson.message);
+    } else {
+      console.error("Empty response data");
+    }
+  } catch (error) {
+    console.error("Error:", error);
+  } finally {
+    // Always dismiss the overlay this call presented, even if the request failed.
+    if (loadingPresented && loading) {
+      await loading.dismiss();
+      loadingPresented = false;
+    }
+    // The first request has finished, so later refreshes stay silent.
+    isFirstTimeDataCall = false;
+  }
 };
 
 watch(searchQuery, () => {

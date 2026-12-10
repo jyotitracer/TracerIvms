@@ -60,6 +60,7 @@ import storage from "@/services/storagefile";
 import Constants from "@/common/constants";
 import { fetchData } from "@/services/ApiService";
 import router from '@/router/index';
+import { notifyReportFiltersChanged } from '@/services/reportFilterSync';
 
 export default defineComponent({
   components: {
@@ -99,9 +100,11 @@ export default defineComponent({
     backdropDismiss: false
   });
 
+  let loadingPresented = false;
   if(isFirstTimeDataCall)
   {
   await loading.present();
+  loadingPresented = true;
   }
       const params = { grping: '2' };
 
@@ -134,19 +137,18 @@ export default defineComponent({
           }
 
           await storage.set(Constants.storageValue.key_GroupWithStatus, selectedItems.value);
+          notifyReportFiltersChanged();
           checkAllToggled();
-        }
-
-         if (isFirstTimeDataCall) {
-          loading.dismiss();
-          isFirstTimeDataCall = false;
         }
       } catch (error) {
         console.error("API Error:", error);
-        if (isFirstTimeDataCall) {
-          loading.dismiss();
-          isFirstTimeDataCall = false;
+      } finally {
+        if (loadingPresented) {
+          await loading.dismiss();
+          loadingPresented = false;
         }
+        // The first request has finished; later refreshes stay silent.
+        isFirstTimeDataCall = false;
       }
     };
 
@@ -192,6 +194,7 @@ export default defineComponent({
       });
 
       await storage.set(Constants.storageValue.key_GroupWithStatus, selectedItems.value);
+      notifyReportFiltersChanged();
     };
 
     /** 🔹 Update Single Group Toggle */
@@ -202,6 +205,7 @@ export default defineComponent({
 
       checkAllToggled();
       await storage.set(Constants.storageValue.key_GroupWithStatus, selectedItems.value);
+      notifyReportFiltersChanged();
     };
 
     /** 🔹 Filtered Items for Search */

@@ -307,6 +307,8 @@ export default {
   }
 
  const CallAPIForTodayData = async () => {
+  let loadingPresented = false;
+
   const params = {
     fdate: FromdateAPI.value,
     tdate: TodateAPI.value,
@@ -322,9 +324,10 @@ export default {
     message: "Loading...",
     backdropDismiss: true // Makes the loading controller cancelable
 
-  }).then(loading => {
+  }).then(async loading => {
      if(isFirstTimeDataCall){
-         loading.present();
+         await loading.present();
+         loadingPresented = true;
     }
 
 
@@ -374,14 +377,15 @@ export default {
     .catch(error => {
           console.error("Error:", error);
         })
-        .finally(() => {
+        .finally(async () => {
 
-           if(isFirstTimeDataCall){
-              loading.dismiss();
-              // The first request has finished, so later refreshes stay silent.
-              isFirstTimeDataCall = false;
+           if(loadingPresented){
+              await loading.dismiss();
+              loadingPresented = false;
              }
-             
+           // The first request has finished, so later refreshes stay silent.
+           isFirstTimeDataCall = false;
+
           // Dismiss the loading controller after the API call completes
           return ; 
          

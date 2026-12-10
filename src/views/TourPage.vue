@@ -121,10 +121,12 @@ const fetchSlidesData = async () => {
   // slides.value = response;
 
   loadingController.create({ message: 'Loading...' })
-        .then((loading) => {
+        .then(async (loading) => {
           // Show the spinner only for the first data request.
+          let loadingPresented = false;
           if (isFirstTimeDataCall) {
-            loading.present();
+            await loading.present();
+            loadingPresented = true;
           }
      // Show loading spinner
 
@@ -147,12 +149,13 @@ const fetchSlidesData = async () => {
             .catch((error) => {
               console.error('Error fetching vehicle status color:', error);
             })
-            .finally(() => {
-              if (isFirstTimeDataCall) {
-                loading.dismiss();
-                // The first request has finished; later refreshes stay silent.
-                isFirstTimeDataCall = false;
+            .finally(async () => {
+              if (loadingPresented) {
+                await loading.dismiss();
+                loadingPresented = false;
               }
+              // The first request has finished; later refreshes stay silent.
+              isFirstTimeDataCall = false;
             });
         })
         .catch((error) => {

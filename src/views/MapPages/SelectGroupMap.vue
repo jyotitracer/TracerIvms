@@ -114,7 +114,11 @@ export default defineComponent({
         spinner: 'crescent',
         backdropDismiss: false
       });
-      if (isFirstTimeDataCall) await loading.present();
+      let loadingPresented = false;
+      if (isFirstTimeDataCall) {
+        await loading.present();
+        loadingPresented = true;
+      }
 
       try {
         const params = { grping: 'map' }; // Adjust API param if needed
@@ -146,7 +150,10 @@ export default defineComponent({
       } catch (error) {
         console.error("API Error fetching map groups:", error);
       } finally {
-        if (isFirstTimeDataCall) loading.dismiss();
+        if (loadingPresented) {
+          await loading.dismiss();
+          loadingPresented = false;
+        }
         // The first request has finished; later refreshes stay silent.
         isFirstTimeDataCall = false;
       }

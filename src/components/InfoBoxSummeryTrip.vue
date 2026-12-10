@@ -21,6 +21,16 @@
             <ion-icon :name="isExpandedSummary ? 'chevron-up' : 'chevron-down'" />
           </ion-button>
         </ion-col>
+        <ion-col class="close-column">
+          <ion-button
+            fill="clear"
+            class="close-button"
+            aria-label="Close trip summary"
+            @click="closeSummary"
+          >
+            <ion-icon :name="'close'" />
+          </ion-button>
+        </ion-col>
       </ion-row>
 
       <div v-if="isExpandedSummary" class="details-grid">
@@ -111,6 +121,8 @@ export default {
     isTripInfoChecked: Boolean
   },
 
+  emits: ['close'],
+
   data() {
     return {
       showPathResult: true,
@@ -138,6 +150,10 @@ export default {
     },
     toggleExpandTrip() {
       this.isExpandedTrip = !this.isExpandedTrip;
+    },
+    closeSummary() {
+      this.showPathResult = false;
+      this.$emit('close');
     }
   }
 };
@@ -164,6 +180,10 @@ export default {
 
 .summary-card {
   border-top: 3px solid var(--ion-color-primary);
+}
+
+.summary-card .card-heading {
+  grid-template-columns: minmax(0, 1fr) minmax(78px, 96px) 30px 30px;
 }
 
 .trip-card {
@@ -242,6 +262,24 @@ export default {
   font-size: 18px;
 }
 
+.close-column {
+  width: 30px;
+  min-width: 30px;
+}
+
+.close-button {
+  --color: var(--app-text-muted, #68776e);
+  --padding-start: 3px;
+  --padding-end: 3px;
+  width: 28px;
+  height: 28px;
+  margin: 0;
+}
+
+.close-button ion-icon {
+  font-size: 20px;
+}
+
 .details-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -302,6 +340,10 @@ export default {
   .card-heading {
     grid-template-columns: minmax(0, 1fr) minmax(68px, 78px) 34px;
     gap: 4px;
+  }
+
+  .summary-card .card-heading {
+    grid-template-columns: minmax(0, 1fr) minmax(68px, 78px) 28px 28px;
   }
 
   .trip-card .card-heading {

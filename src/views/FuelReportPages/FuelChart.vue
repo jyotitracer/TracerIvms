@@ -94,10 +94,10 @@ export default defineComponent({
     message: "Loading...",
     backdropDismiss: true // Makes the loading controller cancelable
 
-  }).then(loading => {
+  }).then(async loading => {
          // Show the spinner only for the first data request.
          if (isFirstTimeDataCall) {
-           loading.present();
+           await loading.present();
            loadingPresented = true;
          }
 
@@ -137,9 +137,9 @@ export default defineComponent({
       }
     }).catch(error => {
       console.error("Error:", error);
-    }).finally(() => {
+    }).finally(async () => {
       if (loadingPresented) {
-        loading.dismiss();
+        await loading.dismiss();
         loadingPresented = false;
       }
       // The first request has finished; later refreshes stay silent.

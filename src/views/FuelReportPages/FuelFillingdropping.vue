@@ -218,9 +218,11 @@ export default {
     backdropDismiss: true // Makes the loading controller cancelable
 
   })
-    .then(loading => {
+    .then(async loading => {
+       let loadingPresented = false;
        if(isFirstTimeDataCall){
-         loading.present();
+         await loading.present();
+         loadingPresented = true;
     }
 
       const params = {
@@ -264,12 +266,13 @@ export default {
         .catch(error => {
           console.error("Error:", error);
         })
-        .finally(() => {
-           if(isFirstTimeDataCall){
-             loading.dismiss();
-             // The first request has finished, so later refreshes stay silent.
-             isFirstTimeDataCall = false;
+        .finally(async () => {
+           if(loadingPresented){
+             await loading.dismiss();
+             loadingPresented = false;
            }
+           // The first request has finished, so later refreshes stay silent.
+           isFirstTimeDataCall = false;
         });
     })
     .catch(error => {

@@ -64,17 +64,19 @@ const CallAPIForGroupV1Data = () => {
     grping: '2',
   };
 
+  let loadingPresented = false;
+
   // Show loading controller
   loadingController.create({
     message: 'Loading ...',
     backdropDismiss: true // Makes the loading controller cancelable
 
   })
-  .then(loading => {
+  .then(async loading => {
     // Present the loading spinner
            if(isFirstTimeDataCall){
-         loading.present();
-  
+         await loading.present();
+         loadingPresented = true;
     }
 
     // Make the API call using the fetchData service
@@ -138,13 +140,14 @@ const CallAPIForGroupV1Data = () => {
       .catch((error) => {
         console.error('Error:', error);
       })
-      .finally(() => {
-        // Dismiss the loading spinner after the first API call. Later
-        // background refreshes must not block the UI again.
-        if (isFirstTimeDataCall) {
-          loading.dismiss();
-          isFirstTimeDataCall = false;
+      .finally(async () => {
+        // Dismiss the spinner only if this call actually presented it.
+        // Later background refreshes must not block the UI again.
+        if (loadingPresented) {
+          await loading.dismiss();
+          loadingPresented = false;
         }
+        isFirstTimeDataCall = false;
       });
   })
   .catch(error => {

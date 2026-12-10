@@ -165,11 +165,13 @@ import {
   IonIcon,
   loadingController,
   actionSheetController,
+  onIonViewWillEnter,
   useBackButton
 } from '@ionic/vue';
 import { addIcons } from 'ionicons';
 import { arrowForwardOutline, calendarOutline, close } from 'ionicons/icons';
 import router from '@/router/index';
+import { reportFiltersRevision } from '@/services/reportFilterSync';
 import { computed, onMounted, ref,watch } from 'vue';
 import storage from "@/services/storagefile";
 import Constants from "@/common/constants";
@@ -270,6 +272,7 @@ export default {
 
 
   let loading;
+  let loadingPresented = false;
   let params = ref('');
   let response = ref('');
 
@@ -280,6 +283,7 @@ export default {
   }).then((createdLoading) => {
     loading = createdLoading;
     if (isFirstTimeDataCall) {
+      loadingPresented = true;
       return loading.present();
     }
   }).then(async () => {
@@ -450,15 +454,24 @@ export default {
       );
     }
   }).finally(() => {
-    if (loading) {
-       if(isFirstTimeDataCall){
-          loading.dismiss();
-          // The first report request has finished; later requests stay silent.
-          isFirstTimeDataCall = false;
-       }
+    if (loadingPresented && loading) {
+      loading.dismiss();
+      loadingPresented = false;
     }
+    // The first report request has finished; later requests stay silent.
+    isFirstTimeDataCall = false;
   });
 };
+
+    // Builds the text shown on a filter button from the selected names:
+    // a single selection shows its name, a full selection shows "All ...",
+    // and a partial multi-selection shows the first name plus the remainder.
+    const buildSelectionLabel = (selectedNames, totalCount, allLabel, emptyLabel = allLabel) => {
+      if (!selectedNames.length) return emptyLabel;
+      if (totalCount > 0 && selectedNames.length >= totalCount) return allLabel;
+      if (selectedNames.length === 1) return selectedNames[0];
+      return `${selectedNames[0]} +${selectedNames.length - 1}`;
+    };
 
     const checkStorageAndSetLabels = async () => {
       const storedGroups = (await storage.get(Constants.storageValue.key_Fuel_GroupWithStatus)) || [];
@@ -471,11 +484,12 @@ export default {
           group => group.checked ?? group.status === 1
         );
         selectedGroupIds.value = selectedGroups.map(group => group.groupId);
-        selectGroupLabel.value = selectedGroups.length
-          ? (selectedGroups.length === storedGroups.length
-              ? 'All Groups'
-              : `${selectedGroups[0].group} +${selectedGroups.length - 1}`)
-          : 'Select Group';
+        selectGroupLabel.value = buildSelectionLabel(
+          selectedGroups.map(group => group.group),
+          storedGroups.length,
+          'All Groups',
+          'Select Group'
+        );
       } else {
         // No saved group filter yet: the report defaults to all groups.
         selectedGroupIds.value = 'all';
@@ -483,9 +497,15 @@ export default {
       }
 
       if (selectedVehicle) {
-        const vehicle = JSON.parse(selectedVehicle);
-        selectedVehicleId.value = vehicle.vehicleId;
-        selectVehicleLabel.value = vehicle.vehicleName;
+        // Older selector screens double-encode the value, so accept both a
+        // JSON string and an already-parsed object.
+        const vehicle = typeof selectedVehicle === 'string'
+          ? JSON.parse(selectedVehicle)
+          : selectedVehicle;
+        selectedVehicleId.value = vehicle?.vehicleId ?? 'all';
+        selectVehicleLabel.value = vehicle?.vehicleName
+          ? formatRegistrationNumber(vehicle.vehicleName)
+          : 'All Vehicles';
       }else{
         selectVehicleLabel.value='All Vehicles';
         selectedVehicleId.value='all';
@@ -579,6 +599,10 @@ export default {
               showEfficiencyReport.value = false;
         showFillDropReport.value = false;
 
+        // The period/group/vehicle selector screens open on top of this cached
+        // page, so onMounted does not run again when the user comes back.
+        // Re-read the saved filters so the request uses the latest selection.
+        await checkStorageAndSetLabels();
 
         if (selectedGroupIds.value.length === 0) {
 
@@ -652,17 +676,53 @@ export default {
 
             router.replace('/today');
             });
-      
+
+      // This page can be recreated when returning from a top-level selector
+      // route, so restore the saved report type and cached results on mount.
       const savedOption = await storage.get('selectedFuelReportOption');
       if (savedOption) {
         selectedOption.value = savedOption;
       }
-     
-  await checkStorageAndSetLabels();
-  await loadReportStateFromLocalStorage();
+      await loadReportStateFromLocalStorage();
+    });
 
+    // Runs on every entry, including when the user returns from the period,
+    // group or vehicle selector screens (this page stays cached in the router
+    // outlet while those screens are open, so onMounted does not fire again).
+    onIonViewWillEnter(async () => {
+      const savedOption = await storage.get('selectedFuelReportOption');
+      if (savedOption) {
+        selectedOption.value = savedOption;
+      }
 
-});
+      await checkStorageAndSetLabels();
+      await loadReportStateFromLocalStorage();
+    });
+
+    // The report lives inside a cached menu page, so returning from a selector
+    // can happen without onMounted firing. Refresh the filter labels whenever
+    // this route becomes active again.
+    watch(
+      () => router.currentRoute.value.path,
+      async (path) => {
+        if (path === '/fuelreport') {
+          await checkStorageAndSetLabels();
+        }
+      },
+      { immediate: true }
+    );
+
+    // Selector screens are separate top-level routes, so this page can be
+    // recreated instead of re-entered. React to the shared selection change
+    // signal as well: it fires as soon as a selector saves a choice and also
+    // refreshes the labels on the very first mount.
+    watch(
+      reportFiltersRevision,
+      async () => {
+        await checkStorageAndSetLabels();
+      },
+      { immediate: true }
+    );
 
 watch(selectedOption, async (newValue) => {
  await storage.set('selectedFuelReportOption', newValue);

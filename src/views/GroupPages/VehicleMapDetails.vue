@@ -203,9 +203,11 @@ const getDirections = async (destLat: number | string, destLon: number | string)
     spinner: 'circles',
   });
 
+  let loadingPresented = false;
   try {
     if (isFirstTimeDataCall) {
       await loading.present();
+      loadingPresented = true;
     }
 
     // OSRM coordinates: longitude,latitude
@@ -257,11 +259,12 @@ const getDirections = async (destLat: number | string, destLon: number | string)
     polylineRef.value.setMap(mapRef.value);
     moveCameraToLocation(origin.lat, origin.lon, 14);
   } finally {
-    if (isFirstTimeDataCall) {
+    if (loadingPresented) {
       await loading.dismiss();
-      // The first request has finished; later refreshes stay silent.
-      isFirstTimeDataCall = false;
+      loadingPresented = false;
     }
+    // The first request has finished; later refreshes stay silent.
+    isFirstTimeDataCall = false;
   }
 };
 

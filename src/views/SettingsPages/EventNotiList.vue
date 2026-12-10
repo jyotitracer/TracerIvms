@@ -109,9 +109,11 @@ export default defineComponent({
     message: "Loading...",
     backdropDismiss: true // Makes the loading controller cancelable
 
-  }).then(loading => {
+  }).then(async loading => {
+     let loadingPresented = false;
      if(isFirstTimeDataCall){
-         loading.present();
+         await loading.present();
+         loadingPresented = true;
     }
 
     const params = { action: "0" };
@@ -154,12 +156,13 @@ export default defineComponent({
       .catch((error) => {
         console.error("Error:", error);  // Handle any errors during API call or storage operations
       })
-      .finally(() => {
+      .finally(async () => {
         // Dismiss the loading spinner after the first API call only.
-        if (isFirstTimeDataCall) {
-          loading.dismiss();
-          isFirstTimeDataCall = false;
+        if (loadingPresented) {
+          await loading.dismiss();
+          loadingPresented = false;
         }
+        isFirstTimeDataCall = false;
       });
 
   }).catch((error) => {

@@ -60,6 +60,7 @@ import Constants from "@/common/constants";
 import router from '@/router/index';
 import useNetwork from '@/services/networkService';
 import { fetchData } from "@/services/ApiService";
+import { notifyReportFiltersChanged } from '@/services/reportFilterSync';
 
 export default defineComponent({
   components: {
@@ -95,7 +96,11 @@ export default defineComponent({
         spinner: 'crescent',
         backdropDismiss: false
       });
-      if (isFirstTimeDataCall) await loading.present();
+      let loadingPresented = false;
+      if (isFirstTimeDataCall) {
+        await loading.present();
+        loadingPresented = true;
+      }
 
       try {
         const params = { grping: 'fuel' }; // Adjust API param if needed
@@ -123,11 +128,15 @@ export default defineComponent({
           }
 
           await storage.set(Constants.storageValue.key_Fuel_GroupWithStatus, selectedItems.value);
+          notifyReportFiltersChanged();
         }
       } catch (error) {
         console.error("API Error fetching fuel groups:", error);
       } finally {
-        if (isFirstTimeDataCall) loading.dismiss();
+        if (loadingPresented) {
+          await loading.dismiss();
+          loadingPresented = false;
+        }
         // The first request has finished; later refreshes stay silent.
         isFirstTimeDataCall = false;
       }
@@ -170,6 +179,7 @@ export default defineComponent({
       });
 
       await storage.set(Constants.storageValue.key_Fuel_GroupWithStatus, selectedItems.value);
+      notifyReportFiltersChanged();
     };
 
     /** 🔹 Toggle Single Group */
@@ -180,6 +190,7 @@ export default defineComponent({
 
       allToggled.value = selectedItems.value.every(item => item.checked);
       await storage.set(Constants.storageValue.key_Fuel_GroupWithStatus, selectedItems.value);
+      notifyReportFiltersChanged();
     };
 
     /** 🔹 Filtered Items for Search */

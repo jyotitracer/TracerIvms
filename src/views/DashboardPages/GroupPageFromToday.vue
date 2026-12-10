@@ -252,73 +252,69 @@ export default defineComponent({
     tdate: formattedDate.value
   };
 
-  loadingController.create({
-    message: "Loading...",
-    backdropDismiss: true // Makes the loading controller cancelable
+  let loading = null;
+  let loadingPresented = false;
 
-  }).then(loading => {
-     if(isFirstTimeDataCall){
-         loading.present();
+  try {
+    loading = await loadingController.create({
+      message: "Loading...",
+      backdropDismiss: true // Makes the loading controller cancelable
+    });
+
+    // Present only for the first data request, and await it so a fast API
+    // response can't dismiss the overlay before it has even appeared.
+    if (isFirstTimeDataCall) {
+      await loading.present();
+      loadingPresented = true;
     }
 
+    const response = await fetchData(
+      Constants.CONT.Mobile_Contro,
+      Constants.CMD.Req_Dash_All,
+      params
+    );
 
+    if (response.status === 200) {
+      const arrData = response.data.arr_data;
 
+      if (arrData && arrData.length > 0) {
+        const currentDateTime = new Date();
+        storage.set('APIcalledTodaysGroupDate', currentDateTime);
 
-  // Return a promise to keep the same behavior as async/await
-  return fetchData(
-    Constants.CONT.Mobile_Contro,
-    Constants.CMD.Req_Dash_All,
-    params
-  )
-    .then((response) => {
-      if (response.status === 200) {
-        const arrData = response.data.arr_data;
+        await storage.set(Constants.storageValue.Key_TodaysGroup, arrData);
 
-        if (arrData && arrData.length > 0) {
-             const currentDateTime = new Date();
-            storage.set('APIcalledTodaysGroupDate', currentDateTime);
-
-          return storage.set(Constants.storageValue.Key_TodaysGroup, arrData)
-            .then(() => {
-              items.value = arrData.map((data, index) => ({
-                id: index + 1,
-                group: data.grp_name,
-                number: toCount(data.t_v),
-                moving: toCount(data.t_av),
-                idle: getIdleValue(data),
-                stopped: toCount(data.t_sv),
-                offline: toCount(data.t_ov),
-                distance1: data.t_d,
-                distance2: data.a_d_pav,
-                moving1: data.t_dd,
-                moving2: data.a_dd_pav,
-                vio1: data.t_vc,
-                vio2: data.a_vc_pav,
-                fuel1: data.t_f,
-                fuel2: data.a_f_pav
-              }));
-            });
-        }
-      } else {
-        console.error("Error fetching data:", response.data);
+        items.value = arrData.map((data, index) => ({
+          id: index + 1,
+          group: data.grp_name,
+          number: toCount(data.t_v),
+          moving: toCount(data.t_av),
+          idle: getIdleValue(data),
+          stopped: toCount(data.t_sv),
+          offline: toCount(data.t_ov),
+          distance1: data.t_d,
+          distance2: data.a_d_pav,
+          moving1: data.t_dd,
+          moving2: data.a_dd_pav,
+          vio1: data.t_vc,
+          vio2: data.a_vc_pav,
+          fuel1: data.t_f,
+          fuel2: data.a_f_pav
+        }));
       }
-    })
-    .catch(error => {
-          console.error("Error:", error);
-        })
-        .finally(() => {
-          if(isFirstTimeDataCall){
-            loading.dismiss();
-            // The first request has finished, so later refreshes stay silent.
-            isFirstTimeDataCall = false;
-          }
-          // Dismiss the loading controller after the API call completes
-          return ; 
-        });
-    })
-    .catch(error => {
-      console.error("Error creating loading:", error);
-    });
+    } else {
+      console.error("Error fetching data:", response.data);
+    }
+  } catch (error) {
+    console.error("Error:", error);
+  } finally {
+    // Always dismiss the overlay this call presented, even if the request failed.
+    if (loadingPresented && loading) {
+      await loading.dismiss();
+      loadingPresented = false;
+    }
+    // The first request has finished, so later refreshes stay silent.
+    isFirstTimeDataCall = false;
+  }
 };
 
 
